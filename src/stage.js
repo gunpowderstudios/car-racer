@@ -409,9 +409,11 @@ export class Stage {
 
     // trees
     const trees = [];
-    for (let tries = 0; tries < 2600 && trees.length < 240; tries++) {
+    const woods = /bluebell/i.test(track.def.name || '');      // Bluebell Woods: a proper wood, many more trees and right up close to the road
+    const maxTrees = woods ? 800 : 240, tryMax = woods ? 9000 : 2600, near = woods ? track.hw[0] + 7 : clear;
+    for (let tries = 0; tries < tryMax && trees.length < maxTrees; tries++) {
       const x = cx + (rnd() * 2 - 1) * (half + 260), z = cz + (rnd() * 2 - 1) * (half + 260);
-      if (nearRoad(x, z, clear)) continue;
+      if (nearRoad(x, z, near)) continue;
       trees.push([x, z, 0.8 + rnd() * 1.1]);
     }
     // Share the exact visible tree positions with vehicle physics. The trunk collider matches the
