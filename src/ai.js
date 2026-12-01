@@ -242,8 +242,9 @@ export class Driver {
     }
     // boulders on or beside the road: find the nearest gap to drive through (round a pair of them, not between), and ease off for the close ones (rolling boulders too)
     let rockShift = 0;
-    if (track.rocks) {
-      for (const b of track.rocks) {
+    const obstacles = track.roadTrees ? (track.rocks ? track.rocks.concat(track.roadTrees) : track.roadTrees) : track.rocks;      // (Bluebell Woods' trees out in the road are steered round like boulders)
+    if (obstacles) {
+      for (const b of obstacles) {
         let rx = b.x - car.pos.x, rz = b.z - car.pos.z, ahead, side0;
         if (b.roller) ahead = rx * fx + rz * fz;
         else {                                                                  // a rock that stays put: where it is along and across the ROAD (the car's heading is no use on a bend)

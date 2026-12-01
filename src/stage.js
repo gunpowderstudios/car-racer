@@ -416,16 +416,33 @@ export class Stage {
       if (nearRoad(x, z, near)) continue;
       trees.push([x, z, 0.8 + rnd() * 1.1]);
     }
+    // Bluebell Woods: a dozen trees right out on the road to steer round. Never at the start, on a bend, or anywhere near a jump; well spaced, and none across the whole width.
+    track.roadTrees = null;
+    if (woods) {
+      const L = track.length, dist = (a, b) => { let d = Math.abs(a - b); return Math.min(d, L - d); };
+      const jumpS = (track.def.handles || []).map((h, i) => (h.gap ? track.handleS[i] : -1)).filter((v) => v >= 0);
+      const nearJump = (u) => jumpS.some((j) => { let d = j - u; if (d < -L / 2) d += L; if (d > L / 2) d -= L; return d > -40 && d < 150; });
+      const curv = (u) => Math.abs(track.curv[Math.round((((u % L) + L) % L) / track.ds) % track.n]);
+      const taken = [], road = [];
+      for (let guard = 0; guard < 6000 && road.length < 12; guard++) {
+        const u = rnd() * L;
+        if (dist(u, 0) < 90 || nearJump(u) || nearJump(u + 12) || taken.some((t) => dist(u, t) < 70) || [-14, 0, 14].some((o) => curv(u + o) > 0.0045)) continue;
+        const f = track.frameAt(u), off = (rnd() * 2 - 1) * (f.hw - 3.5), sc = 1.1 + rnd() * 0.6;
+        const x = f.x + f.lx * off, z = f.z + f.lz * off;
+        trees.push([x, z, sc, f.y]); road.push({ x, y: f.y, z, r: 1.1 }); taken.push(u);
+      }
+      track.roadTrees = road.length ? road : null;      // (the rivals steer round these the way they do boulders: see ai.js)
+    }
     // Share the exact visible tree positions with vehicle physics. The trunk collider matches the
     // cylinder artwork closely enough to feel solid without making the broad crown an invisible wall.
-    track.trees = trees.map(([x, z, sc]) => ({ x, z, y: 0, r: 0.35 * sc, h: 3 * sc }));
+    track.trees = trees.map(([x, z, sc, y = 0]) => ({ x, z, y, r: 0.35 * sc, h: 3 * sc }));
     if (trees.length) {
       const trunk = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.25, 0.35, 3, 6), new THREE.MeshStandardMaterial({ color: 0x4a3526, roughness: 1 }), trees.length);
       const crown = new THREE.InstancedMesh(new THREE.ConeGeometry(2.2, 8, 7), new THREE.MeshStandardMaterial({ color: 0x27452f, roughness: 1 }), trees.length);
       const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), p = new THREE.Vector3(), s = new THREE.Vector3();
-      trees.forEach(([x, z, sc], i) => {
-        s.set(sc, sc, sc); p.set(x, 1.5 * sc, z); m4.compose(p, q, s); trunk.setMatrixAt(i, m4);
-        p.set(x, (3 + 4) * sc, z); m4.compose(p, q, s); crown.setMatrixAt(i, m4);
+      trees.forEach(([x, z, sc, y = 0], i) => {
+        s.set(sc, sc, sc); p.set(x, y + 1.5 * sc, z); m4.compose(p, q, s); trunk.setMatrixAt(i, m4);
+        p.set(x, y + (3 + 4) * sc, z); m4.compose(p, q, s); crown.setMatrixAt(i, m4);
       });
       trunk.castShadow = crown.castShadow = true; trunk.frustumCulled = crown.frustumCulled = false;
       g.add(trunk, crown);

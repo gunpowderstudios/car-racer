@@ -2,6 +2,10 @@
 
 This file records notable user-facing changes. New entries go at the top.
 
+## v17.721 — Trees in the road
+
+- Bluebell Woods has a dozen trees growing out in the road to steer round (never at the start, on a bend or near a jump). Rivals dodge them like boulders.
+
 ## v17.720 — Bluebell Woods trees
 
 - Bluebell Woods now has a proper wood: over three times as many trees, growing closer to the road.
