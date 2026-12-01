@@ -127,12 +127,17 @@ export class Stage {
   updateGetaway(game, dt, role) { if (this.getawayView && game) this.getawayView.update(game, dt, role); }
 
   /** Put each rolling boulder where the simulation has it, turning as it rolls. */
-  updateRollers() {
+  updateRollers(rec) {
     if (this.fish) this._swim();
     if (!this.rollerMeshes || !this.rollerMeshes.length) return;
     const ax = new THREE.Vector3(), dq = new THREE.Quaternion();
-    for (const m of this.rollerMeshes) {
-      const rk = m.userData.rock;
+    for (let i = 0; i < this.rollerMeshes.length; i++) {
+      const m = this.rollerMeshes[i];
+      let rk = m.userData.rock;
+      if (rec && rec.length >= (i + 1) * 5) {                      // a replay: where this boulder was at the time shown (x, y, z, turn, state 0 wait / 1 roll / 2 rest)
+        const o = i * 5;
+        rk = { x: rec[o], y: rec[o + 1], z: rec[o + 2], ang: rec[o + 3], state: rec[o + 4] === 1 ? 'roll' : rec[o + 4] === 0 ? 'wait' : 'rest', h: rk.h, dx: rk.dx, dz: rk.dz };
+      }
       m.position.set(rk.x, rk.y + rk.h * 0.5, rk.z);
       if (rk.state === 'roll') { ax.set(rk.dz, 0, -rk.dx); dq.setFromAxisAngle(ax, (rk.ang - (m.userData.ang || 0))); m.quaternion.premultiply(dq); m.userData.ang = rk.ang; }
       else if (rk.state === 'wait') m.userData.ang = rk.ang;
@@ -428,8 +433,8 @@ export class Stage {
         const u = rnd() * L;
         if (dist(u, 0) < 90 || nearJump(u) || nearJump(u + 12) || taken.some((t) => dist(u, t) < 70) || [-14, 0, 14].some((o) => curv(u + o) > 0.0045)) continue;
         const f = track.frameAt(u), off = (rnd() * 2 - 1) * (f.hw - 3.5), sc = 1.1 + rnd() * 0.6;
-        const x = f.x + f.lx * off, z = f.z + f.lz * off;
-        trees.push([x, z, sc, f.y]); road.push({ x, y: f.y, z, r: 1.1 }); taken.push(u);
+        const x = f.x + f.lx * off, z = f.z + f.lz * off, gy = track.query(x, f.y + 40, z, undefined, 2).y;      // (the road surface right there: banked and cambered roads are not as high at the edge as in the middle)
+        trees.push([x, z, sc, gy - 0.5]); road.push({ x, y: gy, z, r: 1.1 }); taken.push(u);
       }
       track.roadTrees = road.length ? road : null;      // (the rivals steer round these the way they do boulders: see ai.js)
     }

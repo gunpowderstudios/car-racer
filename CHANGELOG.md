@@ -2,6 +2,11 @@
 
 This file records notable user-facing changes. New entries go at the top.
 
+## v17.722 — Replay boulders, trees in the dirt
+
+- Replays now show the rolling boulders where they really were (they were missing).
+- Trees out in the road are planted into the road surface instead of floating above it.
+
 ## v17.721 — Trees in the road
 
 - Bluebell Woods has a dozen trees growing out in the road to steer round (never at the start, on a bend or near a jump). Rivals dodge them like boulders.

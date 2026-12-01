@@ -256,5 +256,17 @@ test('The Getaway: the replay remembers when the alarm was on and which cars are
   const mode = readFileSync(new URL('../src/replayMode.js', import.meta.url), 'utf8');
   assert.match(mode, /d\.sound\.sirenLoop\?\.\(sd\)/); assert.match(mode, /d\.sound\.radioLoop\?\.\(alarm && R\.policeView\)/); assert.match(mode, /radioLoop\?\.\(false\); replayAlarmFlash\(false\)/); assert.match(mode, /sirenLoop\?\.\(null\); d\.sound\.radioLoop\?\.\(false\); replayAlarmFlash\(false\)/, 'silenced when the replay is closed');
   const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
-  assert.match(main, /getaway\.game\.alarm && !getaway\.game\.over\)\);/);
+  assert.match(main, /getaway\.game\.alarm && !getaway\.game\.over\), rolls\);/);
+});
+
+test('the replay remembers where the rolling boulders were, and they are drawn from it', async () => {
+  const { ReplayRecorder, ReplayPlayer } = await import('../src/replay.js');
+  const rec = new ReplayRecorder(), ent = [{ id: 'p', hue: 0, isPlayer: true, x: 0, y: 0, z: 0, qx: 0, qy: 0, qz: 0, qw: 1 }];
+  rec.record(5, ent, undefined, false, new Float32Array([1, 2, 3, 0, 0])); rec.record(5.05, ent, undefined, false, new Float32Array([4, 2, 3, 1.5, 1]));
+  const p = new ReplayPlayer(rec);
+  assert.equal(p.rollersAt(5.0)[0], 1); assert.equal(p.rollersAt(5.06)[4], 1);
+  const plain = new ReplayRecorder(); plain.record(1, ent);
+  assert.equal(new ReplayPlayer(plain).rollersAt(1), null);
+  const { readFileSync } = await import('node:fs');
+  assert.match(readFileSync(new URL('../src/main.js', import.meta.url), 'utf8'), /updateRollers\(replay\(\)\.state\.player\?\.rollersAt/);
 });

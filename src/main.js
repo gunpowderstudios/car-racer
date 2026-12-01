@@ -1368,7 +1368,8 @@ function recordReplay() {
   { const pe = rpEnt(n++); rpFill(pe, 'p', 0, true, car, derby.damageEnabled ? derby.player.health.worst : 1, !!(derby.enabled && derby.player.wrecked)); pe.cop = !!(getaway && getaway.role === 'police'); }
   if (derby.enabled) for (const f of derby.fighters) { if (f.isPlayer || f.gone) continue; const fe = rpEnt(n++); rpFill(fe, f.id, f.hue, false, f.car, f.health.worst, !!f.wrecked); fe.cop = !!(getaway && f.cop); }
   rpEnts.length = n;
-  replayRec.record(simTime, rpEnts, assault ? assault.t : undefined, !!(getaway && getaway.game.alarm && !getaway.game.over));          // (Apple Crumple: and where its hammers and spinners were)
+  let rolls; if (track.rollers && track.rollers.length) { rolls = new Float32Array(track.rollers.length * 5); track.rollers.forEach((b, i) => { rolls.set([b.x, b.y, b.z, b.ang || 0, b.state === 'roll' ? 1 : b.state === 'wait' ? 0 : 2], i * 5); }); }
+  replayRec.record(simTime, rpEnts, assault ? assault.t : undefined, !!(getaway && getaway.game.alarm && !getaway.game.over), rolls);          // (Apple Crumple: and where its hammers and spinners were)
 }
 const replayDof = new ReplayDof(renderer);
 // Sounds in the replay: knocks and landings, the van's knocks, barrels, honks. A knock the live game reports twice (derby and car) is logged once.
@@ -1457,7 +1458,7 @@ function frame(now) {
       if (replay().state.skip && replay().state.realtime) return;          // a film with sound is made at real speed: a screen frame that is not a film frame is not drawn at all, which leaves the page free to keep the sound unbroken
       propsView.update(props); firePitView.update(firePits);
       if (f) drawPos.set(f.x, f.y, f.z);
-      stage.update(drawPos, camera.position); stage.updateRollers();
+      stage.update(drawPos, camera.position); stage.updateRollers(replay().state.player?.rollersAt(replay().state.t));
       if (weeval || stage.weevalView) weevalReplayBoxes(replay().state);
       if (assault) { const at = replay().state.player?.hazardAt(replay().state.t); if (at != null) stage.updateAssault(Object.assign(Object.create(assault), { t: at })); }      // the hammers, spinners, rocks and presses move as they did in the run
       // cinematic depth of field: High tier on desktop only, and only while the replay is open (see replayDof.js)

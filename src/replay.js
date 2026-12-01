@@ -28,7 +28,7 @@ export class ReplayRecorder {
 
   /** Note the cars at game time `t` (seconds). Returns false when it is too soon after the last note. `ents` is a list of
    *  { id, hue, isPlayer, x, y, z, qx, qy, qz, qw, steer, spin: [4], health, wrecked, van: [9] | null }. */
-  record(t, ents, hazard, alarm) {
+  record(t, ents, hazard, alarm, rolls) {
     if (t < this.lastT) { this.reset(); }                                    // the clock went backwards: a new race
     if (t - this.lastT < 1 / this.hz - 1e-6) return false;
     this.lastT = t;
@@ -45,6 +45,7 @@ export class ReplayRecorder {
       a[o + 25] = e.rpm || 0; a[o + 26] = e.thr || 0; a[o + 27] = e.skid || 0; a[o + 28] = e.boost | 0;
     }
     const fr = hazard === undefined ? { t, a } : { t, a, h: hazard };             // (h: the clock of the track's moving hazards, Apple Crumple)
+    if (rolls) fr.r = rolls;                                                        // (r: where the rolling boulders were)
     if (alarm) fr.al = 1;                                                           // (al: The Getaway's alarm was on: sirens and flashing lights)
     this.frames.push(fr);
     // keep a rolling window: forget what is older than maxSeconds
@@ -85,6 +86,13 @@ export class ReplayPlayer {
   alarmAt(t) {
     const rec = this.rec; if (rec.empty) return false;
     return rec.frames[this._find(t)].al === 1;
+  }
+
+  /** Where the rolling boulders were at replay time t (x, y, z, turn, state - five numbers each), or null if none were recorded. */
+  rollersAt(t) {
+    const rec = this.rec;
+    if (rec.empty) return null;
+    return rec.frames[this._find(t)].r || null;
   }
 
   /** The clock of the track's moving hazards (Apple Crumple's hammers, spinners, rocks and presses) at replay time t, or null if none was recorded. */
