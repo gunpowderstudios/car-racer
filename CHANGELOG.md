@@ -2,6 +2,10 @@
 
 This file records notable user-facing changes. New entries go at the top.
 
+## v17.723 — Crystal Palace updated
+
+- Crystal Palace is now Tim's latest version of the track from the editor.
+
 ## v17.722 — Replay boulders, trees in the dirt
 
 - Replays now show the rolling boulders where they really were (they were missing).

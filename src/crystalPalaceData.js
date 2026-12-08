@@ -708,7 +708,8 @@ export const CRYSTAL_PALACE = {
    "d": 16,
    "h": 8,
    "style": 6,
-   "rot": 109
+   "rot": 109,
+   "name": "Sainsbury's"
   },
   {
    "type": "building",
@@ -846,14 +847,15 @@ export const CRYSTAL_PALACE = {
   },
   {
    "type": "building",
-   "x": 16.4,
-   "z": -107,
+   "x": 13.78,
+   "z": -101.35,
    "y": 0,
    "w": 14,
    "d": 16,
    "h": 10,
    "style": 6,
-   "rot": 172
+   "rot": 172,
+   "name": "The Albert"
   },
   {
    "type": "building",
@@ -886,7 +888,8 @@ export const CRYSTAL_PALACE = {
    "d": 14,
    "h": 10,
    "style": 2,
-   "rot": 185
+   "rot": 185,
+   "name": "Morley's"
   },
   {
    "type": "building",
@@ -912,14 +915,14 @@ export const CRYSTAL_PALACE = {
   },
   {
    "type": "building",
-   "x": 157.9,
-   "z": -104.8,
+   "x": 160.35,
+   "z": -112.25,
    "y": 0,
    "w": 15,
    "d": 17,
    "h": 10,
    "style": 2,
-   "rot": 60
+   "rot": 80
   },
   {
    "type": "building",
