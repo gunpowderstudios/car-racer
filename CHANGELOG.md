@@ -2,6 +2,10 @@
 
 This file records notable user-facing changes. New entries go at the top.
 
+## v17.729 — Crystal Palace updated
+
+- Crystal Palace replaced with your latest JSON (32 points, 91 props).
+
 ## v17.728 — Side roads taken out
 
 - The roads leading off Crystal Palace are removed (they did not work). The hill, road names and everything else stay.
