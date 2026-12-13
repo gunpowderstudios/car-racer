@@ -545,7 +545,7 @@ function getawayTrack() {
 
 /** Crystal Palace: the triangle of Westow Hill, Westow Street and Church Road, traced from a map screenshot (about 0.64 miles, all flat) with the buildings along it and the Crystal Palace transmitter tower 0.6 miles away to the north-west. Editor only: it is not in the race menus.
  *  `mapFit` says where the matching screenshot goes behind it (metres), so the editor's Map button can line it up. */
-function crystalPalaceTrack() { return normalizeTrack(JSON.parse(JSON.stringify(CRYSTAL_PALACE))); }
+function crystalPalaceTrack() { return normalizeTrack({ ...JSON.parse(JSON.stringify(CRYSTAL_PALACE)), scenery: 'crystalpalace' }); }
 
 export function makeTemplate(key) {
   if (key === 'crystalpalace') return crystalPalaceTrack();       // (a Driving Test and an editor template, so left out of TEMPLATE_KEYS)

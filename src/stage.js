@@ -12,6 +12,8 @@ import { lineHitsBuilding } from './viewBlock.js';
 import { buildSignals } from './signalView.js';
 import { buildTowers } from './towerView.js';
 import { GetawayView } from './getawayView.js';
+import { buildCrystalPalaceView } from './crystalPalaceView.js';
+import { hillHeight, nearScenery } from './crystalPalaceScenery.js';
 
 // Golden-hour look: a low sun (about 17 degrees up) from the side and a little behind, strong warm light, dark cool shadows, a hazy warm distance.
 const SKY_TOP = 0x1f3a72, SKY_MID = 0xc2557a, SKY_LOW = 0xffa45c, FOG = 0xe39a6a;
@@ -194,6 +196,7 @@ export class Stage {
 
   setTrack(track) {
     this.clearTrack(); this._look(track);
+    this.groundLevel = -0.35;
     if (track.def.mode === 'lastStanding') return this._setArena(track);
     const geo = buildTrackGeometry(track);
     const g = new THREE.Group();
@@ -328,6 +331,7 @@ export class Stage {
     }
 
     g.add(this._startLine(geo.start));
+    if (track.def.scenery === 'crystalpalace') { const cp = buildCrystalPalaceView(track, this.ground.material.map, this.textures.road); g.add(cp.group); this.groundLevel = cp.groundLevel; }      // the town on its hill, with roads leading down it
     g.add(this._scenery(track, geo));
     if (track.def.weeval || hasStuntProps(track.def)) this.weevalView = new WeevalView(track, g);          // Weeval Knievel: the buses, the bullseye and the barrier
     this.buildingsGroup = null;
@@ -414,12 +418,14 @@ export class Stage {
 
     // trees
     const trees = [];
+    const hill = track.def.scenery === 'crystalpalace';        // Crystal Palace stands on a hill: trees grow on the slope, not in mid-air
     const woods = /bluebell/i.test(track.def.name || '');      // Bluebell Woods: a proper wood, many more trees and right up close to the road
     const maxTrees = woods ? 800 : 240, tryMax = woods ? 9000 : 2600, near = woods ? track.hw[0] + 7 : clear;
     for (let tries = 0; tries < tryMax && trees.length < maxTrees; tries++) {
       const x = cx + (rnd() * 2 - 1) * (half + 260), z = cz + (rnd() * 2 - 1) * (half + 260);
       if (nearRoad(x, z, near)) continue;
-      trees.push([x, z, 0.8 + rnd() * 1.1]);
+      if (hill && nearScenery(x, z, 8)) continue;
+      trees.push([x, z, 0.8 + rnd() * 1.1, hill ? hillHeight(x, z) + 0.35 - 0.5 : 0]);
     }
     // Bluebell Woods: a dozen trees right out on the road to steer round. Never at the start, on a bend, or anywhere near a jump; well spaced, and none across the whole width.
     track.roadTrees = null;

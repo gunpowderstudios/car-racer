@@ -2,6 +2,13 @@
 
 This file records notable user-facing changes. New entries go at the top.
 
+## v17.725 — Crystal Palace on its hill
+
+- Crystal Palace now stands on a hill (about 380 feet up): the ground falls away round the town.
+- The roads that lead off the corners on the map (Gipsy Hill, Central Hill, Anerley Hill, Crystal Palace Parade, Belvedere Road and Coxwell Road) can be seen running away and dipping down the hill. The barriers are as they were.
+- Westow Street, Westow Hill and Church Road are painted on the road, twice each, in the right-hand lane.
+- Trees grow on the slope and keep off the new roads.
+
 ## v17.724 — Darker shadows, tougher rivals
 
 - Shadows are darker: less fill light from the sky and environment, so the sun's shadows have more contrast.
