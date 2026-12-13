@@ -2,6 +2,10 @@
 
 This file records notable user-facing changes. New entries go at the top.
 
+## v17.726 — Parcel boxes on Crystal Palace
+
+- Eight stacks of parcel boxes (the editor's Cardboard boxes) sit on the Crystal Palace road, always in the same places, facing the traffic. Smash through them or steer round.
+
 ## v17.725 — Crystal Palace on its hill
 
 - Crystal Palace now stands on a hill (about 380 feet up): the ground falls away round the town.

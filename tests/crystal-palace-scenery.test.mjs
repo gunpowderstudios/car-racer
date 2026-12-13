@@ -46,3 +46,16 @@ test('the stage builds the hill and keeps trees level with it', () => {
   assert.match(src, /hillHeight\(x, z\)/);
   assert.match(src, /this\.groundLevel = -0\.35;/, 'every track starts from the normal ground level again');
 });
+
+test('Crystal Palace has stacks of parcel boxes on its road, well spaced and clear of the start', () => {
+  const d = makeTemplate('crystalpalace'), T = new Track(d), stacks = d.props.filter((p) => p.type === 'boxes');
+  assert.equal(stacks.length, 8);
+  const again = makeTemplate('crystalpalace').props.filter((p) => p.type === 'boxes');
+  assert.deepEqual(again, stacks, 'always the same places');
+  const start = T.frameAt(0);
+  for (const b of stacks) {
+    assert.ok(Math.abs(T.query(b.x, 40, b.z).d) < T.hw[0], 'on the road');
+    assert.ok(Math.hypot(b.x - start.x, b.z - start.z) > 50, 'not at the start');
+  }
+  for (let i = 0; i < stacks.length; i++) for (let j = i + 1; j < stacks.length; j++) assert.ok(Math.hypot(stacks[i].x - stacks[j].x, stacks[i].z - stacks[j].z) > 40);
+});
