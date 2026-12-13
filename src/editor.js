@@ -759,7 +759,7 @@ export class Editor {
   // ----------------------------------------------------------- interaction
   /** The roads that lead off, as a list the editor can change (Crystal Palace only; the first time it is wanted it takes a copy of the built-in ones, so they are saved with the track). */
   _sideRoads() {
-    if (this.def.scenery !== 'crystalpalace') return null;
+    if (this.def.scenery !== 'crystalpalace' || !CP_ROADS.length) return null;
     if (!Array.isArray(this.def.sideRoads)) this.def.sideRoads = CP_ROADS.map((r) => ({ name: r.name, pts: r.pts.map((p) => [p[0], p[1]]) }));
     return this.def.sideRoads;
   }

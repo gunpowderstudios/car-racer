@@ -20,14 +20,7 @@ export function hillHeight(x, z) {
 export const CP_GRID = { x0: -520, x1: 560, z0: -520, z1: 520, cell: 10 };
 
 /** Roads that lead away from the corners of the triangle (points from the corner outwards; the view carries each on in a straight line, falling with the hill). */
-export const CP_ROADS = [
-  { name: 'Gipsy Hill',             pts: [[-136.8, -114.5], [-143.6, -148.6], [-146, -191.8]] },
-  { name: 'Central Hill',           pts: [[-134.5, -111.1], [-175.5, -102.1], [-209.6, -87.3]] },
-  { name: 'Anerley Hill',           pts: [[186, -130], [211, -135], [247, -143]] },
-  { name: 'Crystal Palace Parade',  pts: [[183.6, -133], [188, -176], [191, -190]] },
-  { name: 'Belvedere Road',         pts: [[-7, 185], [29.5, 194], [75, 204]] },
-  { name: 'Coxwell Road',           pts: [[-39, 182], [-73, 185.5], [-96, 192]] },
-];
+export const CP_ROADS = [];      // (the roads leading off were taken out: they did not work. The code is kept for if they come back.)
 export const CP_ROAD_WIDTH = 12;
 
 /** Clean up a list of side roads from a saved track: up to 12 roads, each with a name and 2 to 12 points [x, z]. Returns null when there is nothing usable. */

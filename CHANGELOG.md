@@ -2,6 +2,10 @@
 
 This file records notable user-facing changes. New entries go at the top.
 
+## v17.728 — Side roads taken out
+
+- The roads leading off Crystal Palace are removed (they did not work). The hill, road names and everything else stay.
+
 ## v17.727 — Box stack sizes, movable side roads
 
 - Each stack of cardboard boxes now has three sliders: Across (1 to 10), Rows deep (1 to 8) and High at the back (1 to 5). One box on its own is 1, 1, 1. With the tool on and nothing selected the sliders set the next stack you place.

@@ -35,7 +35,6 @@ test('road names go on real stretches of road, and trees keep off the roads', ()
   for (const L of CP_LABELS) { assert.ok(T.handleS[L.a] !== undefined && T.handleS[L.b] !== undefined, L.lines.join(' ') + ' has handles'); assert.ok(L.lines.length <= 2); }
   const names = new Set(CP_LABELS.map((l) => l.lines.join(' ')));
   assert.deepEqual([...names].sort(), ['CHURCH ROAD', 'WESTOW HILL', 'WESTOW STREET']);
-  assert.ok(nearScenery(CP_ROADS[0].pts[1][0], CP_ROADS[0].pts[1][1]), 'a point on Gipsy Hill is on a road');
   assert.ok(!nearScenery(300, 300), 'open ground is not');
 });
 
@@ -55,11 +54,11 @@ test('side roads: start inside the main road (no gap), are kept by the track fil
   const { reachInto, sideRoadsOf, normalizeSideRoads } = await import('../src/crystalPalaceScenery.js');
   const { normalizeTrack } = await import('../src/track.js');
   const { makeTemplate } = await import('../src/templates.js');
-  const r = CP_ROADS[0], ext = reachInto(r.pts);
+  const r = { pts: [[-136.8, -114.5], [-143.6, -148.6]] }, ext = reachInto(r.pts);
   assert.equal(ext.length, r.pts.length + 1);
   assert.ok(Math.hypot(ext[0][0] - r.pts[0][0], ext[0][1] - r.pts[0][1]) > 10, 'it starts 12 m back, under the main road');
   const def = makeTemplate('crystalpalace');
-  assert.equal(sideRoadsOf(def).length, 6, 'with none saved, the built-in roads are used');
+  assert.equal(sideRoadsOf(def).length, 0, 'no side roads for now');
   def.sideRoads = [{ name: 'Test Hill', pts: [[1, 2], [30.04, 40], ['x', 3]] }];
   const back = normalizeTrack(JSON.parse(JSON.stringify(def)));
   assert.deepEqual(back.sideRoads, [{ name: 'Test Hill', pts: [[1, 2], [30, 40]] }]);
