@@ -46,8 +46,9 @@ test('the stage builds the hill and keeps trees level with it', () => {
   assert.match(src, /this\.groundLevel = -0\.35;/, 'every track starts from the normal ground level again');
 });
 
-test('Crystal Palace has no parcel boxes of its own (they are placed in the editor)', () => {
-  assert.equal(makeTemplate('crystalpalace').props.filter((p) => p.type === 'boxes').length, 0);
+test('Crystal Palace has only the parcel boxes you placed in the editor', async () => {
+  const { CRYSTAL_PALACE } = await import('../src/crystalPalaceData.js');
+  assert.equal(makeTemplate('crystalpalace').props.filter((p) => p.type === 'boxes').length, CRYSTAL_PALACE.props.filter((p) => p.type === 'boxes').length);
 });
 
 test('side roads: start inside the main road (no gap), are kept by the track file, and show in the editor as movable lighter roads', async () => {

@@ -1258,37 +1258,97 @@ export const CRYSTAL_PALACE = {
   },
   {
    "type": "lights",
-   "rot": 202,
    "x": -97.76,
    "z": 6.32,
-   "y": 0
+   "y": 0,
+   "rot": 202
   },
   {
    "type": "lights",
-   "rot": 106,
    "x": -117.66,
    "z": -117.88,
-   "y": 0
+   "y": 0,
+   "rot": 106
   },
   {
    "type": "lights",
-   "rot": 82,
    "x": 22.85,
    "z": -124.5,
-   "y": 0
+   "y": 0,
+   "rot": 82
   },
   {
    "type": "lights",
-   "rot": 339,
    "x": 183.19,
    "z": -110.32,
-   "y": 0
+   "y": 0,
+   "rot": 339
   },
   {
    "type": "lights",
-   "rot": 236,
    "x": -49.95,
    "z": 179.17,
+   "y": 0,
+   "rot": 236
+  },
+  {
+   "type": "boxes",
+   "x": 88.78,
+   "z": 0.89,
+   "y": 0,
+   "rot": 50,
+   "cols": 4,
+   "rows": 1,
+   "high": 1
+  },
+  {
+   "type": "vehicle",
+   "x": 78.05,
+   "z": 30.49,
+   "y": 0,
+   "mode": "regular",
+   "yaw": -0.46,
+   "car": "bus"
+  },
+  {
+   "type": "vehicle",
+   "x": -74.42,
+   "z": 83.29,
+   "y": 0,
+   "mode": "regular",
+   "yaw": -2.8,
+   "car": "bus"
+  },
+  {
+   "type": "vehicle",
+   "x": -86.72,
+   "z": -123.04,
+   "y": 0,
+   "mode": "regular",
+   "yaw": 1.84,
+   "car": "bus"
+  },
+  {
+   "type": "vehicle",
+   "x": 176.05,
+   "z": -127.87,
+   "y": 0,
+   "mode": "regular",
+   "yaw": 0.96,
+   "car": "bus"
+  },
+  {
+   "type": "barrel",
+   "lethal": true,
+   "x": -115.92,
+   "z": -55.11,
+   "y": 0
+  },
+  {
+   "type": "barrel",
+   "lethal": true,
+   "x": 81.67,
+   "z": 10.9,
    "y": 0
   }
  ],

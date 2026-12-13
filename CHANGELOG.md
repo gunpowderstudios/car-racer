@@ -2,6 +2,11 @@
 
 This file records notable user-facing changes. New entries go at the top.
 
+## v17.730 — Crystal Palace updated, road names down the middle
+
+- Crystal Palace replaced with your latest JSON (adds a box row, four buses, two lethal barrels).
+- Road names are now one line of letters painted along the centre of the road, reading the way the road runs, like Google Maps.
+
 ## v17.729 — Crystal Palace updated
 
 - Crystal Palace replaced with your latest JSON (32 points, 91 props).

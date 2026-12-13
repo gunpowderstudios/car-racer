@@ -4,18 +4,17 @@ import { hillHeight, CP_DROP, CP_GRID, sideRoadsOf, CP_ROAD_WIDTH, CP_LABELS, ex
 
 const TILE = 22.5;           // metres per repeat of the grass picture (the big ground plane repeats it 400 times over 9000 m)
 
-/** Paint a road name (one or two short lines, letters stretched along the road the way real road markings are). */
+/** Paint a road name as one line of letters, to run along the road like the labels on a map. */
 function labelTexture(lines) {
-  const c = document.createElement('canvas'); c.width = 256; c.height = 480;
+  const c = document.createElement('canvas'); c.width = 1024; c.height = 160;
   const g = c.getContext('2d');
   g.clearRect(0, 0, c.width, c.height);
   g.fillStyle = 'rgba(244,240,226,0.93)'; g.textAlign = 'center'; g.textBaseline = 'middle';
-  g.font = '900 190px Impact, "Arial Black", sans-serif';
-  const gap = c.height / (lines.length + 1);
-  lines.forEach((t, i) => g.fillText(t, c.width / 2, gap * (i + 1), 232));
+  g.font = '900 120px Impact, "Arial Black", sans-serif';
+  g.fillText(lines.join(' '), c.width / 2, c.height / 2 + 4, 960);
   // a worn look: scuff the paint a little
   g.globalCompositeOperation = 'destination-out';
-  for (let i = 0; i < 400; i++) { g.fillStyle = `rgba(0,0,0,${0.15 + Math.random() * 0.3})`; g.fillRect(Math.random() * c.width, Math.random() * c.height, 1 + Math.random() * 3, 1 + Math.random() * 3); }
+  for (let i = 0; i < 500; i++) { g.fillStyle = `rgba(0,0,0,${0.15 + Math.random() * 0.3})`; g.fillRect(Math.random() * c.width, Math.random() * c.height, 1 + Math.random() * 4, 1 + Math.random() * 3); }
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
   return t;
 }
@@ -70,15 +69,15 @@ export function buildCrystalPalaceView(track, grassMap, roadMap) {
     const m = new THREE.Mesh(rg, roadMat); m.receiveShadow = true; m.frustumCulled = false; group.add(m);
   }
 
-  // ---- the road names, painted on the road in the lane on the right
+  // ---- the road names, painted along the middle of the road (the letters run the way the road runs, like a map)
   const F = {};
   for (const L of CP_LABELS) {
     const sa = track.handleS[L.a], sb = track.handleS[L.b]; if (sa === undefined || sb === undefined) continue;
     const f = track.frameAt((sa + sb) / 2, F), m = Math.hypot(f.fx, f.fz) || 1, fx = f.fx / m, fz = f.fz / m;
-    const off = f.hw * 0.5, x = f.x + -fz * off, z = f.z + fx * off, y = track.query(x, f.y + 40, z, undefined, 2).y;
+    const x = f.x, z = f.z, y = track.query(x, f.y + 40, z, undefined, 2).y;
     const tex = labelTexture(L.lines);
-    const mesh = new THREE.Mesh(new THREE.PlaneGeometry(5, 9.4), new THREE.MeshStandardMaterial({ map: tex, transparent: true, roughness: 0.9, metalness: 0, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -6 }));
-    mesh.rotation.order = 'YXZ'; mesh.rotation.set(-Math.PI / 2, Math.atan2(-fx, -fz), 0);
+    const mesh = new THREE.Mesh(new THREE.PlaneGeometry(22, 3.4), new THREE.MeshStandardMaterial({ map: tex, transparent: true, roughness: 0.9, metalness: 0, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -6 }));
+    mesh.rotation.order = 'YXZ'; mesh.rotation.set(-Math.PI / 2, Math.atan2(-fz, fx), 0);
     mesh.position.set(x, y + 0.03, z); mesh.receiveShadow = true; mesh.renderOrder = 3; mesh.frustumCulled = false;
     group.add(mesh);
   }
