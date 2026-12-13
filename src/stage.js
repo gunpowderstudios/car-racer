@@ -358,8 +358,8 @@ export class Stage {
     this.scene.fog.color.set(day ? 0xc4e0f4 : FOG); this.scene.fog.far = day ? 3600 : 2200;      // (a sunny day: the far buildings keep their colour instead of fading to haze)
     this.sun.color.set(day ? 0xfff3dc : 0xffb468); this.sun.intensity = day ? 3.4 : 4.3;
     this.hemi.color.set(day ? 0xb6d4ff : 0x6a80c4); this.hemi.groundColor.set(day ? 0x7d8a5a : 0x3c2a24);
-    this.hemi.intensity = day ? 1.2 : retro ? 1.15 : 0.3;      // (the town in shadow was too dark: a stronger cool fill lifts the shadows and keeps their direction)
-    this.scene.environmentIntensity = day ? 0.7 : 0.4;
+    this.hemi.intensity = day ? 0.7 : retro ? 0.8 : 0.18;      // (the town in shadow was too dark: a stronger cool fill lifts the shadows and keeps their direction)
+    this.scene.environmentIntensity = day ? 0.42 : 0.26;
   }
 
   /** An open arena (see arena.js) has no road to draw: a dirt floor, a wall and stands instead. */

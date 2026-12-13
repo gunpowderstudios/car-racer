@@ -526,7 +526,7 @@ test('a hungry field hunts you more, from further away and for longer', () => {
 
 test('rival skill: higher skill laps faster, and the default (no skill) is unchanged Normal', async () => {
   const { skillOf } = await import('../src/ai.js');
-  assert.equal(skillOf({}), 0.5); assert.equal(skillOf(null), 0.5); assert.equal(skillOf({ skill: 9 }), 1.3, 'the top of the scale is Expert, 1.3');
+  assert.equal(skillOf({}), 0.5); assert.equal(skillOf(null), 0.5); assert.equal(skillOf({ skill: 9 }), 1.5, 'the top of the scale is 1.5 (Expert)');
   const track = new Track(makeTemplate('speedway'));
   const lap = (skill) => {
     const car = new Vehicle(); car.opts.assist = 0.7;

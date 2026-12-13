@@ -1924,7 +1924,7 @@ function bindMenu() {
     cb.onchange = () => { opts.caravan = cb.checked; store.set('cr.opts', opts); syncCaravan(); if (track) derbyStart(); toast(cb.checked ? 'Caravan hitched up!' : 'Caravan unhitched.'); };
   }
   bindOpt('opt-assist', 'assist', (v) => { opts.assist = v; car.opts.assist = v ? 0.7 : 0; });
-  const SKILL = { easy: 0.2, normal: 0.6, hard: 1.12, expert: 1.28 };
+  const SKILL = { easy: 0.2, normal: 0.6, hard: 1.3, expert: 1.5 };
   const skillOf = (v) => (v in SKILL ? v : 'hard');
   const sk = $('opt-skill'); sk.value = skillOf(opts.skill); derby.skill = SKILL[sk.value];
   sk.onchange = () => { opts.skill = skillOf(sk.value); derby.skill = SKILL[opts.skill]; store.set('cr.opts', opts); toast('Rivals: ' + sk.options[sk.selectedIndex].text.split(' - ')[0]); sk.blur(); };

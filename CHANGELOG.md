@@ -2,6 +2,11 @@
 
 This file records notable user-facing changes. New entries go at the top.
 
+## v17.724 — Darker shadows, tougher rivals
+
+- Shadows are darker: less fill light from the sky and environment, so the sun's shadows have more contrast.
+- Rivals on Hard and Expert are quicker: they match your pace plus about 15 to 19 per cent instead of 13 to 15, and press harder when chasing.
+
 ## v17.723 — Crystal Palace updated
 
 - Crystal Palace is now Tim's latest version of the track from the editor.

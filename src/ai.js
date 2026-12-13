@@ -31,7 +31,7 @@ export const AI = {
 };
 
 /** Rival skill 0..1 (Easy .2, Normal .5 = the original behaviour, Hard .75, Expert 1). One number, a handful of knobs. */
-export function skillOf(ctx) { return clamp(ctx && ctx.skill != null ? ctx.skill : 0.5, 0, 1.3); }
+export function skillOf(ctx) { return clamp(ctx && ctx.skill != null ? ctx.skill : 0.5, 0, 1.5); }
 
 /** Largest corner curvature in the next `span` metres. */
 function curvAhead(track, s, span = 130) {
