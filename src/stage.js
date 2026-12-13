@@ -13,7 +13,7 @@ import { buildSignals } from './signalView.js';
 import { buildTowers } from './towerView.js';
 import { GetawayView } from './getawayView.js';
 import { buildCrystalPalaceView } from './crystalPalaceView.js';
-import { hillHeight, nearScenery } from './crystalPalaceScenery.js';
+import { hillHeight, nearScenery, sideRoadsOf } from './crystalPalaceScenery.js';
 
 // Golden-hour look: a low sun (about 17 degrees up) from the side and a little behind, strong warm light, dark cool shadows, a hazy warm distance.
 const SKY_TOP = 0x1f3a72, SKY_MID = 0xc2557a, SKY_LOW = 0xffa45c, FOG = 0xe39a6a;
@@ -424,7 +424,7 @@ export class Stage {
     for (let tries = 0; tries < tryMax && trees.length < maxTrees; tries++) {
       const x = cx + (rnd() * 2 - 1) * (half + 260), z = cz + (rnd() * 2 - 1) * (half + 260);
       if (nearRoad(x, z, near)) continue;
-      if (hill && nearScenery(x, z, 8)) continue;
+      if (hill && nearScenery(x, z, 8, sideRoadsOf(track.def))) continue;
       trees.push([x, z, 0.8 + rnd() * 1.1, hill ? hillHeight(x, z) + 0.35 - 0.5 : 0]);
     }
     // Bluebell Woods: a dozen trees right out on the road to steer round. Never at the start, on a bend, or anywhere near a jump; well spaced, and none across the whole width.

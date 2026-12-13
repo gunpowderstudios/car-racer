@@ -30,6 +30,25 @@ export const CP_ROADS = [
 ];
 export const CP_ROAD_WIDTH = 12;
 
+/** Clean up a list of side roads from a saved track: up to 12 roads, each with a name and 2 to 12 points [x, z]. Returns null when there is nothing usable. */
+export function normalizeSideRoads(list) {
+  if (!Array.isArray(list)) return null;
+  const out = [];
+  for (const r of list.slice(0, 12)) {
+    if (!r || !Array.isArray(r.pts)) continue;
+    const pts = r.pts.filter((p) => Array.isArray(p) && Number.isFinite(+p[0]) && Number.isFinite(+p[1]) && Math.abs(p[0]) < 1e5 && Math.abs(p[1]) < 1e5).slice(0, 12).map((p) => [Math.round(p[0] * 10) / 10, Math.round(p[1] * 10) / 10]);
+    if (pts.length >= 2) out.push({ name: String(r.name || 'Road').slice(0, 30), pts });
+  }
+  return out;
+}
+/** The side roads a track uses: its own list (set in the editor) or, for Crystal Palace, the built-in ones. */
+export function sideRoadsOf(def) { return (def && Array.isArray(def.sideRoads)) ? def.sideRoads : CP_ROADS; }
+/** Start a road a little way back inside the main road, so there is no gap where they meet. */
+export function reachInto(pts, back = 12) {
+  const a = pts[0], b = pts[1], dx = a[0] - b[0], dz = a[1] - b[1], m = Math.hypot(dx, dz) || 1;
+  return [[a[0] + dx / m * back, a[1] + dz / m * back], ...pts];
+}
+
 /** Road names painted on the road: [text lines, first handle, second handle] - the label sits half way between the two handles. */
 export const CP_LABELS = [
   { lines: ['WESTOW', 'HILL'],   a: 2,  b: 3 },
@@ -52,8 +71,8 @@ export function extendRoad(pts, length = 1500) {
 }
 
 /** Is (x, z) on or just beside one of these roads (so no tree grows there)? `pad` is how far past the road edge to keep clear. */
-export function nearScenery(x, z, pad = 6) {
-  for (const r of CP_ROADS) {
+export function nearScenery(x, z, pad = 6, roads = CP_ROADS) {
+  for (const r of roads) {
     const p = r.pts;
     for (let i = 1; i < p.length; i++) {
       const ax = p[i - 1][0], az = p[i - 1][1], bx = p[i][0], bz = p[i][1], vx = bx - ax, vz = bz - az;

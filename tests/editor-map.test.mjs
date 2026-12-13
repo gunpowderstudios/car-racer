@@ -126,3 +126,20 @@ test('Picking a track keeps the turning car above the track panel, with one Driv
   assert.ok(!/body\.track-chosen #menu-vehicle-preview \{ display: none/.test(css), 'the car is no longer hidden');
   assert.match(css, /body\.track-chosen #menu-track-blurb \{ display: none|body\.track-chosen #menu-track-blurb \{ display: none|#menu-track-blurb \{ display: none/);        // the description stays in the list row
 });
+
+test('a stack of boxes can be any size: across, rows deep and high, kept by normalising and by share links', async () => {
+  const { normalizeProps } = await import('../src/track.js');
+  const [a, b, c] = normalizeProps([{ type: 'boxes', x: 0, z: 0 }, { type: 'boxes', x: 10, z: 0, cols: 1, rows: 1, high: 1 }, { type: 'boxes', x: 20, z: 0, cols: 99, rows: 0.6, high: 9 }]);
+  assert.equal(a.cols, undefined); assert.equal(a.rows, undefined); assert.equal(a.high, undefined, 'the usual 5 x 4 x 3 stack stores nothing');
+  assert.deepEqual([b.cols, b.rows, b.high], [1, 1, 1], 'a lone box');
+  assert.deepEqual([c.cols, c.rows, c.high], [10, 1, 5], 'sizes are kept in range');
+  const { packTrack, unpackTrack } = await import('../src/trackLink.js');
+  const { makeTemplate } = await import('../src/templates.js');
+  const def = makeTemplate('speedway'); def.props = [{ type: 'boxes', x: 0, z: -300, y: 0, rot: 90, cols: 2, rows: 3, high: 2 }, { type: 'boxes', x: 20, z: -300, y: 0 }];
+  const back = await unpackTrack(await packTrack(def));
+  const bx = back.props.filter((p) => p.type === 'boxes');
+  assert.deepEqual([bx[0].cols, bx[0].rows, bx[0].high, bx[0].rot], [2, 3, 2, 90]);
+  assert.equal(bx[1].cols, undefined);
+  const src = (await import('node:fs')).readFileSync(new URL('../src/editor.js', import.meta.url), 'utf8');
+  assert.match(src, /boxOpts/); assert.match(src, /ed-box-/);
+});

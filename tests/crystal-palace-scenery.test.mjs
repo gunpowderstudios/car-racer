@@ -47,15 +47,25 @@ test('the stage builds the hill and keeps trees level with it', () => {
   assert.match(src, /this\.groundLevel = -0\.35;/, 'every track starts from the normal ground level again');
 });
 
-test('Crystal Palace has stacks of parcel boxes on its road, well spaced and clear of the start', () => {
-  const d = makeTemplate('crystalpalace'), T = new Track(d), stacks = d.props.filter((p) => p.type === 'boxes');
-  assert.equal(stacks.length, 8);
-  const again = makeTemplate('crystalpalace').props.filter((p) => p.type === 'boxes');
-  assert.deepEqual(again, stacks, 'always the same places');
-  const start = T.frameAt(0);
-  for (const b of stacks) {
-    assert.ok(Math.abs(T.query(b.x, 40, b.z).d) < T.hw[0], 'on the road');
-    assert.ok(Math.hypot(b.x - start.x, b.z - start.z) > 50, 'not at the start');
-  }
-  for (let i = 0; i < stacks.length; i++) for (let j = i + 1; j < stacks.length; j++) assert.ok(Math.hypot(stacks[i].x - stacks[j].x, stacks[i].z - stacks[j].z) > 40);
+test('Crystal Palace has no parcel boxes of its own (they are placed in the editor)', () => {
+  assert.equal(makeTemplate('crystalpalace').props.filter((p) => p.type === 'boxes').length, 0);
+});
+
+test('side roads: start inside the main road (no gap), are kept by the track file, and show in the editor as movable lighter roads', async () => {
+  const { reachInto, sideRoadsOf, normalizeSideRoads } = await import('../src/crystalPalaceScenery.js');
+  const { normalizeTrack } = await import('../src/track.js');
+  const { makeTemplate } = await import('../src/templates.js');
+  const r = CP_ROADS[0], ext = reachInto(r.pts);
+  assert.equal(ext.length, r.pts.length + 1);
+  assert.ok(Math.hypot(ext[0][0] - r.pts[0][0], ext[0][1] - r.pts[0][1]) > 10, 'it starts 12 m back, under the main road');
+  const def = makeTemplate('crystalpalace');
+  assert.equal(sideRoadsOf(def).length, 6, 'with none saved, the built-in roads are used');
+  def.sideRoads = [{ name: 'Test Hill', pts: [[1, 2], [30.04, 40], ['x', 3]] }];
+  const back = normalizeTrack(JSON.parse(JSON.stringify(def)));
+  assert.deepEqual(back.sideRoads, [{ name: 'Test Hill', pts: [[1, 2], [30, 40]] }]);
+  assert.equal(normalizeTrack({ ...makeTemplate('speedway'), sideRoads: def.sideRoads }).sideRoads, undefined, 'only Crystal Palace uses them');
+  assert.equal(normalizeSideRoads('nope'), null);
+  const fs = await import('node:fs');
+  const ed = fs.readFileSync(new URL('../src/editor.js', import.meta.url), 'utf8');
+  assert.match(ed, /_hitSide/); assert.match(ed, /type: 'side'/); assert.match(ed, /rgba\(210,225,255,0\.20\)/);
 });

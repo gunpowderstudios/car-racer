@@ -9,6 +9,7 @@
 //   d     > 0  means a point lies to the LEFT of the centreline
 
 import { clamp, lerp, smoothstep, wrapPi } from './math.js';
+import { normalizeSideRoads } from './crystalPalaceScenery.js';
 import { townKerb } from './getaway.js';
 import { buildingLayout, buildingBlocks, BUILDING } from './buildings.js';
 
@@ -103,6 +104,7 @@ export function normalizeProps(list) {
     const o = { type: p.type, x: Math.round(x * 100) / 100, z: Math.round(z * 100) / 100, y: Number.isFinite(+p.y) ? Math.round(+p.y * 100) / 100 : 0 };
     if (p.type === 'vehicle') { o.mode = ['driving', 'regular', 'race'].includes(p.mode) ? p.mode : 'static'; const yw = Number(p.yaw); o.yaw = Number.isFinite(yw) ? Math.round(((((yw + Math.PI) % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI) - Math.PI) * 100) / 100 : 0; if (typeof p.car === 'string' && /^[a-z0-9_-]{1,24}$/i.test(p.car)) o.car = p.car; }      // mode: parked, regular (ordinary traffic), race (a rival you have to beat), or the old 'driving'
     if (STUNT_TYPES.includes(p.type)) { const up = Number(p.up); if (Number.isFinite(up) && up > 0) o.up = Math.round(clamp(up, 0, 80) * 10) / 10; if (p.type === 'bus' || p.type === 'boxes') { const rot = (((Math.round(Number(p.rot)) || 0) % 360) + 360) % 360; if (rot) o.rot = rot; } }      // up: raised on a platform this far above the ground it stands on
+    if (p.type === 'boxes') { const c = clamp(Math.round(Number(p.cols)) || 5, 1, 10), r = clamp(Math.round(Number(p.rows)) || 4, 1, 8), hi = clamp(Math.round(Number(p.high)) || 3, 1, 5); if (c !== 5) o.cols = c; if (r !== 4) o.rows = r; if (hi !== 3) o.high = hi; }      // how many boxes across, how many rows deep, how many high at the back (5, 4 and 3 unless set)
     if (p.type === 'ramp') {                            // a straight wedge on the road: w across, d long (the car drives up it), h tall at the high end, turned by rot (the way it climbs)
       const cl = (v, a, b, dflt) => clamp(Number.isFinite(+v) && v !== null && v !== '' ? Math.round(+v * 2) / 2 : dflt, a, b);
       o.w = cl(p.w, 3, 60, RAMP.w); o.d = cl(p.d, 4, 60, RAMP.d); o.h = cl(p.h, 0.5, 12, RAMP.h);
@@ -349,6 +351,7 @@ export function normalizeTrack(input) {
   if (src.mapFit && [src.mapFit.x, src.mapFit.z, src.mapFit.w].every(Number.isFinite)) out.mapFit = { x: src.mapFit.x, z: src.mapFit.z, w: clamp(src.mapFit.w, 10, 20000), rot: Number(src.mapFit.rot) || 0 };     // where the editor's Map backdrop picture goes for this track (metres), so a built-in tracing track can line it up
   if (src.sky === 'day') out.sky = 'day';                       // a bright sunny day with a blue sky (the default is the golden-hour dusk)
   if (src.scenery === 'crystalpalace') out.scenery = 'crystalpalace';       // Crystal Palace's hill and the roads leading off it (see crystalPalaceScenery.js)
+  { const sr = src.scenery === 'crystalpalace' ? normalizeSideRoads(src.sideRoads) : null; if (sr) out.sideRoads = sr; }      // the roads leading off (the editor shows them lighter and lets you move their points)
   if (src.city === false) out.city = false;                     // no far-off city skyline round the edge
   if (src.defaultLaps) out.defaultLaps = clamp(Math.round(Number(src.defaultLaps)) || 1, 1, 3);      // how many laps this track starts with, until the player picks a number of laps themselves
   if (src.quickRace) out.quickRace = true;                      // Buckle up!: a quick random race (it uses the laps you picked)

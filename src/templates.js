@@ -547,21 +547,7 @@ function getawayTrack() {
  *  `mapFit` says where the matching screenshot goes behind it (metres), so the editor's Map button can line it up. */
 function crystalPalaceTrack() {
   const def = normalizeTrack({ ...JSON.parse(JSON.stringify(CRYSTAL_PALACE)), scenery: 'crystalpalace' });
-  // Parcel boxes: eight stacks of cardboard boxes dropped here and there on the road to smash through or steer round. Always at the same places (worked out from
-  // the road as it is, so a new copy of the track keeps them on the road), never at the start, on a bend, or on top of a crossing, traffic lights or parked car.
-  const t = new Track(def), L = t.length, rnd = (() => { let a = 20261213; return () => { a = (a + 0x6D2B79F5) | 0; let x = Math.imul(a ^ (a >>> 15), 1 | a); x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x; return ((x ^ (x >>> 14)) >>> 0) / 4294967296; }; })();
-  const dist = (a, b) => { const d = Math.abs(a - b); return Math.min(d, L - d); };
-  const curv = (u) => Math.abs(t.curv[Math.round((((u % L) + L) % L) / t.ds) % t.n]);
-  const taken = [], stacks = [];
-  for (let guard = 0; guard < 4000 && stacks.length < 8; guard++) {
-    const u = rnd() * L;
-    if (dist(u, 0) < 70 || taken.some((v) => dist(u, v) < 70) || [-12, -6, 0, 6, 12].some((o) => curv(u + o) > 0.012)) continue;
-    const f = t.frameAt(u), off = (rnd() * 2 - 1) * (f.hw - 6), x = f.x + f.lx * off, z = f.z + f.lz * off;
-    if (def.props.some((p) => (p.type === 'crossing' || p.type === 'lights' || p.type === 'vehicle' || p.type === 'barrel') && Math.hypot(p.x - x, p.z - z) < 16)) continue;
-    const rot = Math.round((((Math.atan2(-f.fz, f.fx) * 180) / Math.PI) % 360 + 360) % 360);          // the front of the stack (the logo) faces the traffic
-    stacks.push({ type: 'boxes', x: Math.round(x * 100) / 100, z: Math.round(z * 100) / 100, y: 0, rot }); taken.push(u);
-  }
-  def.props = [...def.props, ...stacks];
+  // (No parcel boxes for now: place them yourself in the editor with the Cardboard boxes tool.)
   return def;
 }
 

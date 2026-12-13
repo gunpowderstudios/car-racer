@@ -1,6 +1,6 @@
 // Crystal Palace's hill, the roads leading away down it, and the road names painted on the road (see crystalPalaceScenery.js).
 import * as THREE from 'three';
-import { hillHeight, CP_DROP, CP_GRID, CP_ROADS, CP_ROAD_WIDTH, CP_LABELS, extendRoad } from './crystalPalaceScenery.js';
+import { hillHeight, CP_DROP, CP_GRID, sideRoadsOf, CP_ROAD_WIDTH, CP_LABELS, extendRoad, reachInto } from './crystalPalaceScenery.js';
 
 const TILE = 22.5;           // metres per repeat of the grass picture (the big ground plane repeats it 400 times over 9000 m)
 
@@ -45,8 +45,8 @@ export function buildCrystalPalaceView(track, grassMap, roadMap) {
   // ---- the roads that lead away, running down the hill
   const roadTex = roadMap, W = CP_ROAD_WIDTH / 2;
   const roadMat = new THREE.MeshStandardMaterial({ map: roadTex, roughness: 0.93, metalness: 0, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
-  for (const r of CP_ROADS) {
-    const curve = new THREE.CatmullRomCurve3(extendRoad(r.pts).map(([x, z]) => new THREE.Vector3(x, 0, z)), false, 'centripetal');
+  for (const r of sideRoadsOf(track.def)) {
+    const curve = new THREE.CatmullRomCurve3(extendRoad(reachInto(r.pts)).map(([x, z]) => new THREE.Vector3(x, 0, z)), false, 'centripetal');
     const len = curve.getLength(), N = Math.max(8, Math.round(len / 7));
     const pts = curve.getSpacedPoints(N);
     const P = [], U = [], I = [];

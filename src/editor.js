@@ -13,6 +13,7 @@ import { arenaInfo, arenaOutline } from './arena.js';
 import { BUILDING } from './buildings.js';
 import { RAMP } from './track.js';
 import { EditorMap } from './editorMap.js';
+import { CP_ROADS, CP_ROAD_WIDTH, extendRoad, reachInto } from './crystalPalaceScenery.js';
 
 const $ = (id) => document.getElementById(id);
 const PAPER = '#17427a', PAPER_DEEP = '#10335f', LINE = '127,184,230', INK = '#eaf6ff', AMBER = '#ffc857', RED = '#ff6b5e';
@@ -22,6 +23,7 @@ export class Editor {
   constructor({ onDrive, onClose, onSave, onShare, toast, preview, vehicles }) {
     this.cb = { onDrive, onClose, onSave, onShare, toast, vehicles };
     this.vehOpts = { car: '', mode: 'static' };
+    this.boxOpts = { cols: 5, rows: 4, high: 3 };               // the next stack of boxes placed: across, rows deep, high at the back
     this.bldOpts = { w: 20, d: 20, h: 25, style: 0 };          // the next building placed
     this.rampOpts = { w: 0, d: RAMP.d, h: RAMP.h };            // the next ramp placed (w 0 = as wide as the road)
     this.preview = preview || null;               // optional 3D view (EditorPreview)
@@ -394,6 +396,22 @@ export class Editor {
       g.beginPath(); g.moveTo(x + ux * 7, y + uz * 7); g.lineTo(x - ux * 5 - uz * 5, y - uz * 5 + ux * 5); g.lineTo(x - ux * 5 + uz * 5, y - uz * 5 - ux * 5); g.closePath(); g.fill();
     }
 
+    // the roads that lead off (Crystal Palace): lighter than the track, with points you can drag
+    const sides = this._sideRoads();
+    if (sides) {
+      g.save(); g.lineCap = 'round'; g.lineJoin = 'round';
+      for (const r of sides) {
+        const ext = extendRoad(reachInto(r.pts), 700);
+        g.strokeStyle = 'rgba(210,225,255,0.20)'; g.lineWidth = CP_ROAD_WIDTH * S; g.setLineDash([]);
+        g.beginPath(); ext.forEach((p, i) => { const [x, y] = this.toScreen(p[0], p[1]); i ? g.lineTo(x, y) : g.moveTo(x, y); }); g.stroke();
+        g.strokeStyle = 'rgba(230,240,255,0.5)'; g.lineWidth = 1.5; g.setLineDash([6, 5]);
+        g.beginPath(); r.pts.forEach((p, i) => { const [x, y] = this.toScreen(p[0], p[1]); i ? g.lineTo(x, y) : g.moveTo(x, y); }); g.stroke(); g.setLineDash([]);
+        r.pts.forEach((p, i) => { const [x, y] = this.toScreen(p[0], p[1]), on = this.hoverSide && this.hoverSide.r === r && this.hoverSide.i === i; g.fillStyle = on ? '#ffffff' : 'rgba(225,235,255,0.85)'; g.strokeStyle = 'rgba(40,60,100,0.9)'; g.lineWidth = 1.5; g.beginPath(); g.arc(x, y, on ? 7 : 5, 0, 7); g.fill(); g.stroke(); });
+        const [lx, ly] = this.toScreen(r.pts[r.pts.length - 1][0], r.pts[r.pts.length - 1][1]); g.fillStyle = 'rgba(235,242,255,0.9)'; g.font = '600 12px "Barlow Condensed", sans-serif'; g.fillText(r.name, lx + 8, ly - 8);
+      }
+      g.restore();
+    }
+
     // jump gaps
     g.strokeStyle = RED; g.fillStyle = RED; g.lineWidth = 2; g.setLineDash([5, 4]); g.font = '600 13px "Barlow Condensed", sans-serif';
     t.def.handles.forEach((h, k) => {
@@ -566,9 +584,9 @@ export class Editor {
           g.fillStyle = '#c0281f'; g.fillRect(-w / 2, -l / 2, w, l); g.lineWidth = on ? 3 : 1.6; g.strokeStyle = on ? '#fff' : INK; g.strokeRect(-w / 2, -l / 2, w, l);
           g.fillStyle = 'rgba(10,20,40,.7)'; g.fillRect(-w / 2 + 2, -l / 2 + 2, w - 4, l * 0.16);       // (the windscreen: the nose points up the map)
         } else if (type === 'boxes') {
-          const s2 = Math.max(24, 9 * S);
-          g.fillStyle = '#b98a54'; g.fillRect(-s2 / 2, -s2 / 2, s2, s2); g.lineWidth = on ? 3 : 1.6; g.strokeStyle = on ? '#fff' : '#7a5a30'; g.strokeRect(-s2 / 2, -s2 / 2, s2, s2);
-          g.strokeStyle = '#7a5a30'; g.lineWidth = 1; g.beginPath(); for (let i = 1; i < 5; i++) { g.moveTo(-s2 / 2 + i * s2 / 5, -s2 / 2); g.lineTo(-s2 / 2 + i * s2 / 5, s2 / 2); g.moveTo(-s2 / 2, -s2 / 2 + i * s2 / 5); g.lineTo(s2 / 2, -s2 / 2 + i * s2 / 5); } g.stroke();
+          const nc = vp?.cols || (vp ? 5 : this.boxOpts.cols), nr = vp?.rows || (vp ? 4 : this.boxOpts.rows), sw = Math.max(10, nr * 1.8 * S), sh = Math.max(10, nc * 1.8 * S);       // (deep along the road, across it)
+          g.fillStyle = '#b98a54'; g.fillRect(-sw / 2, -sh / 2, sw, sh); g.lineWidth = on ? 3 : 1.6; g.strokeStyle = on ? '#fff' : '#7a5a30'; g.strokeRect(-sw / 2, -sh / 2, sw, sh);
+          g.strokeStyle = '#7a5a30'; g.lineWidth = 1; g.beginPath(); for (let i = 1; i < nr; i++) { g.moveTo(-sw / 2 + i * sw / nr, -sh / 2); g.lineTo(-sw / 2 + i * sw / nr, sh / 2); } for (let i = 1; i < nc; i++) { g.moveTo(-sw / 2, -sh / 2 + i * sh / nc); g.lineTo(sw / 2, -sh / 2 + i * sh / nc); } g.stroke();
         } else {
           const R2 = Math.max(20, 9 * S);
           [['#f4f1e8', 1], ['#d02a1f', 0.78], ['#f4f1e8', 0.53], ['#d02a1f', 0.27]].forEach(([c, k]) => { g.beginPath(); g.arc(0, 0, R2 * k, 0, 7); g.fillStyle = c; g.fill(); });
@@ -739,6 +757,18 @@ export class Editor {
   }
 
   // ----------------------------------------------------------- interaction
+  /** The roads that lead off, as a list the editor can change (Crystal Palace only; the first time it is wanted it takes a copy of the built-in ones, so they are saved with the track). */
+  _sideRoads() {
+    if (this.def.scenery !== 'crystalpalace') return null;
+    if (!Array.isArray(this.def.sideRoads)) this.def.sideRoads = CP_ROADS.map((r) => ({ name: r.name, pts: r.pts.map((p) => [p[0], p[1]]) }));
+    return this.def.sideRoads;
+  }
+  _hitSide(sx, sy, r = 11) {
+    const sides = this._sideRoads(); if (!sides) return null;
+    let best = null, bd = r * r;
+    for (const road of sides) road.pts.forEach((p, i) => { const [x, y] = this.toScreen(p[0], p[1]), d = (x - sx) ** 2 + (y - sy) ** 2; if (d < bd) { bd = d; best = { r: road, i }; } });
+    return best;
+  }
   _hit(sx, sy, r = 12) {
     if (this.def.mode === 'lastStanding') return -1;                 // an arena is a shape, not a road: its few centre points mean nothing to you, so they are not shown or grabbed
     let best = -1, bd = r * r;
@@ -839,6 +869,7 @@ export class Editor {
     if (t === 'gap') this.cb.toast('Gap: click the road for a 30 m jump gap, or a crossing for a 5 m gap. Esc stops.');
     if (t === 'flyover' || t === 'tunnel') this.cb.toast(`${wn[t]}: click a place where the road crosses itself. Esc stops.`);
     if (this.c) this.c.style.cursor = this._placing() ? 'copy' : 'crosshair';
+    this._stuntPanel();                                              // (the box sizes show while the Cardboard boxes tool is on)
   }
 
   // ------------------------------------------------------------- the Draw (Bézier pen) tool
@@ -950,8 +981,15 @@ export class Editor {
   }
   _stuntPanel() {
     const box = $('ed-stunt'); if (!box) return;
-    const sel = this.def && this.def.props[this.selProp], on = sel && (sel.type === 'bus' || sel.type === 'boxes');
-    box.hidden = !on; if (!on) return;
+    const sel = this.def && this.def.props[this.selProp], on = sel && (sel.type === 'bus' || sel.type === 'boxes'), boxTool = !on && this.tool === 'boxes';
+    const isBoxes = (on && sel.type === 'boxes') || boxTool;
+    $('ed-box-f').hidden = !isBoxes;
+    if (isBoxes) {                                              // the size of the selected stack (or of the next one placed, while the tool is on and nothing is selected)
+      const src = on ? sel : this.boxOpts;
+      for (const [k, d] of [['cols', 5], ['rows', 4], ['high', 3]]) { const v = src[k] || d; $('ed-box-' + k).value = v; $('ed-box-' + k + '-o').textContent = String(v); }
+    }
+    box.hidden = !(on || boxTool); if (!on) { $('ed-stunt-up-f').hidden = true; $('ed-stunt-turn').parentElement.hidden = true; $('ed-stunt-rot').parentElement.hidden = true; return; }
+    $('ed-stunt-turn').parentElement.hidden = false; $('ed-stunt-rot').parentElement.hidden = false;
     $('ed-stunt-up-f').hidden = sel.type !== 'bus';
     $('ed-stunt-up').value = sel.up || 0; $('ed-stunt-up-o').textContent = `${(sel.up || 0).toFixed(1)} m`;
     $('ed-stunt-turn').value = sel.rot || 0; $('ed-stunt-turn-o').textContent = `${sel.rot || 0}\u00b0`;
@@ -1005,6 +1043,7 @@ export class Editor {
       const i = this._nearestSample(sx, sy, 80); if (i >= 0) { th = Math.round(Math.atan2(this.track.tx[i], this.track.tz[i]) * 180 / Math.PI / 5) * 5; if (!w) w = Math.max(3, Math.round(this.track.hw[i] * 2 - 1)); }
       extra = { w: w || 8, d: this.rampOpts.d, h: this.rampOpts.h, ...(((th % 360) + 360) % 360 ? { rot: ((th % 360) + 360) % 360 } : {}) };
     }
+    if (type === 'boxes') { const o = this.boxOpts; extra = { ...(o.cols !== 5 ? { cols: o.cols } : {}), ...(o.rows !== 4 ? { rows: o.rows } : {}), ...(o.high !== 3 ? { high: o.high } : {}) }; }
     if (type === 'tower') extra = { h: this.towerH || 328 };
     if (type === 'building') { extra = { w: this.bldOpts.w, d: this.bldOpts.d, h: this.bldOpts.h, style: this.bldOpts.style = (this.bldOpts.style + 3) % 8, ...(this.bldOpts.name && this.bldOpts.name.trim() ? { name: this.bldOpts.name } : {}) }; this.bldOpts.name = ''; }      // (a name typed before placing is used for that one building)      // (each one placed gets a different look)
     if (type === 'vehicle') {                                                  // facing along the road if it is on one; the person turns it with the Facing slider
@@ -1110,6 +1149,7 @@ export class Editor {
       }
       if (e.button === 0 && this.multi.size > 1 && this._hit(sx, sy) >= 0 && this.multi.has(this._hit(sx, sy))) { this._groupDrag(sx, sy); this.draw(); return; }
       if (e.button === 0 && this.multi.size && this._hit(sx, sy) < 0) this.multi.clear();
+      if (e.button === 0 && !this._placing() && this._hit(sx, sy) < 0) { const sh = this._hitSide(sx, sy); if (sh) { this.sel = -1; this.selProp = -1; this.drag = { type: 'side', r: sh.r, i: sh.i, moved: false }; this.updateInspector(); this.draw(); return; } }
       const bez = e.button === 0 && !this._placing() ? this._hitBez(sx, sy) : null;
       if (bez) { this.sel = bez.k; this.drag = { type: 'bez', side: bez.side, k: bez.k, moved: false }; this.updateInspector(); return; }
       const k = e.button === 0 ? this._hit(sx, sy) : -1, pk = k < 0 && e.button === 0 ? this._hitProp(sx, sy) : -1;
@@ -1131,7 +1171,8 @@ export class Editor {
       if (this.tool === 'pen' && !d) { this._penMove(sx, sy); return; }
       if (!d) {
         const k = this._hit(sx, sy), pk = k < 0 ? this._hitProp(sx, sy) : -1;
-        const placing = this._placing();
+        const placing = this._placing(), hs = k < 0 && pk < 0 && !placing ? this._hitSide(sx, sy) : null;
+        if ((hs?.r !== this.hoverSide?.r) || (hs?.i !== this.hoverSide?.i)) { this.hoverSide = hs; c.style.cursor = hs ? 'grab' : placing ? 'copy' : 'crosshair'; this.draw(); }
         if (placing) this._ghost = pk < 0 && k < 0 ? [sx, sy] : null;
         if (k !== this.hover || pk !== this.hoverProp || placing) {
           this.hover = k; this.hoverProp = pk;
@@ -1155,6 +1196,11 @@ export class Editor {
         if (SIGNALS.includes(p.type)) { const i = this._nearestSample(sx, sy, 80); if (i >= 0) { q.x = this.track.px[i]; q.z = this.track.pz[i]; q.y = this.track.py[i]; const r = ((Math.round(Math.atan2(this.track.tx[i], this.track.tz[i]) * 180 / Math.PI) % 360) + 360) % 360; if (r) p.rot = r; else delete p.rot; } }
         p.x = Math.round(q.x * 100) / 100; p.z = Math.round(q.z * 100) / 100; p.y = Math.round(q.y * 100) / 100;
         this.propsChanged();
+      } else if (d.type === 'side') {
+        if (!d.moved) { this.snapshot(); d.moved = true; c.style.cursor = 'grabbing'; }
+        const [wx, wz] = this.toWorld(sx, sy), snap = e.altKey ? 0.1 : 2;
+        d.r.pts[d.i] = [Math.round(wx / snap) * snap, Math.round(wz / snap) * snap];
+        this.draw();
       } else if (d.type === 'bez') {
         if (!d.moved) { this.snapshot(); d.moved = true; c.style.cursor = 'grabbing'; }
         const [wx, wz] = this.toWorld(sx, sy), h = this.def.handles[d.k];
@@ -1180,6 +1226,7 @@ export class Editor {
         if ((this._placing()) && d.button === 0) this.addProp(this._toolType(), d.sx, d.sy, this.tool === 'skull');
         else { this.sel = -1; this.selProp = -1; this.multi?.clear(); this.updateInspector(); this.draw(); }
       }
+      if (d?.type === 'side' && d.moved) { this.preview?.setTrack?.(this.track); this.cb.toast?.('Side road moved. Export the track when you are happy.'); }
       if (d?.type === 'marquee') {
         const x0 = Math.min(d.sx, d.x2), x1 = Math.max(d.sx, d.x2), y0 = Math.min(d.sy, d.y2), y1 = Math.max(d.sy, d.y2);
         this.multi ||= new Set();
@@ -1273,6 +1320,16 @@ export class Editor {
     $('ed-stunt-up').oninput = (e) => { const p = this.def.props[this.selProp]; if (!p || p.type !== 'bus') return; if (!this._stuntSnap) { this.snapshot(); this._stuntSnap = true; } p.up = +e.target.value; if (!p.up) delete p.up; $('ed-stunt-up-o').textContent = `${(+e.target.value).toFixed(1)} m`; this.draw(); };
     $('ed-stunt-up').onchange = () => { this._stuntSnap = false; this.propsChanged(); };
     const turnable = () => { const p = this.def.props[this.selProp]; return p && (p.type === 'bus' || p.type === 'boxes') ? p : null; };
+    for (const [k, d] of [['cols', 5], ['rows', 4], ['high', 3]]) {
+      $('ed-box-' + k).oninput = (e) => {
+        const v = +e.target.value, p = this.def.props[this.selProp], isB = p && p.type === 'boxes';
+        if (!isB) { this.boxOpts[k] = v; $('ed-box-' + k + '-o').textContent = String(v); this.draw(); return; }
+        if (!this._stuntSnap) { this.snapshot(); this._stuntSnap = true; }
+        if (v === d) delete p[k]; else p[k] = v;
+        $('ed-box-' + k + '-o').textContent = String(v); this.draw();
+      };
+      $('ed-box-' + k).onchange = () => { this._stuntSnap = false; this.propsChanged(); };
+    }
     $('ed-stunt-turn').oninput = (e) => { const p = turnable(); if (!p) return; if (!this._stuntSnap) { this.snapshot(); this._stuntSnap = true; } p.rot = +e.target.value; if (!p.rot) delete p.rot; $('ed-stunt-turn-o').textContent = `${+e.target.value}\u00b0`; this.draw(); };
     $('ed-stunt-turn').onchange = () => { this._stuntSnap = false; this.propsChanged(); };
     $('ed-stunt-rot').onclick = () => { const p = turnable(); if (!p) return; this.snapshot(); p.rot = ((p.rot || 0) + 90) % 360; if (!p.rot) delete p.rot; this.propsChanged(); this._stuntPanel(); };

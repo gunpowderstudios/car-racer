@@ -2,6 +2,13 @@
 
 This file records notable user-facing changes. New entries go at the top.
 
+## v17.727 — Box stack sizes, movable side roads
+
+- Each stack of cardboard boxes now has three sliders: Across (1 to 10), Rows deep (1 to 8) and High at the back (1 to 5). One box on its own is 1, 1, 1. With the tool on and nothing selected the sliders set the next stack you place.
+- Crystal Palace side roads now start inside the main road, so there is no gap where they meet. In the editor they show as lighter roads with white dots you can drag; they are saved in the track JSON (`sideRoads`).
+- The eight random box stacks are taken off Crystal Palace; place your own with the editor.
+- The editor map draws each stack at its real size, and saved and shared tracks keep the sizes.
+
 ## v17.726 — Parcel boxes on Crystal Palace
 
 - Eight stacks of parcel boxes (the editor's Cardboard boxes) sit on the Crystal Palace road, always in the same places, facing the traffic. Smash through them or steer round.

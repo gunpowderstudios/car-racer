@@ -209,14 +209,14 @@ export class WeevalView {
   /** Big stacks of cardboard boxes, tallest at the back: the official one down the landing ramp, or each 'boxes' prop of a stunt track. Drive into them and the boxes fly, tumble, knock each other about and crumple. */
   _boxes() {
     const L = this.L, W = WEEVAL.width, { S, depth, top } = BOXES, t = this.track, q = Track.newQuery();
-    const spots = L.custom ? L.stacks.map((s) => ({ x: s.x, z: s.z, rot: (s.rot || 0) * Math.PI / 180, cols: 5, depth: 4 })) : [{ x: L.stackX, z: 0, cols: Math.floor((W - 1) / S), depth }];
+    const spots = L.custom ? L.stacks.map((s) => ({ x: s.x, z: s.z, rot: (s.rot || 0) * Math.PI / 180, cols: s.cols || 5, depth: s.rows || 4, top: s.high || 3 })) : [{ x: L.stackX, z: 0, cols: Math.floor((W - 1) / S), depth }];
     this.stacks = spots.map((sp) => {
       const at = (x) => { t.query(x, L.lipY, sp.z, q, 60); return q.idx >= 0 ? q.y : GROUND_Y; };
       return { ...sp, gy0: at(sp.x), gsl: (at(sp.x + 6) - at(sp.x - 6)) / 12 };
     });
     this.boxes = [];
     this.stacks.forEach((st, si) => {
-      for (let d = 0; d < st.depth; d++) for (let c = 0; c < st.cols; c++) for (let k = 0; k < Math.min(top, d + 1); k++) {
+      for (let d = 0; d < st.depth; d++) for (let c = 0; c < st.cols; c++) for (let k = 0; k < Math.min(st.top ?? top, d + 1); k++) {
         const sz = S * (0.88 + ((d * 7 + c * 13 + k * 5) % 10) * 0.012), b = { sz, stk: st, d, c, k, vx: 0, vy: 0, vz: 0, rx: 0, ry: 0, rz: 0, wx: 0, wy: 0, wz: 0, awake: false, hit: false, crush: 1, col: si * 1000 + d * st.cols + c, layer: k };
         this._boxHome(b, d, c, k); this.boxes.push(b);
       }
