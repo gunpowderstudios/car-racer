@@ -2,6 +2,7 @@
 // so what you see is what you hit. Eight looks: brick, concrete, glass, sandstone and so on, each with its own rows of windows.
 import * as THREE from 'three';
 import { Track, rampAt, rampProfile } from './track.js';
+import { landmarkFor, landmarkFront } from './landmarks.js';
 
 // Muted brick and stone walls, like the town buildings in The Getaway, with proper windows: a tile 12 m across and 12 m tall holds 4 columns and 3 floors of
 // windows about 1.8 m by 2.4 m (a few lit warm, most dark, some with blinds down), each with a sill, over sooty grime.
@@ -36,9 +37,10 @@ export function buildBuildings(track) {
   const grp = new THREE.Group(), list = track.buildings || [];
   if (track.ramps) grp.add(buildRamps(track));
   for (const b of list) {
-    const body = new THREE.Color(BODY[b.style % BODY.length]), base = facade(b.style), roofMat = new THREE.MeshStandardMaterial({ color: body.clone().multiplyScalar(0.55), roughness: 0.95 }), dark = new THREE.MeshStandardMaterial({ color: 0x15151a, roughness: 1 });
+    const lm = !b.tunnel && b.name ? landmarkFor(b.name) : null, body = new THREE.Color(lm ? lm.body : BODY[b.style % BODY.length]), base = facade(b.style), roofMat = new THREE.MeshStandardMaterial({ color: body.clone().multiplyScalar(0.55), roughness: 0.95 }), dark = new THREE.MeshStandardMaterial({ color: 0x15151a, roughness: 1 });
     const holder = new THREE.Group(); holder.position.set(b.x, 0, b.z); holder.rotation.y = b.th; grp.add(holder);
     if (!b.tunnel) (grp.userData.blockers || (grp.userData.blockers = [])).push({ holder, x: b.x, z: b.z, c: Math.cos(b.th), s: Math.sin(b.th), parts: b.parts.map((q) => [q.u0, q.y, q.v0, q.u1, q.y + q.h, q.v1]) });      // (what the replay camera checks, to hide a building that is in the way)      // (the layout's frame: u across (+x), v along (+z), turned by th)
+    let frontMat = null;
     for (const q of b.parts) {
       const W = q.u1 - q.u0, D = q.v1 - q.v0, H = q.h, face = (across, tall) => {
         const m = new THREE.MeshStandardMaterial({ color: body, map: base.map.clone(), emissive: 0xffffff, emissiveMap: base.lit.clone(), emissiveIntensity: 0.9, roughness: 1 });
@@ -46,11 +48,13 @@ export function buildBuildings(track) {
         for (const k of ['map', 'emissiveMap']) { m[k].needsUpdate = true; m[k].repeat.set(rx, ry); }
         return m;
       };
-      const mats = [face(D, H), face(D, H), roofMat, dark, face(W, H), face(W, H)];            // +x, -x, roof, underside, +z, -z
+      const mats = [face(D, H), face(D, H), roofMat, dark, face(W, H), face(W, H)];
+      if (lm && b.parts.length === 1) mats[4] = frontMat = landmarkFront(lm, W, H);                 // a real building: its own painted front            // +x, -x, roof, underside, +z, -z
       const mesh = new THREE.Mesh(new THREE.BoxGeometry(W, H, D), mats);
       mesh.position.set((q.u0 + q.u1) / 2, q.y + H / 2, (q.v0 + q.v1) / 2); mesh.castShadow = true; mesh.receiveShadow = true; mesh.frustumCulled = false; holder.add(mesh);
     }
-    if (b.name && !b.tunnel) {                                                                    // a name board on the front (the +v side), like a pub sign
+    if (lm && b.parts.length === 1) lm.extras?.(holder, b.w, b.h, b.d);
+    if (b.name && !b.tunnel && !lm) {                                                                    // a name board on the front (the +v side), like a pub sign
       const c = document.createElement('canvas'); c.width = 512; c.height = 128; const g = c.getContext('2d');
       g.fillStyle = '#1c1410'; g.fillRect(0, 0, 512, 128); g.strokeStyle = '#d9b45a'; g.lineWidth = 8; g.strokeRect(6, 6, 500, 116);
       let px = 64; g.font = `700 ${px}px Georgia, serif`; while (g.measureText(b.name).width > 470 && px > 20) { px -= 4; g.font = `700 ${px}px Georgia, serif`; }
