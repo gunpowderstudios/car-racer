@@ -73,9 +73,9 @@ test('side roads: start inside the main road (no gap), are kept by the track fil
 test('the four named Crystal Palace buildings get their own painted fronts', async () => {
   const fs = await import('node:fs');
   const lm = fs.readFileSync(new URL('../src/landmarks.js', import.meta.url), 'utf8'), bv = fs.readFileSync(new URL('../src/buildingView.js', import.meta.url), 'utf8');
-  for (const k of ['everyman', 'westowhouse', 'bambino', 'zola', 'iceland', 'crystalpantry', 'whitehart', 'alma', 'greekchurch', 'nando', 'alistair', 'tofu', 'sparrowhawk', 'palazzo']) assert.ok(lm.includes("'" + k + "'"), k + ' is recognised by name');
+  for (const k of ['everyman', 'westowhouse', 'bambino', 'zola', 'iceland', 'crystalpantry', 'whitehart', 'alma', 'greekchurch', 'nando', 'alistair', 'tofu', 'sparrowhawk', 'palazzo', 'dsolo', 'albert', 'morley', 'rotibro', 'kims']) assert.ok(lm.includes("'" + k + "'"), k + ' is recognised by name');
   assert.match(bv, /landmarkFor\(b\.name\)/); assert.match(bv, /landmarkFront\(lm, W, H\)/);
   const { CRYSTAL_PALACE } = await import('../src/crystalPalaceData.js');
   const names = CRYSTAL_PALACE.props.filter((p) => p.type === 'building' && p.name).map((p) => p.name.toLowerCase());
-  for (const n of ['everyman cinema', 'the westow house', 'bambino', 'zolas', 'iceland', 'little palace cafe', 'the white hart', 'the alma', 'greek church', 'nandos', "alistair's cafe", 'tofu', 'the sparrowhawk']) assert.ok(names.includes(n), n + ' is on the track');
+  for (const n of ['everyman cinema', 'the westow house', 'bambino', "zola's", 'iceland', 'crystal pantry cafe', 'the white hart', 'the alma', 'greek church', "nando's", 'alistairs', 'tofu', 'the sparrowhawk', "d-solo's", 'royal albert', "morley's", 'roti bros', "kim's newsagents", 'palazzo']) assert.ok(names.includes(n), n + ' is on the track');
 });

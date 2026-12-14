@@ -23,6 +23,11 @@ export function landmarkFor(name) {
   if (k.includes('tofu')) return LANDMARKS.tofu;
   if (k.includes('sparrowhawk')) return LANDMARKS.sparrowhawk;
   if (k.includes('palazzo')) return LANDMARKS.palazzo;
+  if (k.includes('dsolo')) return LANDMARKS.dsolos;
+  if (k.includes('albert')) return LANDMARKS.albert;
+  if (k.includes('morley')) return LANDMARKS.morleys;
+  if (k.includes('rotibro')) return LANDMARKS.roti;
+  if (k.includes('kims') || k.includes('newsagent')) return LANDMARKS.kims;
   return null;
 }
 
@@ -282,4 +287,9 @@ export const LANDMARKS = {
   tofu: { body: '#e6e3dc', paint: S.paintTofu, extras: S.tofuExtras },
   sparrowhawk: { body: '#b79c60', paint: S.paintSparrowhawk, extras: S.sparrowhawkExtras },
   palazzo: { body: '#e0dccb', paint: S.paintPalazzo, extras: null },
+  dsolos: { body: '#efeeea', paint: S.paintDSolos, extras: S.dSolosExtras },
+  albert: { body: '#9c4f36', paint: S.paintAlbert, extras: S.albertExtras },
+  morleys: { body: '#d1262b', paint: S.paintMorleys, extras: S.morleysExtras },
+  roti: { body: '#eceae4', paint: S.paintRoti, extras: S.rotiExtras },
+  kims: { body: '#a85c40', paint: S.paintKims, extras: S.kimsExtras },
 };

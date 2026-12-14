@@ -2,6 +2,12 @@
 
 This file records notable user-facing changes. New entries go at the top.
 
+## v17.734 — Track names match the photos, five more real fronts
+
+- Crystal Palace building names corrected to what the signs say: D-SOLO's, Royal Albert, Morley's, Roti Bros, Kim's Newsagents (the Post Office), Crystal Pantry Cafe, Zola's, Nando's, Alistairs, and Palazzo (was Sefgrove Chemist).
+- New painted fronts from your photos: D-SOLO's (green blind, 23A door, bollards), the Royal Albert (brick, cream pub front, hipped roof, chimneys, blue benches, railings), Morley's (red front, gingham diamonds, awning), Roti Bros (tall white board, serving hatch, picnic bench) and Kim's Newsagents with its Post Office sign.
+- Sainsbury's and Blue Tit are still plain until there are photos.
+
 ## v17.733 — Crystal Palace updated, more real fronts
 
 - Crystal Palace replaced with your latest JSON (99 props, with the new named buildings).

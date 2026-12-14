@@ -259,3 +259,149 @@ export function paintPalazzo(g, e, w, h) {
   R('#0e0f12', 0.52, 0.7, 0.6, 0.95); R('#28402f', 0.34, 0.58, 0.375, 0.98); R('#28402f', 0.635, 0.58, 0.665, 0.98);
   R('#7a7a74', 0, 0.97, 1, 1);
 }
+
+// ------------------------------------------------------------------------------------------------------------------ D-SOLO's (Westow Hill)
+export function paintDSolos(g, e, w, h) {
+  const k = kit(g, e, w, h), { R, T, F, G } = k, rnd = seeded(101), GREEN = '#1d4636', WHITE = '#efeeea';
+  R(WHITE, 0, 0, 1, 1); R('#c6c7c4', 0, 0, 1, 0.1); k.speck(rnd, 0, 0, 1, 0.46, 120, 'rgba(120,120,110,A)', 9);
+  // upper floor: raised panels and two sash windows with white surrounds
+  R('#e1e0db', 0.1, 0.11, 0.9, 0.12); R('#e1e0db', 0.38, 0.13, 0.56, 0.34); R('#e6e5e0', 0.4, 0.15, 0.54, 0.32);
+  for (const [x0, x1, b] of [[0.2, 0.34, '#2a3a78'], [0.62, 0.77, '#8d9fc2']]) { R('#dcdbd5', x0 - 0.03, 0.12, x1 + 0.03, 0.38); k.sash(x0, 0.15, x1, 0.34, '#f4f3ef', b); R('rgba(255,255,255,.28)', x0, 0.15, x1, 0.2); }
+  R('#2a2d30', 0.14, 0.05, 0.155, 0.44);                                    // the black drainpipe
+  R('#e8c23a', 0.89, 0.4, 0.95, 0.45); T('ADT', '#222', 0.92, 0.425, 0.02, '900', SANS, 0.05);
+  for (const x of [0.2, 0.42, 0.68]) { R('#2a2d30', x, 0.41, x + 0.03, 0.44); R('#2a2d30', x - 0.01, 0.44, x + 0.04, 0.455); }
+  // the name board and the green blind
+  R('#e9e8e2', 0.02, 0.45, 0.98, 0.54); R(GREEN, 0.025, 0.465, 0.975, 0.525); R('#101f18', 0.025, 0.465, 0.975, 0.472);
+  T("D-SOLO's", '#e6e2d4', 0.5, 0.497, 0.045, '700', SANS, 0.34);
+  R('#183a2c', 0.02, 0.545, 0.74, 0.595); R('#2c6048', 0.02, 0.545, 0.74, 0.56); R('#6a6a62', 0.75, 0.55, 0.94, 0.6);
+  for (let x = 0.76; x < 0.94; x += 0.03) R('#2c2f33', x, 0.552, x + 0.012, 0.598);
+  // the open door, the window with its mannequins, the 23A door
+  R(GREEN, 0.07, 0.6, 0.3, 0.99); R('#0c0d0f', 0.1, 0.63, 0.28, 0.95); R('#4a3f58', 0.12, 0.7, 0.26, 0.8); R('#6a4c3a', 0.15, 0.7, 0.18, 0.88); R('#3e5a70', 0.2, 0.72, 0.24, 0.84);
+  R(GREEN, 0.3, 0.61, 0.69, 0.87); R('#9ea7ac', 0.315, 0.63, 0.675, 0.835); e.fillStyle = '#4a4a44'; e.fillRect(G(0.315), F(0.63), G(0.36), F(0.205));
+  R('#2c3446', 0.35, 0.75, 0.42, 0.83); R('#c9a073', 0.46, 0.68, 0.53, 0.75); R('#7a7a3a', 0.46, 0.75, 0.53, 0.82); R('#eef0ee', 0.57, 0.76, 0.63, 0.83); R('#4a3a2c', 0.54, 0.8, 0.59, 0.83); R('#9bb0c8', 0.4, 0.82, 0.5, 0.835);
+  R('#1d4636', 0.3, 0.865, 0.69, 0.985); R('#f1f0ec', 0.315, 0.885, 0.675, 0.895); R('#f1f0ec', 0.315, 0.96, 0.675, 0.97); R('#f1f0ec', 0.315, 0.885, 0.325, 0.97); R('#f1f0ec', 0.665, 0.885, 0.675, 0.97);
+  R(WHITE, 0.69, 0.6, 0.73, 0.99); R(GREEN, 0.73, 0.62, 0.9, 0.975); R('#24543f', 0.745, 0.64, 0.885, 0.955); R('#d9d6c6', 0.79, 0.67, 0.83, 0.76); T('23A', '#cfd2c8', 0.81, 0.64, 0.025, '700', SERIF, 0.06); R('#e8e4d4', 0.79, 0.865, 0.835, 0.88);
+  R('#d2d3d0', 0, 0.985, 1, 1);
+}
+export function dSolosExtras(holder, W, H, D) {
+  const grp = new THREE.Group(), white = new THREE.MeshStandardMaterial({ color: 0xf0f0ec, roughness: 0.8 });
+  for (const x of [-W * 0.08, W * 0.2]) { const b = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.17, 1.1, 10), white); b.position.set(x, 0.55, D / 2 + 0.7); grp.add(b); }
+  grp.traverse((o) => { o.frustumCulled = false; o.castShadow = true; });
+  holder.add(grp);
+}
+
+// ------------------------------------------------------------------------------------------------------------------ The Royal Albert (a red-brick corner pub, Victorian, under a dark hipped roof)
+export function paintAlbert(g, e, w, h) {
+  const k = kit(g, e, w, h), { R, T, F, G } = k, rnd = seeded(113), CREAM = '#e7dcc0', BLACK = '#15161a';
+  R('#9c4f36', 0, 0, 1, 0.6); k.speck(rnd, 0, 0, 1, 0.6, 700, 'rgba(60,25,15,A)', 9); k.speck(rnd, 0, 0, 1, 0.6, 300, 'rgba(210,130,90,A)', 9);
+  for (let y = 0.02; y < 0.58; y += 0.032) R('rgba(40,20,10,.22)', 0, y, 1, y + 0.003);
+  // upper windows: black frames, leaded panes, lit net curtains
+  for (const [x0, x1] of [[0.07, 0.19], [0.3, 0.55], [0.64, 0.74], [0.86, 0.96]]) { R(BLACK, x0 - 0.008, 0.1, x1 + 0.008, 0.43); R('#cfd2cf', x0, 0.115, x1, 0.415); R('#8a8f96', x0, 0.115, x1, 0.17); k.grid(x0, 0.115, x1, 0.415, Math.max(2, Math.round((x1 - x0) * 18)), 3, '#2a2c30', 3); e.fillStyle = '#2a2a22'; e.fillRect(G(x0), F(0.115), G(x1 - x0), F(0.3)); R('#2a2c30', x0 - 0.012, 0.43, x1 + 0.012, 0.445); }
+  R(BLACK, 0, 0.55, 1, 0.64); R('#0d0e10', 0.28, 0.5, 0.6, 0.56);
+  // cream pub front: name board, pilasters, leaded windows, the door with its scalloped fanlight
+  R(CREAM, 0.05, 0.6, 0.7, 0.71); T('ROYAL ALBERT', '#1a1a1c', 0.375, 0.655, 0.055, '800', SERIF, 0.5);
+  R(BLACK, 0, 0.64, 0.05, 1); R(CREAM, 0.05, 0.71, 0.09, 0.97); R(CREAM, 0.275, 0.71, 0.325, 0.97); R(CREAM, 0.46, 0.71, 0.5, 0.97); R(CREAM, 0.7, 0.62, 0.8, 0.97); R(CREAM, 0.8, 0.64, 0.85, 0.97);
+  R('#101113', 0.09, 0.72, 0.275, 0.9); k.grid(0.09, 0.72, 0.275, 0.9, 4, 3, '#2d3036', 2); e.fillStyle = '#3a3220'; e.fillRect(G(0.1), F(0.74), G(0.16), F(0.15));
+  R('#14151a', 0.325, 0.74, 0.46, 0.97); R('#1c1e24', 0.34, 0.8, 0.45, 0.92); R('#6c7a86', 0.35, 0.82, 0.44, 0.9); e.fillStyle = '#4a4a38'; e.fillRect(G(0.35), F(0.82), G(0.09), F(0.08));
+  g.strokeStyle = '#4a4e56'; g.lineWidth = 2; for (let i = 0; i < 5; i++) { g.beginPath(); g.arc(G(0.355 + i * 0.02), F(0.745), G(0.018), Math.PI, 0); g.stroke(); }
+  R('#101113', 0.5, 0.72, 0.7, 0.92); k.grid(0.5, 0.72, 0.7, 0.92, 4, 3, '#2d3036', 2); e.fillStyle = '#3a3220'; e.fillRect(G(0.51), F(0.74), G(0.18), F(0.16)); R('#2b2d31', 0.56, 0.86, 0.63, 0.9);
+  R('#14151a', 0.85, 0.7, 1, 0.97); k.grid(0.87, 0.72, 0.99, 0.9, 3, 3, '#2d3036', 2);
+  R('#1d1e22', 0.05, 0.93, 1, 1); R('#2b2c30', 0.05, 0.93, 1, 0.94);
+  for (let x = 0.0; x < 0.04; x += 0.02) R('#eae6d2', x, 0.5, x + 0.01, 0.52, e);
+  for (const x of [0.12, 0.26, 0.4, 0.55, 0.7, 0.84]) { R('#f4ecc8', x, 0.585, x + 0.012, 0.6, e); R('#d8d2b8', x, 0.585, x + 0.012, 0.6); }
+}
+export function albertExtras(holder, W, H, D) {
+  const grp = new THREE.Group(), slate = new THREE.MeshStandardMaterial({ color: 0x4a4138, roughness: 0.95 }), brick = new THREE.MeshStandardMaterial({ color: 0x8f4a32, roughness: 1 }), blue = new THREE.MeshStandardMaterial({ color: 0x2c4a86, roughness: 0.8 }), iron = new THREE.MeshStandardMaterial({ color: 0x15161a });
+  const roofGeo = new THREE.ConeGeometry(Math.SQRT1_2, 1, 4); roofGeo.rotateY(Math.PI / 4); roofGeo.deleteAttribute('normal'); const flatGeo = roofGeo.toNonIndexed(); flatGeo.computeVertexNormals(); const roof = new THREE.Mesh(flatGeo, new THREE.MeshStandardMaterial({ color: 0x5b5247, roughness: 0.95, flatShading: true })); roof.scale.set(W + 0.7, 4.2, D + 0.7); roof.position.set(0, H + 2.1, 0); grp.add(roof);
+  const lip = new THREE.Mesh(new THREE.BoxGeometry(W + 0.8, 0.25, D + 0.8), slate); lip.position.set(0, H + 0.1, 0); grp.add(lip);
+  for (const x of [-W * 0.34, W * 0.36]) { const c = new THREE.Mesh(new THREE.BoxGeometry(1.3, 3.4, 1.3), brick); c.position.set(x, H + 2.2, -D * 0.12); grp.add(c); const cap = new THREE.Mesh(new THREE.BoxGeometry(1.55, 0.25, 1.55), brick); cap.position.set(x, H + 3.9, -D * 0.12); grp.add(cap); }
+  for (const x of [-W * 0.34, -W * 0.18]) { const t = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.08, 0.7), blue); t.position.set(x, 0.75, D / 2 + 1.7); grp.add(t); for (const s of [-1, 1]) { const l = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.75, 0.08), blue); l.position.set(x + s * 0.7, 0.38, D / 2 + 1.7); grp.add(l); } const bn = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.06, 0.3), blue); bn.position.set(x, 0.45, D / 2 + 2.15); grp.add(bn); }
+  for (let i = 0; i < 9; i++) { const r = new THREE.Mesh(new THREE.BoxGeometry(0.05, 1.2, 0.05), iron); r.position.set(W * 0.12 + i * (W * 0.38 / 8), 0.6, D / 2 + 1.2); grp.add(r); }
+  const rail = new THREE.Mesh(new THREE.BoxGeometry(W * 0.38, 0.05, 0.05), iron); rail.position.set(W * 0.31, 1.2, D / 2 + 1.2); grp.add(rail);
+  grp.traverse((o) => { o.frustumCulled = false; o.castShadow = true; });
+  holder.add(grp);
+}
+
+// ------------------------------------------------------------------------------------------------------------------ Morley's (Westow Hill; red shop front under cream flats)
+export function paintMorleys(g, e, w, h) {
+  const k = kit(g, e, w, h), { R, T, F, G } = k, rnd = seeded(127), RED = '#d1262b';
+  R('#d9d0b2', 0, 0, 1, 0.22); k.speck(rnd, 0, 0, 1, 0.22, 140, 'rgba(120,100,70,A)', 9);
+  for (const x of [0.07, 0.4, 0.73]) { R('#f0ede4', x - 0.02, 0.02, x + 0.22, 0.2); R('#6d7684', x, 0.04, x + 0.2, 0.18); R('rgba(230,238,248,.45)', x, 0.04, x + 0.2, 0.09); k.grid(x, 0.04, x + 0.2, 0.18, 2, 2, '#f0ede4', 3); }
+  R('#bdbcb4', 0, 0.2, 1, 0.23);
+  // the red fascia: gingham diamonds, big name, slogan
+  R(RED, 0, 0.23, 1, 0.47); R('#a81d20', 0, 0.455, 1, 0.47); R('#eeeeee', 0, 0.465, 1, 0.48);
+  for (const cx of [0.21, 0.93]) { g.save(); g.translate(G(cx), F(0.35)); g.rotate(Math.PI / 4); const s = F(0.09); g.fillStyle = '#f2eded'; g.fillRect(-s, -s, 2 * s, 2 * s); g.fillStyle = '#d1262b'; for (let i = 0; i < 6; i++) for (let j = 0; j < 6; j++) if ((i + j) % 2 === 0) g.fillRect(-s + i * s / 3, -s + j * s / 3, s / 3, s / 3); g.restore(); }
+  T("Morley's", '#fff', 0.56, 0.33, 0.12, 'italic 900', SANS, 0.46); T('MMM...  It Tastes Better', '#fff', 0.64, 0.42, 0.035, '700', SANS, 0.3);
+  R('#fff', 0.01, 0.3, 0.075, 0.33, e); e.fillStyle = '#3a1a1a'; e.fillRect(G(0.03), F(0.26), G(0.5), F(0.16));
+  // the shop below: red piers, a bright window of menu boards, a lit ATM
+  R(RED, 0, 0.47, 1, 0.97); R('#a81d20', 0, 0.47, 1, 0.5);
+  R('#171a1f', 0.3, 0.52, 0.64, 0.92); e.fillStyle = '#6a5a38'; e.fillRect(G(0.3), F(0.53), G(0.34), F(0.38));
+  for (let i = 0; i < 4; i++) for (let j = 0; j < 2; j++) R(['#c98a3a', '#9a5a2a', '#d8a14a', '#a8452a'][(i + j) % 4], 0.32 + i * 0.075, 0.55 + j * 0.06, 0.38 + i * 0.075, 0.6 + j * 0.06);
+  R('#f2f0e8', 0.4, 0.68, 0.46, 0.82); R('#e8a21a', 0.41, 0.69, 0.45, 0.76);
+  R('#1d1f26', 0.67, 0.55, 0.79, 0.6); T('free cash', '#fff', 0.73, 0.578, 0.02, '700', SANS, 0.11); R('#14161c', 0.66, 0.52, 0.82, 0.92); R('#9aa1ac', 0.69, 0.62, 0.78, 0.86); e.fillStyle = '#394a66'; e.fillRect(G(0.69), F(0.62), G(0.09), F(0.2));
+  R('#dedad0', 0.82, 0.58, 0.88, 0.62); R('#26292f', 0.0, 0.5, 0.3, 0.95); R('#4a1e1e', 0.05, 0.56, 0.24, 0.94); R('#101114', 0.08, 0.6, 0.21, 0.92);
+  R('#14161a', 0, 0.93, 1, 1); k.speck(rnd, 0, 0.93, 1, 1, 60, 'rgba(255,255,255,A)', 5);
+}
+export function morleysExtras(holder, W, H, D) {
+  const grp = new THREE.Group(), cloth = new THREE.MeshStandardMaterial({ color: 0xc21f26, roughness: 0.8, side: THREE.DoubleSide });
+  const dy = 1.0, dz = 1.7, L = Math.hypot(dy, dz), a = new THREE.Mesh(new THREE.PlaneGeometry(W * 0.3, L), cloth); a.rotation.x = -Math.asin(dz / L) + 0.0; a.position.set(-W * 0.35, H * 0.5 - dy / 2, D / 2 + dz / 2); grp.add(a);
+  const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 0.12, 20), new THREE.MeshStandardMaterial({ color: 0xc21f26, roughness: 0.6 })); disc.rotation.z = Math.PI / 2; disc.rotation.y = 0; disc.position.set(W * 0.465, H * 0.37, D / 2 + 0.5); disc.rotation.set(0, 0, 0); disc.rotation.x = Math.PI / 2; grp.add(disc);
+  grp.traverse((o) => { o.frustumCulled = false; o.castShadow = true; });
+  holder.add(grp);
+}
+
+// ------------------------------------------------------------------------------------------------------------------ Roti Bros (a street-food van: tall white board, serving hatch, chalkboards)
+export function paintRoti(g, e, w, h) {
+  const k = kit(g, e, w, h), { R, T, F, G } = k, rnd = seeded(139), INK = '#2a2c30';
+  R('#eceae4', 0, 0, 1, 1); k.speck(rnd, 0, 0, 1, 0.6, 140, 'rgba(120,115,100,A)', 8);
+  R('#dedcd4', 0.9, 0, 1, 0.6);
+  // the big board: ROTI, a burger roundel, BROS
+  T('R O T I', INK, 0.5, 0.12, 0.07, '300', SANS, 0.8); T('B R O S', INK, 0.5, 0.35, 0.07, '300', SANS, 0.8);
+  g.strokeStyle = INK; g.lineWidth = Math.max(4, w / 60); g.beginPath(); g.arc(G(0.5), F(0.235), G(0.13), 0, 7); g.stroke();
+  R(INK, 0.4, 0.2, 0.6, 0.225); R(INK, 0.4, 0.245, 0.6, 0.255); R(INK, 0.4, 0.265, 0.6, 0.285); R('#eceae4', 0.44, 0.215, 0.56, 0.22); R('#eceae4', 0.42, 0.262, 0.58, 0.266);
+  // the van below: dark hatch with the kitchen sign and the counter, chalkboards, awning edge
+  R('#cfcdc6', 0, 0.55, 1, 0.97); R('#17181c', 0.05, 0.62, 0.62, 0.8); e.fillStyle = '#3a2c1c'; e.fillRect(G(0.06), F(0.64), G(0.55), F(0.13));
+  T('ROTI BROS', '#e9e6df', 0.45, 0.665, 0.03, '800', SANS, 0.3); T('KITCHEN', '#e0392b', 0.45, 0.7, 0.03, '900', SANS, 0.3);
+  R('#9aa0a6', 0.05, 0.8, 0.62, 0.86); k.grid(0.05, 0.8, 0.62, 0.86, 18, 2, '#8a9096', 1);
+  R('#2a2c2e', 0.66, 0.6, 0.93, 0.84); R('#4a4d52', 0.67, 0.61, 0.92, 0.83); for (let y = 0.65; y < 0.8; y += 0.025) R('#bfc3c8', 0.69, y, 0.9, y + 0.004);
+  R('#f4f2e8', 0.05, 0.58, 0.63, 0.615); R('#d8d6ce', 0.1, 0.615, 0.58, 0.625);
+  R('#1a1a1c', 0.08, 0.88, 0.2, 1); R('#1a1a1c', 0.7, 0.88, 0.82, 1); R('#6a6a68', 0.11, 0.91, 0.17, 0.99); R('#6a6a68', 0.73, 0.91, 0.79, 0.99);
+  R('#f2f2ee', 0.84, 0.64, 0.88, 0.7); R('#2d5fa8', 0.85, 0.65, 0.87, 0.68); R('#86775a', 0, 0.97, 1, 1);
+}
+export function rotiExtras(holder, W, H, D) {
+  const grp = new THREE.Group(), wood = new THREE.MeshStandardMaterial({ color: 0xa85f2d, roughness: 0.9 }), grass = new THREE.MeshStandardMaterial({ color: 0x4a7a3a, roughness: 1 }), cloth = new THREE.MeshStandardMaterial({ color: 0xf1efe6, roughness: 0.8, side: THREE.DoubleSide });
+  const lawn = new THREE.Mesh(new THREE.BoxGeometry(W * 1.2, 0.08, 3.2), grass); lawn.position.set(0, 0.04, D / 2 + 1.6); grp.add(lawn);
+  const top = new THREE.Mesh(new THREE.BoxGeometry(2.0, 0.08, 0.9), wood); top.position.set(-W * 0.1, 0.8, D / 2 + 1.8); grp.add(top);
+  for (const s of [-0.8, 0.8]) { const l = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.8, 0.8), wood); l.position.set(-W * 0.1 + s, 0.4, D / 2 + 1.8); grp.add(l); }
+  for (const dz of [-0.8, 0.8]) { const b = new THREE.Mesh(new THREE.BoxGeometry(2.0, 0.07, 0.3), wood); b.position.set(-W * 0.1, 0.48, D / 2 + 1.8 + dz); grp.add(b); }
+  const aw = new THREE.Mesh(new THREE.PlaneGeometry(W * 0.62, 1.4), cloth); aw.rotation.x = -1.0; aw.position.set(-W * 0.02, 3.5, D / 2 + 0.7); grp.add(aw);
+  grp.traverse((o) => { o.frustumCulled = false; o.castShadow = true; });
+  holder.add(grp);
+}
+
+// ------------------------------------------------------------------------------------------------------------------ Kim's Newsagents and Post Office (Westow Hill)
+export function paintKims(g, e, w, h) {
+  const k = kit(g, e, w, h), { R, T, F, G } = k, rnd = seeded(151), BLUE = '#1a2fb4';
+  R('#a85c40', 0, 0, 0.74, 0.74); k.speck(rnd, 0, 0, 0.74, 0.74, 800, 'rgba(70,30,20,A)', 8); k.speck(rnd, 0, 0, 0.74, 0.74, 300, 'rgba(220,150,110,A)', 8);
+  for (let y = 0.01; y < 0.73; y += 0.02) R('rgba(50,25,15,.16)', 0, y, 0.74, y + 0.002);
+  R('#c8b99a', 0.74, 0, 1, 0.8); k.speck(rnd, 0.74, 0, 1, 0.8, 200, 'rgba(110,95,70,A)', 8); R('#a79c80', 0.74, 0, 0.77, 0.8);
+  for (const [y0, y1] of [[0.04, 0.2], [0.29, 0.45], [0.54, 0.7]]) for (const [x0, x1] of [[0.07, 0.22], [0.3, 0.45], [0.53, 0.69]]) { R('#e3dcc4', x0 - 0.02, y0 - 0.025, x1 + 0.02, y0 - 0.005); R('#e3dcc4', x0 - 0.012, y1 + 0.003, x1 + 0.012, y1 + 0.018); R('#f6f5f2', x0, y0, x1, y1); R('#9ba5ae', x0 + 0.008, y0 + 0.008, x1 - 0.008, y1 - 0.008); R('rgba(235,242,250,.4)', x0 + 0.008, y0 + 0.008, x1 - 0.008, y0 + (y1 - y0) * 0.35); k.grid(x0, y0, x1, y1, 2, 2, '#f6f5f2', 3); }
+  R('#2b2d31', 0.9, 0.0, 0.935, 0.8);
+  // the blue shop front: Kim's script, the trades line, the Post Office sign
+  R(BLUE, 0, 0.745, 0.77, 0.86); R('#f4f4f6', 0.56, 0.73, 0.77, 0.85); R('#d9262c', 0.56, 0.835, 0.77, 0.85);
+  g.fillStyle = '#d9262c'; g.beginPath(); g.arc(G(0.65), F(0.79), G(0.045), 0, 7); g.fill(); T('POST', '#fff', 0.65, 0.78, 0.014, '800', SANS, 0.06); T('OFFICE', '#fff', 0.65, 0.795, 0.014, '800', SANS, 0.06);
+  T("Kim's", '#fff', 0.115, 0.78, 0.045, 'italic 600', SERIF, 0.15); T('NEWSAGENTS', '#fff', 0.34, 0.78, 0.05, '700', SANS, 0.3);
+  T('STATIONERY • CONFECTIONERY • OFF LICENCE • PRINTING • TOBACCO', '#fff', 0.38, 0.835, 0.024, '600', SANS, 0.7);
+  R(BLUE, 0, 0.86, 0.78, 0.985); R('#d6d8dc', 0.025, 0.875, 0.24, 0.955); R('#1f2024', 0.03, 0.88, 0.235, 0.95); e.fillStyle = '#586a7a'; e.fillRect(G(0.03), F(0.88), G(0.205), F(0.07));
+  R('#d6d8dc', 0.26, 0.875, 0.34, 0.96); R('#c9ccd0', 0.35, 0.88, 0.44, 0.95); R('#dcdee2', 0.45, 0.875, 0.78, 0.96); e.fillStyle = '#6a6e54'; e.fillRect(G(0.45), F(0.88), G(0.31), F(0.075));
+  for (let x = 0.47; x < 0.76; x += 0.04) for (const y of [0.89, 0.915, 0.94]) R(['#c9423a', '#e7c43a', '#4a9bd0', '#e8e3d8'][Math.floor((x * 100 + y * 50) % 4)], x, y, x + 0.03, y + 0.017);
+  R('#f2cf2a', 0.4, 0.865, 0.48, 0.885, e); T('Mobile Laptop Repair', '#e7d03a', 0.5, 0.875, 0.014, '700', SANS, 0.15);
+  R('#c8c0aa', 0.78, 0.8, 0.9, 1); R('#141417', 0.8, 0.84, 0.885, 0.98); R('#2b2d31', 0.82, 0.86, 0.865, 0.96); R('#6a6a64', 0.9, 0.8, 1, 1);
+  R('#8f1f18', 0.93, 0.9, 0.99, 0.98); R('#c9c3a8', 0, 0.985, 1, 1);
+}
+export function kimsExtras(holder, W, H, D) {
+  const grp = new THREE.Group(), red = new THREE.MeshStandardMaterial({ color: 0xd8412f, roughness: 0.8 }), cream = new THREE.MeshStandardMaterial({ color: 0xf0e0c0, roughness: 0.9 });
+  for (const s of [-1, 1]) { const p = new THREE.Mesh(new THREE.BoxGeometry(0.7, 1.1, 0.05), s < 0 ? red : cream); p.position.set(-W * 0.26 + s * 0.05, 0.55, D / 2 + 1.1 + s * 0.28); p.rotation.x = s * 0.28; grp.add(p); }
+  grp.traverse((o) => { o.frustumCulled = false; o.castShadow = true; });
+  holder.add(grp);
+}

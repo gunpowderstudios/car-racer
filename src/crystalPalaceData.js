@@ -520,7 +520,7 @@ export const CRYSTAL_PALACE = {
    "h": 10,
    "style": 6,
    "rot": 242,
-   "name": "D Solos Clothing"
+   "name": "D-SOLO's"
   },
   {
    "type": "building",
@@ -710,7 +710,7 @@ export const CRYSTAL_PALACE = {
    "h": 12,
    "style": 0,
    "rot": 109,
-   "name": "Nandos"
+   "name": "Nando's"
   },
   {
    "type": "building",
@@ -800,7 +800,7 @@ export const CRYSTAL_PALACE = {
    "h": 14,
    "style": 7,
    "rot": 13,
-   "name": "Sefgrove Chemist"
+   "name": "Palazzo"
   },
   {
    "type": "building",
@@ -845,7 +845,7 @@ export const CRYSTAL_PALACE = {
    "h": 10,
    "style": 6,
    "rot": 172,
-   "name": "The Albert"
+   "name": "Royal Albert"
   },
   {
    "type": "building",
@@ -879,7 +879,7 @@ export const CRYSTAL_PALACE = {
    "h": 10,
    "style": 2,
    "rot": 185,
-   "name": "Morley's Chicken"
+   "name": "Morley's"
   },
   {
    "type": "building",
@@ -924,7 +924,7 @@ export const CRYSTAL_PALACE = {
    "h": 12,
    "style": 4,
    "rot": 40,
-   "name": "Little Palace Cafe"
+   "name": "Crystal Pantry Cafe"
   },
   {
    "type": "building",
@@ -958,7 +958,7 @@ export const CRYSTAL_PALACE = {
    "h": 12,
    "style": 0,
    "rot": 61,
-   "name": "Zolas"
+   "name": "Zola's"
   },
   {
    "type": "building",
@@ -1081,7 +1081,7 @@ export const CRYSTAL_PALACE = {
    "h": 16,
    "style": 1,
    "rot": 289,
-   "name": "Post Office"
+   "name": "Kim's Newsagents"
   },
   {
    "type": "building",
@@ -1093,7 +1093,7 @@ export const CRYSTAL_PALACE = {
    "h": 18,
    "style": 3,
    "rot": 291,
-   "name": "Roti Brothers Burgers"
+   "name": "Roti Bros"
   },
   {
    "type": "building",
@@ -1353,7 +1353,7 @@ export const CRYSTAL_PALACE = {
    "h": 10,
    "style": 7,
    "rot": 287,
-   "name": "Alistair's Cafe"
+   "name": "Alistairs"
   },
   {
    "type": "vehicle",
