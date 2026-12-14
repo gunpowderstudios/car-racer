@@ -14,7 +14,7 @@ import { TIER_NAMES, detectTier, probeDevice } from './quality.js';
 // entry in vehiclePhysicsProfiles.js. Physics stays platform-independent and shared by all modes.
 export const VEHICLES = [
   { id: 'car', name: 'Mr Muscle', url: 'cars/dodge-shrink.glb', fit: 'auto', targetLength: 4.89, damageMul: 0.95, physicsProfile: 'car' },
-  { id: 'escort', name: '70s Saloon', url: 'cars/escort-shrink.glb', fit: 'auto', targetLength: 4.05, damageMul: 1.15, physicsProfile: 'escort' },
+  { id: 'escort', name: 'The Furry Dice Special', url: 'cars/escort-shrink.glb', fit: 'auto', targetLength: 4.05, damageMul: 1.15, physicsProfile: 'escort' },
   { id: 'bmw', name: 'German Beema', url: 'cars/bmw-SHRINK.glb', fit: 'auto', targetLength: 4.33, damageMul: 1.0, physicsProfile: 'bmw' },
   {
     id: 'mini',
@@ -360,7 +360,7 @@ function addCaravanCard(gallery) {
     card.classList.toggle('on', on);
     card.setAttribute('aria-checked', String(on));
     card.setAttribute('aria-disabled', String(!towable));
-    card.title = blocked ? `${CARAVAN_INFO.name} - ${CARAVAN_DESKTOP_ONLY}` : towable ? `${CARAVAN_INFO.name} - ${CARAVAN_INFO.blurb}` : `${CARAVAN_INFO.name} - pick the 70s Saloon, Swedish Meatballs, WASAABI or German Beema to tow it`;
+    card.title = blocked ? `${CARAVAN_INFO.name} - ${CARAVAN_DESKTOP_ONLY}` : towable ? `${CARAVAN_INFO.name} - ${CARAVAN_INFO.blurb}` : `${CARAVAN_INFO.name} - pick The Furry Dice Special, Swedish Meatballs, WASAABI or German Beema to tow it`;
   };
   card.addEventListener('click', () => {
     const cb = checkbox();

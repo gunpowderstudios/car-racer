@@ -2,6 +2,10 @@
 
 This file records notable user-facing changes. New entries go at the top.
 
+## v17.731 — The Furry Dice Special
+
+- The 70s Saloon is renamed The Furry Dice Special.
+
 ## v17.730 — Crystal Palace updated, road names down the middle
 
 - Crystal Palace replaced with your latest JSON (adds a box row, four buses, two lethal barrels).
