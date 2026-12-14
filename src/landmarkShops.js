@@ -405,3 +405,54 @@ export function kimsExtras(holder, W, H, D) {
   grp.traverse((o) => { o.frustumCulled = false; o.castShadow = true; });
   holder.add(grp);
 }
+
+// ------------------------------------------------------------------------------------------------------------------ Blue Tit (the corner of Gipsy Hill: yellow stock brick over a dusty-pink pub front)
+export function paintBlueTit(g, e, w, h) {
+  const k = kit(g, e, w, h), { R, T, F, G } = k, rnd = seeded(163), PINK = '#b95f59', CREAM = '#d8d2bc';
+  R('#8c7b46', 0, 0, 1, 0.58); k.speck(rnd, 0, 0, 1, 0.58, 900, 'rgba(50,40,15,A)', 8); k.speck(rnd, 0, 0, 1, 0.58, 400, 'rgba(200,180,110,A)', 8);
+  for (let y = 0.012; y < 0.56; y += 0.022) R('rgba(40,30,10,.18)', 0, y, 1, y + 0.002);
+  R('#a79f84', 0, 0, 1, 0.045); for (let x = 0.02; x < 1; x += 0.05) R('#8f876c', x, 0.045, x + 0.02, 0.06);
+  // sash windows with stone surrounds (blinds and window boxes below the middle row)
+  for (const [x0, x1, y0, y1] of [[0.14, 0.34, 0.1, 0.31], [0.44, 0.66, 0.06, 0.27], [0.76, 0.92, 0.08, 0.3], [0.14, 0.34, 0.37, 0.56], [0.44, 0.66, 0.36, 0.56], [0.76, 0.92, 0.37, 0.56]]) {
+    R(CREAM, x0 - 0.03, y0 - 0.025, x1 + 0.03, y1 + 0.012); R('#3c4660', x0, y0, x1, y1); R('rgba(210,220,235,.35)', x0, y0, x1, y0 + (y1 - y0) * 0.4); R('#e6e3d6', x0 - 0.004, y0 + (y1 - y0) * 0.5 - 0.006, x1 + 0.004, y0 + (y1 - y0) * 0.5 + 0.006); k.grid(x0, y0, x1, y1, 2, 3, '#e6e3d6', 3);
+    if (y0 > 0.3) { R('#e9e7df', x0 + 0.01, y0 + 0.01, x1 - 0.01, y1 - 0.02); k.grid(x0 + 0.01, y0 + 0.01, x1 - 0.01, y1 - 0.02, 1, 9, '#c8c5b8', 2); R('#2e3a2c', x0, y1 + 0.004, x1, y1 + 0.03); } }
+  // the old GIPSY HILL street sign and the small white one
+  R('#14151a', 0.4, 0.285, 0.66, 0.33); T('GIPSY HILL', '#e8e8e8', 0.53, 0.308, 0.032, '900', SERIF, 0.22); R('#f2f2f2', 0.69, 0.44, 0.79, 0.47); R('#222', 0.69, 0.44, 0.79, 0.445); T('GIPSY HILL', '#222', 0.74, 0.457, 0.014, '800', SANS, 0.09);
+  R(CREAM, 0, 0.575, 1, 0.61); for (let x = 0.0; x < 1; x += 0.025) R('#b5ad94', x, 0.61, x + 0.012, 0.62);
+  // the dusty-pink pub front: name board, big dark windows, door with the B roundel
+  R(PINK, 0, 0.61, 1, 1); R('#a2514c', 0, 0.61, 1, 0.625); R('#c47067', 0.0, 0.66, 0.06, 0.97); R('#c47067', 0.58, 0.66, 0.66, 0.97); R('#c47067', 0.9, 0.66, 1, 0.97);
+  R('#2a1f20', 0.07, 0.66, 0.57, 0.75); T('Blue Tit', '#f2e8e4', 0.2, 0.705, 0.06, '300', SANS, 0.22);
+  for (const [x, c, y] of [[0.4, '#e0a43a', 0.71], [0.46, '#7e8c82', 0.71], [0.51, '#c8b0aa', 0.71], [0.55, '#5fb8a4', 0.71]]) { g.fillStyle = c; g.beginPath(); g.ellipse(G(x), F(y), G(0.022), F(0.02), x * 9, 0, 7); g.fill(); }
+  R('#1a1c20', 0.09, 0.77, 0.34, 0.91); R('#262a30', 0.11, 0.79, 0.32, 0.9); R('#1a1c20', 0.38, 0.77, 0.56, 0.91); R('#2c3a2a', 0.4, 0.79, 0.54, 0.9); R('#b04a6a', 0.43, 0.84, 0.48, 0.88);
+  e.fillStyle = '#403828'; e.fillRect(G(0.4), F(0.79), G(0.14), F(0.11)); R('#c47067', 0.06, 0.91, 0.58, 0.95); R('#a2514c', 0.06, 0.95, 0.58, 0.98);
+  R('#d8d2d0', 0.7, 0.665, 0.84, 0.74); g.fillStyle = '#3a56c8'; g.beginPath(); g.arc(G(0.77), F(0.7), G(0.03), 0, 7); g.fill(); T('B', '#fff', 0.77, 0.703, 0.035, '800', SANS, 0.04);
+  R('#1d1e22', 0.7, 0.76, 0.84, 0.96); R('#c47067', 0.72, 0.78, 0.82, 0.95); R('#a2514c', 0.72, 0.84, 0.82, 0.845); R('#25272b', 0.72, 0.78, 0.82, 0.83);
+  R('#a2514c', 0, 0.975, 1, 1);
+}
+
+// ------------------------------------------------------------------------------------------------------------------ Sainsbury's (a low dark-roofed supermarket set back behind the trees, Westow Street)
+export function paintSainsburys(g, e, w, h) {
+  const k = kit(g, e, w, h), { R, T, F, G } = k, rnd = seeded(173);
+  R('#3b3f42', 0, 0, 1, 0.52); for (let y = 0.0; y < 0.52; y += 0.028) R('rgba(10,12,14,.38)', 0, y, 1, y + 0.004); k.speck(rnd, 0, 0, 1, 0.52, 400, 'rgba(120,130,125,A)', 10);
+  R('#2b2e30', 0.34, 0.2, 0.66, 0.52); for (let y = 0.2; y < 0.52; y += 0.028) R('rgba(0,0,0,.3)', 0.34, y, 0.66, y + 0.004);
+  T("Sainsbury's", '#e8561c', 0.5, 0.4, 0.09, 'italic 800', SANS, 0.26); e.fillStyle = '#7a2a0c'; e.font = `italic 800 ${Math.round(F(0.09))}px ${SANS}`; e.textAlign = 'center'; e.textBaseline = 'middle'; e.fillText("Sainsbury's", G(0.5), F(0.4), G(0.26));
+  R('#555a5c', 0, 0.52, 1, 0.56); R('#2a2c2e', 0, 0.56, 1, 0.96);
+  for (let x = 0.0; x < 1; x += 0.065) { R('#1a1c1e', x, 0.58, x + 0.05, 0.9); R('rgba(160,175,185,.22)', x, 0.58, x + 0.05, 0.66); }
+  e.fillStyle = '#3a3a2c'; e.fillRect(G(0.1), F(0.62), G(0.8), F(0.2)); for (const x of [0.1, 0.22, 0.34, 0.46, 0.58, 0.7, 0.82]) R('#2a2c2e', x, 0.58, x + 0.012, 0.9);
+  for (const x of [0.02, 0.05, 0.93, 0.96]) R('#b3402e', x, 0.56, x + 0.012, 0.94);
+  R('#f2c23a', 0.9, 0.56, 0.915, 0.6); R('#f2c23a', 0.08, 0.56, 0.095, 0.6);
+  R('#6a6862', 0, 0.9, 1, 1); for (let x = 0.2; x < 0.8; x += 0.02) R('#55534e', x, 0.92, x + 0.012, 1);
+}
+export function sainsburysExtras(holder, W, H, D) {
+  const grp = new THREE.Group(), slate = new THREE.MeshStandardMaterial({ color: 0x3b3f42, roughness: 0.95 }), trunk = new THREE.MeshStandardMaterial({ color: 0x4a3b2c, roughness: 1 }), hedge = new THREE.MeshStandardMaterial({ color: 0x3d6a32, roughness: 1 });
+  const rg = new THREE.ConeGeometry(Math.SQRT1_2, 1, 4); rg.rotateY(Math.PI / 4); rg.deleteAttribute('normal'); const fg = rg.toNonIndexed(); fg.computeVertexNormals();
+  const roof = new THREE.Mesh(fg, new THREE.MeshStandardMaterial({ color: 0x3b3f42, roughness: 0.95, flatShading: true })); roof.scale.set(W + 1.2, 3.0, D + 1.2); roof.position.set(0, H + 1.5, 0); grp.add(roof);
+  const lip = new THREE.Mesh(new THREE.BoxGeometry(W + 1.4, 0.3, D + 1.4), slate); lip.position.set(0, H + 0.1, 0); grp.add(lip);
+  for (const [x, z, s] of [[-0.36, 4.5, 1.1], [-0.12, 6.0, 1.3], [0.14, 4.8, 1.0], [0.36, 6.3, 1.2], [-0.5, 7.0, 0.9], [0.0, 8.0, 1.1]]) {
+    const t = new THREE.Mesh(new THREE.CylinderGeometry(0.16 * s, 0.22 * s, 4.5 * s, 7), trunk); t.position.set(x * W, 2.2 * s, D / 2 + z); grp.add(t);
+    for (const [dy, r, ox] of [[5.2, 2.2, 0], [6.6, 1.7, 0.5], [4.4, 1.7, -0.8]]) { const c = new THREE.Mesh(new THREE.IcosahedronGeometry(r * s, 0), new THREE.MeshStandardMaterial({ color: [0x5e8f33, 0x6fa23a, 0x4f7f2c][Math.abs(Math.round(x * 10 + dy)) % 3], roughness: 1, flatShading: true })); c.position.set(x * W + ox * s, dy * s, D / 2 + z); grp.add(c); }
+  }
+  for (let i = 0; i < 4; i++) { const hb = new THREE.Mesh(new THREE.BoxGeometry(W * 0.2, 0.9, 1.1), hedge); hb.position.set(-W * 0.4 + i * W * 0.27, 0.45, D / 2 + 2.6); grp.add(hb); }
+  grp.traverse((o) => { o.frustumCulled = false; o.castShadow = true; });
+  holder.add(grp);
+}
