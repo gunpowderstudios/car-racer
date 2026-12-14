@@ -2,6 +2,10 @@
 
 This file records notable user-facing changes. New entries go at the top.
 
+## v17.737 — Sefgrove Chemist
+
+- Sefgrove Chemist painted from your photo: white painted flats with two floors of sash windows and slate dormers, the charcoal fascia with sefgrove in white and chemist in green, the green cross, the two TRAVEL CLINIC signs, the display window, the pharmacy window and the grey door.
+
 ## v17.736 — Your edited Crystal Palace
 
 - Crystal Palace replaced with your edited JSON: the pizza place is now "Palazzo Bar Pizzeria" over by the Everyman end of the track, and Sefgrove Chemist is back in the old Palazzo spot (plain until there is a photo).

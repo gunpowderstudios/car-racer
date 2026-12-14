@@ -456,3 +456,33 @@ export function sainsburysExtras(holder, W, H, D) {
   grp.traverse((o) => { o.frustumCulled = false; o.castShadow = true; });
   holder.add(grp);
 }
+
+// ------------------------------------------------------------------------------------------------------------------ Sefgrove Chemist (Westow Street: white painted flats over a charcoal shop front)
+export function paintSefgrove(g, e, w, h) {
+  const k = kit(g, e, w, h), { R, T, F, G } = k, rnd = seeded(181), CHAR = '#3b403d', LIME = '#b9dc8c';
+  R('#e6e7e3', 0, 0.09, 1, 0.585); k.speck(rnd, 0, 0.09, 1, 0.585, 160, 'rgba(120,125,115,A)', 9);
+  // the slate roof strip with its dormers, then the black gutter
+  R('#5a5d60', 0, 0, 1, 0.09); for (let y = 0.0; y < 0.09; y += 0.02) R('rgba(0,0,0,.25)', 0, y, 1, y + 0.003);
+  for (const x of [0.14, 0.33, 0.52, 0.72]) { R('#eceeea', x, 0.0, x + 0.1, 0.085); R('#8d98a3', x + 0.012, 0.012, x + 0.088, 0.075); }
+  R('#26292b', 0, 0.085, 1, 0.1); R('#d3d4d0', 0, 0.37, 1, 0.385);
+  // two floors of white sash windows with plain stone surrounds (the lower panes frosted)
+  for (const [y0, y1, xs] of [[0.18, 0.33, [[0.15, 0.23], [0.32, 0.39], [0.52, 0.59], [0.7, 0.77]]], [0.42, 0.57, [[0.13, 0.2], [0.32, 0.4], [0.52, 0.6], [0.72, 0.8]]]]) for (const [x0, x1] of xs) {
+    R('#d6d7d2', x0 - 0.02, y0 - 0.025, x1 + 0.02, y1 + 0.02); R('#f4f4f1', x0 - 0.005, y0 - 0.005, x1 + 0.005, y1 + 0.005); R('#6f7882', x0 + 0.005, y0 + 0.005, x1 - 0.005, y1 - 0.005);
+    R('rgba(210,222,235,.35)', x0 + 0.005, y0 + 0.005, x1 - 0.005, y0 + (y1 - y0) * 0.4); R('#d9dde0', x0 + 0.005, y0 + (y1 - y0) * 0.58, x1 - 0.005, y1 - 0.005); R('#f4f4f1', x0, y0 + (y1 - y0) * 0.5, x1, y0 + (y1 - y0) * 0.55); R('#f4f4f1', (x0 + x1) / 2 - 0.003, y0, (x0 + x1) / 2 + 0.003, y1); }
+  R('#26292b', 0.0, 0.1, 0.012, 0.6); R('#26292b', 0.988, 0.1, 1, 0.6);
+  // the charcoal fascia: sefgrove in white, chemist in lime, established 1976, the green cross on the corner
+  R(CHAR, 0, 0.585, 1, 0.675);
+  T('sefgrove', '#f1f1ee', 0.5, 0.625, 0.07, '600', SANS, 0.2, 'right'); T('chemist', LIME, 0.5, 0.625, 0.07, '600', SANS, 0.2, 'left'); T('established 1976', '#e6e8e2', 0.62, 0.662, 0.018, '500', SANS, 0.16);
+  e.fillStyle = '#9bc46f'; e.font = `600 ${Math.round(F(0.07))}px ${SANS}`; e.textAlign = 'left'; e.textBaseline = 'middle'; e.fillText('chemist', G(0.5), F(0.625), G(0.2));
+  R('#1d201f', 0, 0.595, 0.06, 0.68); R('#58b64a', 0.02, 0.6, 0.04, 0.675, e); R('#58b64a', 0.008, 0.627, 0.052, 0.648, e); R('#58b64a', 0.02, 0.6, 0.04, 0.675); R('#58b64a', 0.008, 0.627, 0.052, 0.648);
+  R(CHAR, 0.06, 0.68, 0.44, 0.73); T('TRAVEL CLINIC', LIME, 0.25, 0.705, 0.032, '700', SANS, 0.32); R(CHAR, 0.5, 0.68, 0.81, 0.73); T('TRAVEL CLINIC', '#e8eae4', 0.655, 0.705, 0.032, '700', SANS, 0.26);
+  // left shop: a busy window of gift and beauty displays; right shop: the pharmacy shelves
+  R('#202321', 0.06, 0.73, 0.44, 0.985); R('#cfd3d4', 0.075, 0.745, 0.425, 0.965); e.fillStyle = '#6a6a58'; e.fillRect(G(0.075), F(0.745), G(0.35), F(0.22));
+  for (const [x0, x1, c] of [[0.08, 0.14, '#d97aa8'], [0.15, 0.21, '#6aa0d8'], [0.22, 0.29, '#e0b84a'], [0.3, 0.37, '#e8e6dc'], [0.38, 0.42, '#7ab87a']]) R(c, x0, 0.76, x1, 0.94);
+  R('#2f6fb3', 0.14, 0.78, 0.2, 0.93); R('#e7c4d6', 0.22, 0.85, 0.29, 0.93); R('#d8dddd', 0.33, 0.78, 0.42, 0.94); R('#1a1c1b', 0.255, 0.745, 0.262, 0.965);
+  R(CHAR, 0.44, 0.73, 0.5, 0.985); R('#202321', 0.5, 0.73, 0.81, 0.985); R('#d9dfdd', 0.515, 0.745, 0.795, 0.96); e.fillStyle = '#5a6a5a'; e.fillRect(G(0.515), F(0.745), G(0.28), F(0.215));
+  for (const x of [0.52, 0.56, 0.63, 0.7, 0.75]) for (const y of [0.76, 0.81, 0.86, 0.91]) R(['#3f8a5a', '#e8eef0', '#5a9ad0', '#c9d2d6'][Math.floor(x * 80 + y * 30) % 4], x, y, x + 0.035, y + 0.035);
+  R('#58b64a', 0.595, 0.84, 0.625, 0.885); R('#1a1c1b', 0.6, 0.745, 0.606, 0.96); R('#1a1c1b', 0.69, 0.745, 0.696, 0.96);
+  R(CHAR, 0.81, 0.73, 1, 0.985); R('#8b9096', 0.82, 0.74, 0.93, 0.975); R('#7c8187', 0.835, 0.78, 0.915, 0.96); R('#d8dadc', 0.9, 0.84, 0.915, 0.85); R('#26292b', 0.93, 0.5, 1, 1);
+  R('#8e8f8a', 0, 0.985, 1, 1);
+}
