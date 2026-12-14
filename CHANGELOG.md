@@ -7,6 +7,11 @@ This file records notable user-facing changes. New entries go at the top.
 - Blue Tit painted from your photo: yellow stock brick with cream-framed sash windows, the Gipsy Hill street signs, the dusty-pink pub front with its name board and the B roundel.
 - Sainsbury's is a low dark slate-roofed supermarket with its orange name and glazed front, set back behind a row of trees and hedges, like your photo.
 
+## v17.735 — Blue Tit and Sainsbury's
+
+- Blue Tit painted from your photo: yellow stock brick with sash windows, the Gipsy Hill street signs, and the dusty-pink pub front with the squiggle sign and the B door.
+- Sainsbury's painted as in your photo: a low dark slate-roofed supermarket with orange lettering, set back behind a row of trees and hedges.
+
 ## v17.734 — Track names match the photos, five more real fronts
 
 - Crystal Palace building names corrected to what the signs say: D-SOLO's, Royal Albert, Morley's, Roti Bros, Kim's Newsagents (the Post Office), Crystal Pantry Cafe, Zola's, Nando's, Alistairs, and Palazzo (was Sefgrove Chemist).
