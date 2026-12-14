@@ -2,6 +2,13 @@
 
 This file records notable user-facing changes. New entries go at the top.
 
+## v17.738 — Track pages Google can find
+
+- Every track now has a real web page, such as bangersandsmash.co.uk/crystal-palace/, with its own title, description and a Play button that opens the game on that track. Google ignores the part of a link after the #, so the old #crystal-palace links could never be found by a search.
+- Crystal Palace has a full page with a picture and the list of the real shops and pubs; The Getaway and Croydon Overpass have a short story of their own; the other tracks use their blurb from the game.
+- A Tracks index page lists them all, and the sitemap now lists the game, the index and every track page (12 pages).
+- The pages are made by tools/build-pages.mjs (run it after renaming a track); a test checks they are up to date.
+
 ## v17.737 — Sefgrove Chemist
 
 - Sefgrove Chemist painted from your photo: white painted flats with two floors of sash windows and slate dormers, the charcoal fascia with sefgrove in white and chemist in green, the green cross, the two TRAVEL CLINIC signs, the display window, the pharmacy window and the grey door.
