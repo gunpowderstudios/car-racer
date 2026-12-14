@@ -2,6 +2,14 @@
 
 This file records notable user-facing changes. New entries go at the top.
 
+## v17.736 — Your edited Crystal Palace
+
+- Crystal Palace replaced with your edited JSON: the pizza place is now "Palazzo Bar Pizzeria" over by the Everyman end of the track, and Sefgrove Chemist is back in the old Palazzo spot (plain until there is a photo).
+
+## v17.736 — Palazzo has its own building
+
+- Crystal Palace replaced with your latest JSON: Palazzo Bar Pizzeria now sits in its own building, and the Sefgrove Chemist building is back to being the chemist (plain front until there is a photo).
+
 ## v17.735 — Blue Tit and Sainsbury's
 
 - Blue Tit painted from your photo: yellow stock brick with cream-framed sash windows, the Gipsy Hill street signs, the dusty-pink pub front with its name board and the B roundel.

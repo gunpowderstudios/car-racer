@@ -474,7 +474,8 @@ export const CRYSTAL_PALACE = {
    "d": 15,
    "h": 14,
    "style": 0,
-   "rot": 230
+   "rot": 230,
+   "name": "Palazzo Bar Pizzeria"
   },
   {
    "type": "building",
@@ -800,7 +801,7 @@ export const CRYSTAL_PALACE = {
    "h": 14,
    "style": 7,
    "rot": 13,
-   "name": "Palazzo"
+   "name": "Sefgrove Chemist"
   },
   {
    "type": "building",
@@ -1357,12 +1358,12 @@ export const CRYSTAL_PALACE = {
   },
   {
    "type": "vehicle",
-   "mode": "static",
-   "yaw": -1.21,
-   "car": "motor-home",
    "x": -75.04,
    "z": 8.69,
-   "y": 0
+   "y": 0,
+   "mode": "static",
+   "yaw": -1.21,
+   "car": "motor-home"
   }
  ],
  "structures": [],

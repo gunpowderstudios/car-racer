@@ -77,5 +77,5 @@ test('the four named Crystal Palace buildings get their own painted fronts', asy
   assert.match(bv, /landmarkFor\(b\.name\)/); assert.match(bv, /landmarkFront\(lm, W, H\)/);
   const { CRYSTAL_PALACE } = await import('../src/crystalPalaceData.js');
   const names = CRYSTAL_PALACE.props.filter((p) => p.type === 'building' && p.name).map((p) => p.name.toLowerCase());
-  for (const n of ['everyman cinema', 'the westow house', 'bambino', "zola's", 'iceland', 'crystal pantry cafe', 'the white hart', 'the alma', 'greek church', "nando's", 'alistairs', 'tofu', 'the sparrowhawk', "d-solo's", 'royal albert', "morley's", 'roti bros', "kim's newsagents", 'palazzo', 'blue tit', "sainsbury's"]) assert.ok(names.includes(n), n + ' is on the track');
+  for (const n of ['everyman cinema', 'the westow house', 'bambino', "zola's", 'iceland', 'crystal pantry cafe', 'the white hart', 'the alma', 'greek church', "nando's", 'alistairs', 'tofu', 'the sparrowhawk', "d-solo's", 'royal albert', "morley's", 'roti bros', "kim's newsagents", 'palazzo bar pizzeria', 'blue tit', "sainsbury's"]) assert.ok(names.includes(n), n + ' is on the track');
 });
