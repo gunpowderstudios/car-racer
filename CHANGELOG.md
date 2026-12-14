@@ -2,6 +2,10 @@
 
 This file records notable user-facing changes. New entries go at the top.
 
+## v17.739 — Descriptions for every track page
+
+- The nine remaining track pages (Twister, Big Dipper, Sound Waves, Bluebell Woods, Speedway Gonzales, Deep Pan Pizza, Curly Wurly, The Hills Have Highs, Roll out the barrels) now have their own written search descriptions in place of the cut-off in-game blurbs. Every page has a unique title and a description under 160 characters.
+
 ## v17.738 — Track pages Google can find
 
 - Every track now has a real web page, such as bangersandsmash.co.uk/crystal-palace/, with its own title, description and a Play button that opens the game on that track. Google ignores the part of a link after the #, so the old #crystal-palace links could never be found by a search.

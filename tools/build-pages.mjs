@@ -36,6 +36,42 @@ const EXTRA = {
     lead: 'A small town, a few banks and two sides. Play the robber and drive the cash to the safehouse, or play the cop and catch them first.',
     body: ['<h2>One against the AI, or two players</h2><p>Play it by yourself against the computer or with a friend on the same game. No download and no account: it runs in your browser or on your phone.</p>']
   },
+  twister: {
+    desc: 'The Twister is a free browser racing track: a banked spiral that corkscrews up a tower, then a long, fast run back down. Play it in Bangers and Smash!',
+    lead: 'A corkscrew: a banked spiral that climbs round a tower, with a long run back down.', body: []
+  },
+  thin: {
+    desc: 'Big Dipper is a free browser racing track: a thin road high in the sky with no walls, then a huge dip into the water and back up. Play Bangers and Smash!',
+    lead: 'A thin road high in the sky: no walls, banks, jumps and barrels, then a huge dip down into the water and back up.', body: []
+  },
+  soundwave: {
+    desc: 'Sound Waves is a free browser racing track that goes up to 11: two crossroads and banking that flips at every crossing. Play it in Bangers and Smash!',
+    lead: 'Pump up da\u2019 volume! A hi-fidelity criss-cross of a track that goes up to 11: two crossroads and banking that flips at every crossing.', body: []
+  },
+  bluebell: {
+    desc: 'Bluebell Woods is a free browser rally stage: a dirty, windy, bumpy dash through the trees with boulders and puddles to dodge. Play Bangers and Smash!',
+    lead: 'A dirty, windy, bumpy rally stage through the woods. Watch out for boulders and puddles.', body: []
+  },
+  speedway: {
+    desc: 'Speedway Gonzales is a free browser racing track: a fast, banked, Nascar-style oval where the paint gets scraped off. Play it in Bangers and Smash!',
+    lead: 'A fast banked Nascar-style oval: paint-scraping, head-rush racing.', body: []
+  },
+  oval: {
+    desc: 'Deep Pan Pizza is a free browser racing track shaped like a pizza, with a cheesy pile-up of olives and exploding peppers. Play it in Bangers and Smash!',
+    lead: 'A cheesy pizza-shaped pile-up of olives and exploding peppers!', body: []
+  },
+  technical: {
+    desc: 'Curly Wurly is a free browser racing track: a tight, twisty lunchtime snack with lots of braking and no room to relax. Play it in Bangers and Smash!',
+    lead: 'A chewy, tight and twisty lunchtime snack, with lots of braking.', body: []
+  },
+  hills: {
+    desc: 'The Hills Have Highs is a free browser racing track: a hillbilly scenic drive with steep drops to watch out for. Play it in Bangers and Smash!',
+    lead: 'Your vacation destination in this hillbilly scenic drive. Watch out for steep drops.', body: []
+  },
+  barrels: {
+    desc: 'Roll out the barrels is a free browser racing track: an exploding minefield of a ride. Have a barrel of fun, or not, in Bangers and Smash!',
+    lead: 'We\u2019ll have a barrel of fun... or not. An exploding minefield of a ride.', body: []
+  },
   overpass: {
     title: 'Croydon Overpass – a track in Bangers and Smash!',
     desc: 'Straight Outta Croydon: a free browser racing track on a city of flyovers and underpasses in Technicolor South London. Play in Bangers and Smash!',
