@@ -2,6 +2,10 @@
 
 This file records notable user-facing changes. New entries go at the top.
 
+## v17.740 — Caravan in the editor
+
+- The editor's Vehicle list now includes The Hastings 2000 caravan. It is always parked: the mode is locked to stationary, it is drawn as a "C" box on the map, and in the game it sits on the ground as a solid obstacle you can crash into but never moves.
+
 ## v17.739 — Descriptions for every track page
 
 - The nine remaining track pages (Twister, Big Dipper, Sound Waves, Bluebell Woods, Speedway Gonzales, Deep Pan Pizza, Curly Wurly, The Hills Have Highs, Roll out the barrels) now have their own written search descriptions in place of the cut-off in-game blurbs. Every page has a unique title and a description under 160 characters.

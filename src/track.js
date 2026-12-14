@@ -66,6 +66,9 @@ export function takeoffRamp(h) {
 /** Things the editor can drop on the track. Each one is { type, x, z, y } in world metres:
  *  y is the ground height where it was placed and is only a hint for picking the right level
  *  on a bridge; the game re-reads the real ground when the track loads. */
+/** The vehicle id of the caravan in the editor's Vehicle list. It is scenery, not a car: always parked and solid, it never moves and never drives (see parkedCaravans.js and stuntBlocks). */
+export const PARKED_ONLY = 'caravan';
+export const PARKED_CARAVAN = { w: 2.1, len: 3.8, h: 2.4 };      // the solid box a parked caravan makes: across, along (the body, not the drawbar), tall
 export const STUNT_TYPES = ['bus', 'boxes', 'target'];      // stunt-jump props (see stuntBlocks): a double-decker, a stack of cardboard boxes, the painted bullseye
 /** Does this track have stunt pieces (buses, cardboard stacks or a bullseye) on it? */
 export const hasStuntProps = (def) => !!(def && (def.props || []).some((p) => STUNT_TYPES.includes(p.type)));
@@ -102,7 +105,7 @@ export function normalizeProps(list) {
     const x = Number(p.x), z = Number(p.z);
     if (!Number.isFinite(x) || !Number.isFinite(z) || Math.abs(x) > 1e5 || Math.abs(z) > 1e5) continue;
     const o = { type: p.type, x: Math.round(x * 100) / 100, z: Math.round(z * 100) / 100, y: Number.isFinite(+p.y) ? Math.round(+p.y * 100) / 100 : 0 };
-    if (p.type === 'vehicle') { o.mode = ['driving', 'regular', 'race'].includes(p.mode) ? p.mode : 'static'; const yw = Number(p.yaw); o.yaw = Number.isFinite(yw) ? Math.round(((((yw + Math.PI) % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI) - Math.PI) * 100) / 100 : 0; if (typeof p.car === 'string' && /^[a-z0-9_-]{1,24}$/i.test(p.car)) o.car = p.car; }      // mode: parked, regular (ordinary traffic), race (a rival you have to beat), or the old 'driving'
+    if (p.type === 'vehicle') { o.mode = ['driving', 'regular', 'race'].includes(p.mode) && p.car !== PARKED_ONLY ? p.mode : 'static'; const yw = Number(p.yaw); o.yaw = Number.isFinite(yw) ? Math.round(((((yw + Math.PI) % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI) - Math.PI) * 100) / 100 : 0; if (typeof p.car === 'string' && /^[a-z0-9_-]{1,24}$/i.test(p.car)) o.car = p.car; }      // mode: parked, regular (ordinary traffic), race (a rival you have to beat), or the old 'driving'
     if (STUNT_TYPES.includes(p.type)) { const up = Number(p.up); if (Number.isFinite(up) && up > 0) o.up = Math.round(clamp(up, 0, 80) * 10) / 10; if (p.type === 'bus' || p.type === 'boxes') { const rot = (((Math.round(Number(p.rot)) || 0) % 360) + 360) % 360; if (rot) o.rot = rot; } }      // up: raised on a platform this far above the ground it stands on
     if (p.type === 'boxes') { const c = clamp(Math.round(Number(p.cols)) || 5, 1, 10), r = clamp(Math.round(Number(p.rows)) || 4, 1, 8), hi = clamp(Math.round(Number(p.high)) || 3, 1, 5); if (c !== 5) o.cols = c; if (r !== 4) o.rows = r; if (hi !== 3) o.high = hi; }      // how many boxes across, how many rows deep, how many high at the back (5, 4 and 3 unless set)
     if (p.type === 'ramp') {                            // a straight wedge on the road: w across, d long (the car drives up it), h tall at the high end, turned by rot (the way it climbs)
@@ -182,11 +185,26 @@ export function rampAt(ramps, x, z, out) {
   return out;
 }
 
+/** The solid boxes of one parked caravan (a prop of type vehicle with car 'caravan'): one box when it is square on, else a short grid of small boxes that follows its outline, like a turned bus. */
+export function parkedCaravanBlocks(p) {
+  const yaw = p.yaw || 0, hw = PARKED_CARAVAN.w / 2, hd = PARKED_CARAVAN.len / 2, c = Math.abs(Math.cos(yaw)), sn = Math.abs(Math.sin(yaw));
+  const base = p.y || 0, h = PARKED_CARAVAN.h, out = [];
+  if (sn < 1e-3 || c < 1e-3) { const ex = sn < 1e-3 ? hw : hd, ez = sn < 1e-3 ? hd : hw; return [{ x0: p.x - ex, x1: p.x + ex, z0: p.z - ez, z1: p.z + ez, kind: 'wall', y: base, h }]; }
+  const nx = 2, nz = 4, sx = 2 * hw / nx, sz = 2 * hd / nz, fx = Math.sin(yaw), fz = Math.cos(yaw), ax = fz, az = -fx;       // (along = the way it faces; across is square to that)
+  const bx = 0.8 * (Math.abs(ax) * sx / 2 + Math.abs(fx) * sz / 2), bz = 0.8 * (Math.abs(az) * sx / 2 + Math.abs(fz) * sz / 2);
+  for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) {
+    const la = -hw + sx * (i + 0.5), lf = -hd + sz * (j + 0.5), wx = p.x + la * ax + lf * fx, wz = p.z + la * az + lf * fz;
+    out.push({ x0: wx - bx, x1: wx + bx, z0: wz - bz, z1: wz + bz, kind: 'wall', y: base, h });
+  }
+  return out;
+}
+
 // ---------------------------------------------------------------- buildings (The Getaway)
 /** The solid boxes a stunt track's props make: each bus (and a concrete platform under it when it is raised). Worked out again whenever the track loads, so they can never disagree with the props. */
 export function stuntBlocks(props, solidBuses = true) {
   const out = [];
   for (const p of props || []) {
+    if (p.type === 'vehicle' && p.car === PARKED_ONLY) { out.push(...parkedCaravanBlocks(p)); continue; }
     if (p.type !== 'bus') continue;
     const hw = STUNT_BUS.w / 2, hd = STUNT_BUS.len / 2, base = p.y + (p.up || 0), th = (p.rot || 0) * Math.PI / 180, c = Math.abs(Math.cos(th)), sn = Math.abs(Math.sin(th));
     const ex = c * hw + sn * hd, ez = sn * hw + c * hd;                              // (half the box that holds the turned bus)

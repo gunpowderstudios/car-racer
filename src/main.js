@@ -2,7 +2,7 @@
 import { assetUrl } from './assetVersion.js';
 import { GAME_SPEED } from './gameSpeed.js';
 import * as THREE from 'three';
-import { Track, SURF, normalizeTrack, analyzeTrack } from './track.js';
+import { Track, SURF, normalizeTrack, analyzeTrack, PARKED_ONLY } from './track.js';
 import { Vehicle } from './vehicle.js';
 import { Derby, DERBY, collideVanCar } from './derby.js';
 import { IDLE } from './ai.js';
@@ -50,7 +50,7 @@ import { createChatUI } from './mpChat.js';
 import { VERSION } from './version.js';
 import { selectedVehicle, multiplayerVehicleSpec, vehicleById, VEHICLES, specForVehicle, jamboreePool, applySelectedProfile, onVehicleSwap, forceVehicle, forcedVehicle } from './vehicleChoice.js';
 import { obbOverlap } from './obbOverlap.js';
-import { Caravan, HITCH, TOW_CARS } from './caravan.js';
+import { Caravan, HITCH, TOW_CARS, CARAVAN_INFO } from './caravan.js';
 import { remoteCarHitsVan, carHitsRemoteVan } from './mpVanContacts.js';
 import { CaravanView } from './caravanView.js';
 import { caravanBlocked, CARAVAN_DESKTOP_ONLY } from './caravanPhone.js';
@@ -1017,7 +1017,7 @@ function derbyStart() {
   // Rival count and Destruction are separate: 0 rivals is pure lap-time mode; with Destruction
   // off the same AI cars simply race and recover instead of taking damage.
   const raceCars = (def && def.props || []).filter((p) => p.type === 'vehicle' && p.mode === 'race');                  // race cars the track maker put down: the rivals you have to beat
-  const placedCars = busCars(def).concat((def && def.props || []).filter((p) => p.type === 'vehicle' && p.mode !== 'race'));           // the other cars the track maker put on the track in the editor
+  const placedCars = busCars(def).concat((def && def.props || []).filter((p) => p.type === 'vehicle' && p.mode !== 'race' && p.car !== PARKED_ONLY));           // the other cars the track maker put on the track in the editor
   const designRace = raceCars.length > 0 && !getaway && !(track && track.def && track.def.mode === 'lastStanding') && !weeval && !assault && !net;      // (their race cars ARE the field)
   const placedSolo = !designRace && placedCars.length > 0 && !getaway && !(track && track.def && track.def.mode === 'lastStanding') && (testDrive || !(opts.rivals > 0 || demoDay));      // (a Test Drive with placed cars: no rivals, but the cars are real and take real damage, like Apple Crumple)
   const solo = !!(assault || weeval) || placedSolo;
@@ -1787,7 +1787,7 @@ function offerAutosave() {
 }
 
 const editor = window.__editor = new Editor({
-  toast, vehicles: () => VEHICLES.map((v) => ({ id: v.id, name: v.name })),
+  toast, vehicles: () => VEHICLES.map((v) => ({ id: v.id, name: v.name })).concat([{ id: PARKED_ONLY, name: `${CARAVAN_INFO.name} (caravan, always parked)` }]),
   preview: new EditorPreview($('ed-3d-canvas')),
   onDrive: (d) => {
     editor.close(); store.set('cr.draft', d);

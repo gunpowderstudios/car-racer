@@ -10,6 +10,7 @@ import { WeevalView } from './weevalView.js';
 import { buildBuildings } from './buildingView.js';
 import { lineHitsBuilding } from './viewBlock.js';
 import { buildSignals } from './signalView.js';
+import { buildParkedCaravans } from './parkedCaravans.js';
 import { buildTowers } from './towerView.js';
 import { GetawayView } from './getawayView.js';
 import { buildCrystalPalaceView } from './crystalPalaceView.js';
@@ -338,6 +339,7 @@ export class Stage {
     if ((track.buildings && track.buildings.length) || track.ramps) g.add(this.buildingsGroup = buildBuildings(track));          // buildings and tunnels from the editor
     { const tw = buildTowers(track); if (tw) g.add(tw); }                                                   // the transmitter tower in the distance
     this.signalView = buildSignals(track); if (this.signalView) g.add(this.signalView.group);               // traffic lights and crossings from the editor
+    { const pc = buildParkedCaravans(track); if (pc) g.add(pc); }                                            // caravans from the editor's Vehicle list: parked for good
     if (track.def.assault) this.assaultView = new AssaultView(track, g);          // Apple Crumple: the hazards, signs and checkpoint gates
     this.scene.add(g);
     this.trackGroup = g;

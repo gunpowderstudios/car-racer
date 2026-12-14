@@ -526,12 +526,12 @@ export class Editor {
       g.globalAlpha = ghost ? 0.5 : 1;
       if (type === 'vehicle') {                                   // a car seen from above, nose pointing the way it faces; green and arrowed if it drives, blue-grey and parked if not
         const yaw = vp?.yaw || 0, [ex, ey] = this.toScreen(vp ? vp.x + Math.sin(yaw) : 0, vp ? vp.z + Math.cos(yaw) : 0), [cx, cy] = vp ? this.toScreen(vp.x, vp.z) : [x, y];
-        const ang = vp ? Math.atan2(ey - cy, ex - cx) : -Math.PI / 2, len = Math.max(26, 4.4 * S), wid = Math.max(14, 1.9 * S), mode = vp ? vp.mode : this.vehOpts.mode, driving = mode !== 'static';
+        const ang = vp ? Math.atan2(ey - cy, ex - cx) : -Math.PI / 2, len = Math.max(26, 4.4 * S), wid = Math.max(14, 1.9 * S), mode = vp ? vp.mode : this.vehOpts.mode, driving = mode !== 'static', van = (vp ? vp.car : this.vehOpts.car) === 'caravan';
         g.save(); g.translate(x, y); g.rotate(ang);
         g.beginPath(); g.roundRect(-len / 2, -wid / 2, len, wid, Math.min(4, wid / 3)); g.fillStyle = mode === 'race' ? '#d99a12' : driving ? '#2f9d5b' : '#6f86a6'; g.fill(); g.lineWidth = on ? 3 : 1.6; g.strokeStyle = on ? '#fff' : INK; g.stroke();
-        g.fillStyle = 'rgba(10,20,40,.75)'; g.fillRect(len * 0.08, -wid * 0.36, len * 0.2, wid * 0.72);           // windscreen, toward the nose
+        if (!van) { g.fillStyle = 'rgba(10,20,40,.75)'; g.fillRect(len * 0.08, -wid * 0.36, len * 0.2, wid * 0.72); }           // windscreen, toward the nose (a caravan has none: its drawbar end is the nose)
         g.fillStyle = '#fff'; g.beginPath(); g.moveTo(len * 0.5 + 1, 0); g.lineTo(len * 0.5 - wid * 0.35, -wid * 0.28); g.lineTo(len * 0.5 - wid * 0.35, wid * 0.28); g.closePath(); g.fill();
-        if (!driving || mode === 'race') { g.fillStyle = '#fff'; g.font = `700 ${Math.round(wid * 0.8)}px sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.rotate(-ang); g.fillText(mode === 'race' ? 'R' : 'P', 0, 1); }
+        if (!driving || mode === 'race') { g.fillStyle = '#fff'; g.font = `700 ${Math.round(wid * 0.8)}px sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.rotate(-ang); g.fillText(van ? 'C' : mode === 'race' ? 'R' : 'P', 0, 1); }
         g.restore(); g.globalAlpha = 1; return;
       }
       if (type === 'ramp') {                                       // a ramp seen from above: striped, with an arrow up the slope (the way you climb it)
@@ -616,7 +616,7 @@ export class Editor {
         g.save(); g.strokeStyle = AMBER; g.fillStyle = AMBER; g.lineWidth = 1.5; g.setLineDash([4, 3]); g.beginPath(); g.moveTo(x, y); g.lineTo(rh.x, rh.y); g.stroke(); g.setLineDash([]);
         g.beginPath(); g.arc(rh.x, rh.y, 8, 0, 7); g.fill(); g.fillStyle = '#2a1a00'; g.font = '700 12px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('\u21bb', rh.x, rh.y + 0.5); g.restore();
       }
-      g.fillStyle = INK; g.font = '600 13px "Barlow Condensed", sans-serif'; g.fillText(p.type === 'vehicle' ? (p.mode === 'race' ? 'Race car' : p.mode === 'regular' ? 'Traffic car' : p.mode === 'driving' ? 'Driving car' : 'Parked car') : p.type === 'fire' ? 'Fire pit' : STUNT_LABEL[p.type] ? STUNT_LABEL[p.type] : p.lethal ? 'Skull barrel' : 'Barrel', x + R + 6, y + 4);
+      g.fillStyle = INK; g.font = '600 13px "Barlow Condensed", sans-serif'; g.fillText(p.type === 'vehicle' ? (p.car === 'caravan' ? 'Caravan' : p.mode === 'race' ? 'Race car' : p.mode === 'regular' ? 'Traffic car' : p.mode === 'driving' ? 'Driving car' : 'Parked car') : p.type === 'fire' ? 'Fire pit' : STUNT_LABEL[p.type] ? STUNT_LABEL[p.type] : p.lethal ? 'Skull barrel' : 'Barrel', x + R + 6, y + 4);
     }
   }
 
@@ -1005,7 +1005,7 @@ export class Editor {
       carSel.innerHTML = '<option value="">Same as your car</option>' + (this.cb.vehicles?.() || []).map((v) => `<option value="${v.id}">${v.name}</option>`).join('');
     }
     const cur = isVeh ? sel : this.vehOpts;
-    carSel.value = cur.car || ''; $('ed-veh-mode').value = ['driving', 'regular', 'race'].includes(cur.mode) ? cur.mode : 'static';
+    carSel.value = cur.car || ''; const van = cur.car === 'caravan'; $('ed-veh-mode').value = !van && ['driving', 'regular', 'race'].includes(cur.mode) ? cur.mode : 'static'; $('ed-veh-mode').disabled = van;      // (a caravan is always parked)
     $('ed-veh-yaw').disabled = !isVeh; $('ed-veh-yaw').value = isVeh ? Math.round((sel.yaw || 0) * 180 / Math.PI) : 0;
     $('ed-veh-yaw-o').textContent = isVeh ? `${Math.round((sel.yaw || 0) * 180 / Math.PI)}\u00b0` : 'place one first';
   }
@@ -1301,7 +1301,7 @@ export class Editor {
     $('ed-obst').onclick = (e) => { e.stopPropagation(); this._obstMenu($('ed-obst-menu').hidden); };
     document.addEventListener('pointerdown', (e) => { if (!e.target.closest?.('.ed-menu')) { this._obstMenu(false); this._worksMenu(false); this._keysMenu(false); } });
     $('ed-tool-vehicle').onclick = () => { this._setTool(this.tool === 'vehicle' ? 'road' : 'vehicle'); this.draw(); };
-    $('ed-veh-car').onchange = (e) => this._vehEdit((o) => { if (e.target.value) o.car = e.target.value; else delete o.car; });
+    $('ed-veh-car').onchange = (e) => this._vehEdit((o) => { if (e.target.value) o.car = e.target.value; else delete o.car; if (e.target.value === 'caravan') o.mode = 'static'; });
     $('ed-veh-mode').onchange = (e) => this._vehEdit((o) => { o.mode = e.target.value; });
     $('ed-veh-yaw').oninput = (e) => { const sel = this.def.props[this.selProp]; if (!sel || sel.type !== 'vehicle') return; if (!this._vehYawSnap) { this.snapshot(); this._vehYawSnap = true; } sel.yaw = Math.round(e.target.value * Math.PI / 180 * 100) / 100; $('ed-veh-yaw-o').textContent = `${e.target.value}\u00b0`; this.draw(); };
     $('ed-veh-yaw').onchange = () => { this._vehYawSnap = false; this.propsChanged(); };
