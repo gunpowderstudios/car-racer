@@ -467,25 +467,14 @@ export const CRYSTAL_PALACE = {
   },
   {
    "type": "building",
-   "x": 190.9,
-   "z": -88.2,
+   "x": 185.77,
+   "z": -80.61,
    "y": 0,
-   "w": 11,
-   "d": 16,
-   "h": 12,
-   "style": 7,
-   "rot": 241
-  },
-  {
-   "type": "building",
-   "x": 179.3,
-   "z": -72.8,
-   "y": 0,
-   "w": 16,
+   "w": 24,
    "d": 15,
    "h": 14,
    "style": 0,
-   "rot": 227
+   "rot": 230
   },
   {
    "type": "building",
@@ -780,59 +769,60 @@ export const CRYSTAL_PALACE = {
   },
   {
    "type": "building",
-   "x": -124.2,
-   "z": -138.7,
+   "x": -126.24,
+   "z": -135.31,
    "y": 0,
-   "w": 11,
+   "w": 12,
    "d": 16,
    "h": 8,
    "style": 4,
-   "rot": 19
+   "rot": 19,
+   "name": "Blue Tit"
   },
   {
    "type": "building",
-   "x": -109.8,
-   "z": -141.7,
+   "x": -108.05,
+   "z": -141.92,
    "y": 0,
    "w": 10,
    "d": 15,
    "h": 10,
    "style": 5,
-   "rot": 10,
-   "name": "Sefgrove Chemist"
+   "rot": 10
   },
   {
    "type": "building",
-   "x": -83,
-   "z": -145.4,
+   "x": -88.29,
+   "z": -145.19,
    "y": 0,
    "w": 15,
    "d": 14,
    "h": 14,
    "style": 7,
-   "rot": 13
+   "rot": 13,
+   "name": "Sefgrove Chemist"
   },
   {
    "type": "building",
-   "x": -48.9,
-   "z": -150.9,
+   "x": -59.05,
+   "z": -151.88,
    "y": 0,
    "w": 9,
    "d": 16,
    "h": 10,
-   "style": 1,
-   "rot": 355
+   "style": 1
   },
   {
    "type": "building",
-   "x": -35.1,
-   "z": -149.3,
+   "x": -36.73,
+   "z": -149.54,
    "y": 0,
-   "w": 11,
+   "w": 22,
    "d": 17,
    "h": 12,
    "style": 2,
-   "rot": 349
+   "rot": 349,
+   "name": "Iceland"
   },
   {
    "type": "building",
@@ -881,15 +871,15 @@ export const CRYSTAL_PALACE = {
   },
   {
    "type": "building",
-   "x": 82,
-   "z": -105.1,
+   "x": 86.28,
+   "z": -103.95,
    "y": 0,
    "w": 11,
    "d": 14,
    "h": 10,
    "style": 2,
    "rot": 185,
-   "name": "Morley's"
+   "name": "Morley's Chicken"
   },
   {
    "type": "building",
@@ -1083,26 +1073,27 @@ export const CRYSTAL_PALACE = {
   },
   {
    "type": "building",
-   "x": -64.9,
-   "z": 41.3,
+   "x": -66.8,
+   "z": 39.14,
    "y": 0,
    "w": 17,
    "d": 17,
    "h": 16,
    "style": 1,
-   "rot": 289
+   "rot": 289,
+   "name": "Post Office"
   },
   {
    "type": "building",
-   "x": -76.5,
-   "z": 11.9,
+   "x": -70.72,
+   "z": 16.22,
    "y": 0,
-   "w": 17,
-   "d": 15,
+   "w": 9,
+   "d": 4,
    "h": 18,
    "style": 3,
    "rot": 291,
-   "name": "Post Office"
+   "name": "Roti Brothers Burgers"
   },
   {
    "type": "building",
@@ -1124,7 +1115,8 @@ export const CRYSTAL_PALACE = {
    "d": 14,
    "h": 10,
    "style": 7,
-   "rot": 287
+   "rot": 287,
+   "name": "Tofu"
   },
   {
    "type": "building",
@@ -1339,16 +1331,37 @@ export const CRYSTAL_PALACE = {
   },
   {
    "type": "barrel",
-   "lethal": true,
    "x": -115.92,
    "z": -55.11,
-   "y": 0
+   "y": 0,
+   "lethal": true
   },
   {
    "type": "barrel",
-   "lethal": true,
    "x": 81.67,
    "z": 10.9,
+   "y": 0,
+   "lethal": true
+  },
+  {
+   "type": "building",
+   "x": -99.96,
+   "z": -53.52,
+   "y": 0,
+   "w": 12,
+   "d": 14,
+   "h": 10,
+   "style": 7,
+   "rot": 287,
+   "name": "Alistair's Cafe"
+  },
+  {
+   "type": "vehicle",
+   "mode": "static",
+   "yaw": -1.21,
+   "car": "motor-home",
+   "x": -75.04,
+   "z": 8.69,
    "y": 0
   }
  ],

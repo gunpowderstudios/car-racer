@@ -2,6 +2,7 @@
 // (instead of the plain rows of windows) and a few solid-looking extras (the cinema's canopy and neon sign, the pub's lamp post and wall).
 // Everything is drawn with canvas paint, so there are no picture files to load. The front is the +z side of the building, the same side as the name board.
 import * as THREE from 'three';
+import * as S from './landmarkShops.js';
 
 const key = (n) => String(n || '').toLowerCase().replace(/[^a-z]/g, '');
 
@@ -12,6 +13,16 @@ export function landmarkFor(name) {
   if (k.includes('westowhouse')) return LANDMARKS.westow;
   if (k.includes('bambino')) return LANDMARKS.bambino;
   if (k.includes('zola')) return LANDMARKS.zolas;
+  if (k.includes('iceland')) return LANDMARKS.iceland;
+  if (k.includes('littlepalace') || k.includes('crystalpantry')) return LANDMARKS.cafe;
+  if (k.includes('whitehart')) return LANDMARKS.whitehart;
+  if (k.includes('alma')) return LANDMARKS.alma;
+  if (k.includes('greekchurch') || k.includes('greekorthodox')) return LANDMARKS.church;
+  if (k.includes('nando')) return LANDMARKS.nandos;
+  if (k.includes('alistair')) return LANDMARKS.alistairs;
+  if (k.includes('tofu')) return LANDMARKS.tofu;
+  if (k.includes('sparrowhawk')) return LANDMARKS.sparrowhawk;
+  if (k.includes('palazzo')) return LANDMARKS.palazzo;
   return null;
 }
 
@@ -261,4 +272,14 @@ export const LANDMARKS = {
   westow: { body: '#b3924d', paint: paintWestow, extras: westowExtras },
   bambino: { body: '#8a7a5a', paint: paintBambino, extras: null },
   zolas: { body: '#d7d8d2', paint: paintZolas, extras: zolasExtras },
+  iceland: { body: '#c8b9b0', paint: S.paintIceland, extras: null },
+  cafe: { body: '#b99d5f', paint: S.paintCafe, extras: S.cafeExtras },
+  whitehart: { body: '#b79c5f', paint: S.paintWhiteHart, extras: S.whiteHartExtras },
+  alma: { body: '#a4aec6', paint: S.paintAlma, extras: null },
+  church: { body: '#a39b88', paint: S.paintChurch, extras: S.churchExtras },
+  nandos: { body: '#6a6f74', paint: S.paintNandos, extras: null },
+  alistairs: { body: '#e6e3dc', paint: S.paintAlistairs, extras: S.alistairsExtras },
+  tofu: { body: '#e6e3dc', paint: S.paintTofu, extras: S.tofuExtras },
+  sparrowhawk: { body: '#b79c60', paint: S.paintSparrowhawk, extras: S.sparrowhawkExtras },
+  palazzo: { body: '#e0dccb', paint: S.paintPalazzo, extras: null },
 };

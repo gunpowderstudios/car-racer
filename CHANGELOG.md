@@ -2,6 +2,11 @@
 
 This file records notable user-facing changes. New entries go at the top.
 
+## v17.733 — Crystal Palace updated, more real fronts
+
+- Crystal Palace replaced with your latest JSON (99 props, with the new named buildings).
+- Painted fronts from your photos for Iceland, the cafe (with its two stools outside), The White Hart (corner tower, benches), The Alma, the Greek church (gable and spire), Nandos, Alistairs, Tofu and The Sparrowhawk (barrels and A-board). A building named Palazzo gets the Bar Pizzeria front too.
+
 ## v17.732 — Real Crystal Palace fronts (experiment)
 
 - A building named Everyman Cinema, The Westow House, Bambino or Zolas now gets a front painted from your photos instead of plain windows: the cinema with its pale lettering, canopy, bulbs, film titles and red neon sign; the pub with yellow brick, white stucco, mansard roof, navy ground floor, wreaths and street lamp; Bambino with its cream shop front, shutter and door; Zolas with its big navy awning and planters. It is done by name, so moving or resizing them in the editor keeps the fronts.
