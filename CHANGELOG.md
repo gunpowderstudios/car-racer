@@ -2,6 +2,10 @@
 
 This file records notable user-facing changes. New entries go at the top.
 
+## v17.748 — Furry Dice Special is the starting car
+
+- A new player (or anyone who has not picked a car) now starts in The Furry Dice Special. The vehicle list is reordered so the Dodge (Mr Muscle) comes after the Big Apple. A car you have already chosen is remembered as before.
+
 ## v17.747 — Roti Bros food truck, Martin & Co
 
 - Roti Bros is now a short food truck (8 m long, 3.4 m high) painted from your photo: the big ROTI BROS board, the menu door, the serving hatch under its awning, the chalkboards and the wheel. In front are the lawn, two picnic benches and the little stone wall with its Victory Place sign. The Crystal Palace track now has it at that size.

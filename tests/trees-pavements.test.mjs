@@ -47,3 +47,10 @@ test('settingOf: arena, woods, town and country, saved choice first', () => {
   assert.equal(settingOf({ setting: 'country', props: [{ type: 'building' }] }), 'country');
   assert.equal(normalizeTrack({ ...makeTemplate('speedway'), setting: 'woods' }).setting, 'woods');
 });
+
+test('vehicle list: the Dodge sits after the Big Apple, and the Furry Dice Special is the default', () => {
+  const src = readFileSync(new URL('../src/vehicleChoice.js', import.meta.url), 'utf8');
+  assert.ok(src.indexOf("id: 'car'") > src.indexOf("id: 'big-apple'"));
+  assert.ok(src.indexOf("id: 'car'") < src.indexOf("id: 'police'"));
+  assert.match(src, /DEFAULT_ID = 'escort'/);
+});

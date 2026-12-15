@@ -13,7 +13,6 @@ import { TIER_NAMES, detectTier, probeDevice } from './quality.js';
 // Player vehicle catalogue. Add the model here and point `physicsProfile` at the matching
 // entry in vehiclePhysicsProfiles.js. Physics stays platform-independent and shared by all modes.
 export const VEHICLES = [
-  { id: 'car', name: 'Mr Muscle', url: 'cars/dodge-shrink.glb', fit: 'auto', targetLength: 4.89, damageMul: 0.95, physicsProfile: 'car' },
   { id: 'escort', name: 'The Furry Dice Special', url: 'cars/escort-shrink.glb', fit: 'auto', targetLength: 4.05, damageMul: 1.15, physicsProfile: 'escort' },
   { id: 'bmw', name: 'German Beema', url: 'cars/bmw-SHRINK.glb', fit: 'auto', targetLength: 4.33, damageMul: 1.0, physicsProfile: 'bmw' },
   {
@@ -116,6 +115,7 @@ export const VEHICLES = [
     damageMul: 0.8,                  // a big old yellow cab: built like a tank
     physicsProfile: 'big-apple',
   },
+  { id: 'car', name: 'Mr Muscle', url: 'cars/dodge-shrink.glb', fit: 'auto', targetLength: 4.89, damageMul: 0.95, physicsProfile: 'car' },
   {
     id: 'police',
     name: 'Hills Street Blue',
@@ -138,7 +138,8 @@ export function modelUrl(url) { return url; }
 
 const KEY = 'cr.vehicle';
 const MP_RESTORE_KEY = 'cr.mpVehicleRestore';
-const fallback = VEHICLES[0];
+const fallback = VEHICLES.find((v) => v.id === 'car');      // (the Dodge: what an unknown vehicle id turns into)
+const DEFAULT_ID = 'escort';      // (the car you start with, until you pick another: The Furry Dice Special)
 
 // Keep a pristine copy of the original car dimensions before a selected vehicle profile mutates CAR.
 // Remote multiplayer cars must use THEIR dimensions, not the local player's Motor Home dimensions.
@@ -167,9 +168,9 @@ export const forcedVehicle = () => forced;
 
 export function selectedVehicle() {
   if (forced) return vehicleById(forced);
-  let id = fallback.id;
+  let id = DEFAULT_ID;
   try { id = localStorage.getItem(KEY) || id; } catch { /* storage unavailable */ }
-  return VEHICLES.find((v) => v.id === id) || fallback;
+  return VEHICLES.find((v) => v.id === id) || VEHICLES.find((v) => v.id === DEFAULT_ID);
 }
 
 export function vehicleById(id) {
