@@ -2,6 +2,10 @@
 
 This file records notable user-facing changes. New entries go at the top.
 
+## v17.761 — Getaway police cornering
+
+- Police reject predicted targets through buildings, slow earlier for walls and turns, and only use nitro on a clear straight when accelerating.
+
 ## v17.760 — A picture for every track page
 
 - Each track page now has its own picture, used on the page and as the social preview card when the link is shared (Crystal Palace already had one).
