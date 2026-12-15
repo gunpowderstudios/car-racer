@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <script>
+// The game can show a track page address (/crystal-palace/) in the bar without reloading, so relative files must keep resolving from the game folder
+(() => { const d = location.pathname.replace(/[^/]*$/, ''); document.head.insertAdjacentHTML('afterbegin', '<base href="' + d + '">'); window.__HOME_PATH = location.pathname; })();
+</script>
+<script>
 (() => {
   try {
     if (!new URLSearchParams(location.search).get('room')) return;

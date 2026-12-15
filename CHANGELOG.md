@@ -2,6 +2,10 @@
 
 This file records notable user-facing changes. New entries go at the top.
 
+## v17.755 — Track page address in the bar
+
+- Choosing a track on the home screen now shows its page address (bangersandsmash.co.uk/the-twister/) in the address bar, so copying it gives the link with its own social preview. The obstacle course and Got the hump, which have no page, keep the # form.
+
 ## v17.754 — Crystal Palace link in the address bar
 
 - Choosing or driving Crystal Palace now puts #crystal-palace in the address bar like the other tracks, and its Share button appears and copies the /crystal-palace/ page link (it was being left out because it is not in the main track list).

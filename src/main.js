@@ -1756,7 +1756,7 @@ function startDriving(newDef) {
 }
 function beginDriving() {
   hasPlayed = true; setMode('drive'); last = performance.now();
-  if (!net) { const k = ownLinkKey(); setHash(k ? slugOf(k) : ''); $('share-btn').hidden = !k; }        // the address bar shows this game's own link, ready to copy and send (nothing for an edited or random track)
+  if (!net) { const k = ownLinkKey(); if (k && k !== 'getaway') setTrackAddress(k); else setHash(k ? slugOf(k) : ''); $('share-btn').hidden = !k; }        // the address bar shows this game's own link, ready to copy and send (nothing for an edited or random track)
   if (assault) { assaultCountdown(); return; }
   if (weeval) { weevalAttempt('first'); return; }
   if (getaway) { if (!getaway.online) getawayBegin(); return; }        // (online, mpBeginDrive does the banner and the lights, so both screens start together)
@@ -1832,7 +1832,7 @@ function homePick(btnId, title, make, go) {
 }
 function hideTrackPreview() { chosenDef = null; document.body.classList.remove('track-chosen'); $('menu-track-preview').hidden = true; document.body.classList.remove('live-track'); trackPreview?.stop(); }
 function chooseTrack(d, blurb) {
-  chosenDef = d; { const k = [...TEMPLATE_KEYS, 'apple', 'crystalpalace'].find((x) => x !== 'random' && makeTemplate(x).name === d.name); if (k) setHash(slugOf(k)); else if (d.name === 'Got the hump' || /hump/i.test(d.name)) setHash('got-the-hump'); } window.__raceLaps?.syncFor?.(d);
+  chosenDef = d; { const k = [...TEMPLATE_KEYS, 'apple', 'crystalpalace'].find((x) => x !== 'random' && makeTemplate(x).name === d.name); if (k) setTrackAddress(k); else if (d.name === 'Got the hump' || /hump/i.test(d.name)) setHash('got-the-hump'); } window.__raceLaps?.syncFor?.(d);
   let t; try { t = new Track(d); } catch { toast('That track could not be read.'); return; }
   if (!trackPreview) { try { trackPreview = new EditorPreview($('menu-track-canvas')); } catch { startDriving(d); return; } }
   $('menu-track-name').textContent = d.name; $('menu-track-blurb').textContent = blurb;
@@ -1855,7 +1855,13 @@ function livePreview(d) {
 }
 // ---- a web address for every game: bangersandsmash.co.uk/#the-getaway (the menu opens on that track), #the-getaway/robber or /police starts it
 const slugOf = (k) => (k === 'random' ? 'got-the-hump' : makeTemplate(k).name).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-const setHash = (h) => { try { history.replaceState(null, '', location.pathname + location.search + (h ? '#' + h : '')); } catch { /* blocked */ } };
+const HOME_PATH = window.__HOME_PATH || location.pathname;       // the game's own address, kept when the bar shows a track page instead
+const setHash = (h) => { try { history.replaceState(null, '', HOME_PATH + location.search + (h ? '#' + h : '')); } catch { /* blocked */ } };
+/** Show a track's page address (bangersandsmash.co.uk/crystal-palace/) in the bar, so copying it gives the link with its own social preview; tracks without a page (the obstacle course, Got the hump) keep the # form. */
+const setTrackAddress = (k) => {
+  if (k === 'apple' || k === 'random') { setHash(slugOf(k)); return; }
+  try { history.replaceState(null, '', HOME_PATH.replace(/[^/]*$/, '') + slugOf(k) + '/' + location.search); } catch { /* blocked */ }
+};
 function openFromHash() {
   const h = location.hash.replace(/^#/, ''); if (!h || h.startsWith('t=') || mode !== 'menu') return;
   const [slug, opt] = h.split('/'), li = [...document.querySelectorAll('#track-list li[data-slug]')].find((x) => x.dataset.slug === slug);
@@ -2504,7 +2510,7 @@ function bindMultiplayer() {
     if (key === 'getaway') { net.startGame({ ...makeTemplate('getaway'), gwRobber: pickRoles([...net.players.keys()]).robber }); return; }       // (the host picks who is the robber, at random)
     net.startGame(key === 'random' ? makeRandomTrack() : makeTemplate(key));
   };
-  const inviteUrl = () => `${location.origin}${location.pathname}?room=${net.roomCode}`;
+  const inviteUrl = () => `${location.origin}${HOME_PATH}?room=${net.roomCode}`;
   const copyInvite = async (url) => { try { await navigator.clipboard.writeText(url); toast('Invite link copied.'); } catch { toast(url); } };
   $('mp-copy').onclick = () => net && copyInvite(inviteUrl());
   // The phone's own share sheet: on an iPhone you can pick WhatsApp and send from inside the sheet, without leaving the game.
@@ -2569,7 +2575,7 @@ async function shareRace() {
     // one of the game's own tracks, untouched, has its own short link (#the-twister); The Getaway has one too; an edited or random track goes as the full track link
     const key = ownLinkKey();
     if (!key) return;                                               // only the game's own tracks have a link to share (an edited track is shared as its JSON file)
-    const url = key === 'apple' ? `${location.origin}${location.pathname}#${slugOf(key)}` : `${location.origin}/${slugOf(key)}/`;
+    const url = key === 'apple' ? `${location.origin}${HOME_PATH}#${slugOf(key)}` : `${location.origin}/${slugOf(key)}/`;
     const what = def.name;
     if (matchMedia('(pointer: coarse)').matches && typeof navigator.share === 'function') {
       try { await navigator.share({ title: 'Bangers and Smash!', text: `Try my race: ${what}`, url }); return; }
@@ -2589,7 +2595,7 @@ $('share-btn').addEventListener('click', (e) => { if (mode === 'drive') shareRac
 async function openSharedTrack(packed) {
   const d = await unpackTrack(packed);
   const qs = new URLSearchParams(location.search), want = VEHICLES.find((v) => v.id === qs.get('car')), wantVan = qs.get('van') === '1';   // the sender's car and caravan (older links have neither)
-  history.replaceState(null, '', location.pathname);                              // so a reload does not ask again
+  history.replaceState(null, '', HOME_PATH);                              // so a reload does not ask again
   if (!d) { toast('That track link did not work. Ask your friend to send it again.'); return; }
   const box = $('shared-track'), close = () => { box.hidden = true; };
   const km = (new Track(d).length / 1000).toFixed(2);
