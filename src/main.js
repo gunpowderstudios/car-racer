@@ -2567,7 +2567,7 @@ if (params.get('track') && TEMPLATE_KEYS.includes(params.get('track'))) {
 function ownLinkKey() {
   if (getaway) return 'getaway';
   if (!def) return null;
-  return [...TEMPLATE_KEYS, 'apple', 'getaway'].find((k) => k !== 'random' && makeTemplate(k).name === def.name && JSON.stringify(makeTemplate(k)) === JSON.stringify(def)) || null;
+  return [...TEMPLATE_KEYS, 'apple', 'getaway'].find((k) => k !== 'random' && makeTemplate(k).name === def.name && JSON.stringify(normalizeTrack(makeTemplate(k))) === JSON.stringify(def)) || null;   // (def has been through normalizeTrack, so compare like with like)
 }
 async function shareRace() {
   if (net) { toast('In multiplayer, use the invite link from the lobby.'); return; }
@@ -2576,7 +2576,7 @@ async function shareRace() {
   try {
     // one of the game's own tracks, untouched, has its own short link (#the-twister); The Getaway has one too; an edited or random track goes as the full track link
     const key = ownLinkKey();
-    const url = key ? `${location.origin}${location.pathname}#${slugOf(key)}` : await trackLinkUrl(def, `${location.origin}${location.pathname}?car=${encodeURIComponent(v.id)}${van ? '&van=1' : ''}`);
+    const url = key ? (key === 'apple' ? `${location.origin}${location.pathname}#${slugOf(key)}` : `${location.origin}/${slugOf(key)}/`) : await trackLinkUrl(def, `${location.origin}${location.pathname}?car=${encodeURIComponent(v.id)}${van ? '&van=1' : ''}`);
     const what = key ? def.name : `${v.name}${van ? ' + caravan' : ''} on ${def.name}`;
     if (matchMedia('(pointer: coarse)').matches && typeof navigator.share === 'function') {
       try { await navigator.share({ title: 'Bangers and Smash!', text: `Try my race: ${what}`, url }); return; }

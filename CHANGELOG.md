@@ -2,6 +2,11 @@
 
 This file records notable user-facing changes. New entries go at the top.
 
+## v17.751 — Short share links
+
+- The Share button on the game's own tracks now copies the short track page address (e.g. bangersandsmash.co.uk/crystal-palace/) instead of a huge link. Tracks with scenery such as Crystal Palace were wrongly treated as edited, which is what made the long link.
+- Only tracks you have edited or made yourself still need the long link.
+
 ## v17.750 — Martin & Co on the track
 
 - Applied Tim's latest Crystal Palace track, which includes the Martin & Co estate agent (painted shop front from his photo).
