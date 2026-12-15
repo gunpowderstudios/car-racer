@@ -1049,8 +1049,8 @@ export const CRYSTAL_PALACE = {
   },
   {
    "type": "building",
-   "x": 4.1,
-   "z": 109.5,
+   "x": -4.69,
+   "z": 115.85,
    "y": 0,
    "w": 18,
    "d": 16,
@@ -1060,14 +1060,15 @@ export const CRYSTAL_PALACE = {
   },
   {
    "type": "building",
-   "x": -6.8,
-   "z": 128.8,
+   "x": 10.45,
+   "z": 99.27,
    "y": 0,
    "w": 10,
    "d": 14,
    "h": 14,
    "style": 3,
-   "rot": 70
+   "rot": 50,
+   "name": "Martin & Co"
   },
   {
    "type": "building",
