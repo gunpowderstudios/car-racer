@@ -1,5 +1,6 @@
 // Crystal Palace's hill, the roads leading away down it, and the road names painted on the road (see crystalPalaceScenery.js).
 import * as THREE from 'three';
+import { assetUrl } from './assetVersion.js';
 import { hillHeight, CP_DROP, CP_GRID, sideRoadsOf, CP_ROAD_WIDTH, CP_LABELS, extendRoad, reachInto } from './crystalPalaceScenery.js';
 
 const TILE = 22.5;           // metres per repeat of the grass picture (the big ground plane repeats it 400 times over 9000 m)
@@ -80,6 +81,35 @@ export function buildCrystalPalaceView(track, grassMap, roadMap) {
     mesh.rotation.order = 'YXZ'; mesh.rotation.set(-Math.PI / 2, Math.atan2(-fz, fx), 0);
     mesh.position.set(x, y + 0.03, z); mesh.receiveShadow = true; mesh.renderOrder = 3; mesh.frustumCulled = false;
     group.add(mesh);
+  }
+  // ---- the Crystal Palace Food Market banner, hung across the road between two posts (just past the Bookseller Crow, between handles 26 and 27)
+  {
+    const sa = track.handleS[26], sb = track.handleS[27];
+    if (sa !== undefined && sb !== undefined) {
+      const f = track.frameAt((sa + sb) / 2, {}), m = Math.hypot(f.fx, f.fz) || 1, fx = f.fx / m, fz = f.fz / m, lx = fz, lz = -fx;      // lx,lz: straight across the road
+      const half = (track.def.width || 14) / 2 + 5.4;                                   // the posts stand outside the pavement
+      const BW = half * 2 - 1.2, BH = BW * 208 / 1000, BOT = 6.6, POST = BOT + BH + 1.2;      // (high enough for the buses and lorries to pass under)
+      const ground = (x, z) => track.query(x, f.y + 40, z, undefined, 2).y;
+      const tex = new THREE.TextureLoader().load(assetUrl('img/market-banner.png')); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
+      const geo = new THREE.PlaneGeometry(BW, BH);
+      const cloth = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.85, metalness: 0, emissive: 0x222222, emissiveMap: tex, emissiveIntensity: 0.5 });
+      const cx = f.x, cz = f.z, cy = ground(cx, cz) + BOT + BH / 2, yaw = Math.atan2(fx, fz);
+      for (const side of [0, 1]) {
+        const pl = new THREE.Mesh(geo, cloth); pl.position.set(cx, cy, cz); pl.rotation.y = yaw + (side ? Math.PI : 0); pl.translateZ(side ? -0.03 : 0.03); pl.castShadow = true; group.add(pl);
+      }
+      const poleMat = new THREE.MeshStandardMaterial({ color: 0x3a3d40, roughness: 0.6, metalness: 0.5 }), ropeMat = new THREE.LineBasicMaterial({ color: 0x1b1b1b });
+      const tops = [];
+      for (const sg of [1, -1]) {
+        const px = cx + lx * half * sg, pz = cz + lz * half * sg, gy = ground(px, pz);
+        const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.22, POST, 10), poleMat); pole.position.set(px, gy + POST / 2, pz); pole.castShadow = true; group.add(pole);
+        tops.push(new THREE.Vector3(px, gy + POST, pz));
+      }
+      // a rope along the top of the banner and one along the bottom, a little slack in the middle
+      const rope = (a, b, sag) => { const pts = []; for (let i = 0; i <= 12; i++) { const t = i / 12; pts.push(new THREE.Vector3(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t - sag * 4 * t * (1 - t), a.z + (b.z - a.z) * t)); } group.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), ropeMat)); };
+      const topY = cy + BH / 2, botY = cy - BH / 2, L = new THREE.Vector3(cx - lx * (BW / 2), 0, cz - lz * (BW / 2)), R = new THREE.Vector3(cx + lx * (BW / 2), 0, cz + lz * (BW / 2));
+      rope(new THREE.Vector3(L.x, topY, L.z), new THREE.Vector3(R.x, topY, R.z), 0);
+      for (const t of tops) { for (const e of [L, R]) { const near = Math.hypot(t.x - e.x, t.z - e.z) < 2; if (near) rope(t, new THREE.Vector3(e.x, topY, e.z), 0.1); } }
+    }
   }
   return { group, groundLevel: -0.35 - CP_DROP - 0.05 };
 }

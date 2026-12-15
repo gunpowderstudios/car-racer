@@ -2,6 +2,10 @@
 
 This file records notable user-facing changes. New entries go at the top.
 
+## v17.757 — Crystal Palace Food Market banner
+
+- The Crystal Palace Food Market banner now hangs across the road just past the Bookseller Crow (between road points 26 and 27), on two posts and high enough for buses to pass under. It reads correctly from both directions.
+
 ## v17.756 — Big rotating car
 
 - On a computer the rotating car on the home screen is much bigger (over half the screen width, with extra depth room so no angle is cut off), both before and after you choose a track.
