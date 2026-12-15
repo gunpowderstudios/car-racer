@@ -82,3 +82,15 @@ test('the longer he runs with the cash, the harder the police press: heat builds
   const cop = new GetawayDriver(rngOf(1), g, 'police', 0.7, 0), foe = fake(100, 0, 1, 0), me = fake(0, g.L.zs[1], 1, 0);
   cop.think(me, foe); assert.ok(cop.hotR > 150, 'they drop their jobs from further off: ' + cop.hotR);
 });
+
+
+test('police reset after a counted ram when close and the rear is clear', () => {
+  const { L, g } = armed(), cop = new GetawayDriver(rngOf(3), g, 'police', 0.9, 0);
+  const z = L.zs[1], x = (L.xs[1] + L.xs[2]) / 2;
+  const me = { ...fake(x, z, 1, 0, 0), fwdSpeed: 0 }, foe = fake(x + 6, z, 1, 0, 0);
+  g.ramCount = 1;
+  const inp = cop.drive(me, null, { player: foe, cars: [me, foe] }, 0.1);
+  assert.equal(cop.dbg.kind, 'ram-reset');
+  assert.equal(inp.brake, 1);
+  assert.equal(inp.boost, false);
+});

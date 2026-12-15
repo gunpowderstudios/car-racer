@@ -30,6 +30,7 @@ export class GetawayDriver {
     this.lane = role === 'traffic' ? 4 : 3.4;      // metres to the left of the middle of the street (keep left, like the traffic)
     this.patrol = null; this.patrolT = 0; this.goal = null; this.path = []; this.repathT = 0;
     this.input = { throttle: 0, brake: 0, steer: 0, handbrake: false, boost: false };
+    this.lastRam = game.ramCount; this.ramReset = 0;
     this.shotCool = 1 + rng() * 1.5; this.fire = null; this.hotR = HOT_RANGE;
   }
 
@@ -134,7 +135,7 @@ export class GetawayDriver {
         const nd = g.L.nodes[nearestNode(g.L, g.safehouse.x, g.safehouse.z)];
         if (Math.hypot(foe.pos.x - nd.x, foe.pos.z - nd.z) > 60) return { x: nd.x, z: nd.z, kind: 'guard' };
       }
-      if (this.role === 'police' && g.alarm && d < hotR) return tail;      // he has the cash and is close: every other car drops its job and goes straight for him
+      if (this.role === 'police' && g.alarm && d < hotR && (job === 0 || job === 6 || d < 35)) return tail;      // he has the cash and is close: every other car drops its job and goes straight for him
       // the net: junctions on his predicted way, nearest first; cars 1 and 5 take the 1st and 2nd (past 40 m), so they spread across different streets
       const rank = job === 1 ? 0 : job === 5 ? 1 : -1;
       if (rank >= 0) {
@@ -214,6 +215,22 @@ export class GetawayDriver {
   drive(car, track, ctx, dt) {
     const g = this.game, inp = this.input, L = this.game.L, fx = car.az.x, fz = car.az.z, foe = ctx.player, v = car.fwdSpeed;
     const G = this.think(car, foe), px = car.pos.x, pz = car.pos.z;
+    // After a scoring collision, separate before attempting another hit. Do not reverse into buildings.
+    const pursuing = this.role === 'police' && foe && g.alarm && g.robberBag && G.kind === 'robber';
+    const gap = foe ? Math.hypot(foe.pos.x - px, foe.pos.z - pz) : Infinity;
+    if (!pursuing) { this.lastRam = g.ramCount; this.ramReset = 0; }
+    else if (this.lastRam !== g.ramCount) {
+      this.lastRam = g.ramCount;
+      this.ramReset = gap < 9 && g.ramCount > 0 ? 0.8 : 0;
+    }
+    if (this.ramReset > 0) {
+      this.ramReset -= dt;
+      if (gap < 12 && clearAhead(L, px, pz, -fx, -fz, 10, 2.1) >= 10) {
+        inp.throttle = 0; inp.brake = 1; inp.steer = 0; inp.boost = false; inp.handbrake = false;
+        this.dbg = { kind: 'ram-reset', dist: gap }; return inp;
+      }
+      this.ramReset = 0;
+    }
     this.target = G.kind !== 'idle'; this.goalKind = G.kind;
     const dist = Math.hypot(G.x - px, G.z - pz);
     // in a garage bay that is not the way on: back straight out into the street
@@ -225,13 +242,13 @@ export class GetawayDriver {
     }
     this.backing = false;
     // The police pick up speed as the robber gets bags home (a little each), ease off after a strike, and in a chase match whatever he is doing (the cars are all equally fast now)
-    const sk = clamp(this.skill + 0.06 * (g.robbed || 0) - 0.03 * (g.strikes || 0) + 0.12 * Math.min((g.heat || 0) / 60, 1), 0.3, 1.2), cruise = this.role === 'police' ? 22 + sk * 8 : this.cruise;
+    const sk = clamp(this.skill + 0.06 * (g.robbed || 0) - (this.role === 'police' ? 0 : 0.03) * (g.strikes || 0) + 0.12 * Math.min((g.heat || 0) / 60, 1), 0.3, 1.2), cruise = this.role === 'police' ? 22 + sk * 8 : this.cruise;
     const hot = this.role === 'police' && !!foe && g.alarm && !!g.robberBag && Math.hypot(foe.pos.x - px, foe.pos.z - pz) < this.hotR;      // the robber is carrying the cash: ram him, as hard and as fast as possible
     const keepUp = (this.role === 'police' && foe && g.alarm) ? (hot ? Math.min(60, Math.max(foe.speed, 0) * 1.2 + 10) : Math.min(50, Math.max(foe.speed, 0) * (0.9 + 0.2 * sk) + 3)) : 0;
     let vT = G.kind === 'idle' ? 0 : Math.max(cruise * (this.role === 'police' ? (g.alarm ? (hot ? 1.4 : 1.12) : 0.6) : this.role === 'robber' && g.robberBag ? 1.3 : 1), G.kind === 'robber' || G.kind === 'intercept' ? keepUp : 0), ax = G.x, az = G.z, chase = false;
     const sA = streetAt(L, px, pz), sB = streetAt(L, G.x, G.z);
     const same = sA && sB && (sA.kind === 'node' || sB.kind === 'node' || (sA.kind === sB.kind && (sA.kind === 'h' ? sA.j === sB.j : sA.i === sB.i)));
-    if (G.kind === 'robber' && same && sA.kind !== 'node' && sB.kind !== 'node' && dist < (hot ? 80 : 40) && clearAhead(L, px, pz, (G.x - px) / (dist || 1), (G.z - pz) / (dist || 1), dist, 2.2) >= dist - 2) { chase = true; vT = hot ? Math.max(cruise * 1.4, keepUp * 1.2) : Math.max(cruise * 1.25, keepUp * 1.08); }            // the last stretch of a chase: straight at him
+    if (G.kind === 'robber' && same && dist > 0.5 && dist < (hot ? 80 : 40) && clearAhead(L, px, pz, (G.x - px) / (dist || 1), (G.z - pz) / (dist || 1), dist, 2.2) >= dist - 2) { chase = true; vT = hot ? Math.max(cruise * 1.4, keepUp * 1.2) : Math.max(cruise * 1.25, keepUp * 1.08); }            // the last stretch of a chase: straight at him
     else if (G.kind !== 'idle') {
       // follow the streets: aim a little way ahead along the route, in the left-hand lane, and slow for the corners
       const pts = G.path || (G.kind === 'safehouse' && g.safehouse.gx !== undefined ? safehouseRoute(L, g.safehouse, px, pz, fx, fz, car.speed) : route(L, px, pz, fx, fz, G.x, G.z, car.speed)), P = [{ x: px, z: pz }];
@@ -271,7 +288,7 @@ export class GetawayDriver {
     let blocked = false, humanBlock = false;
     if (!(this.shove > 0)) {
       for (const c of ctx.cars || []) {
-        if (c === car || (chase && c === foe)) continue;
+        if (c === car || (c === foe && (chase || (hot && G.kind === 'robber')))) continue;
         const tr = this.role === 'traffic' || !g.alarm, human = c === foe;       // traffic, and the police and robber until a robbery starts, stop for anything in the way
         const rx = c.pos.x - px, rz = c.pos.z - pz, ahead = rx * fx + rz * fz, side = Math.abs(rz * fx - rx * fz);
         const onWay = tr && Math.hypot(c.pos.x - ax, c.pos.z - az) < 3.6;      // (a car sitting where we are heading - round a corner, say - counts too)
