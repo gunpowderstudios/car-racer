@@ -20,8 +20,8 @@ const PAPER = '#17427a', PAPER_DEEP = '#10335f', LINE = '127,184,230', INK = '#e
 const DEG = 180 / Math.PI;
 
 export class Editor {
-  constructor({ onDrive, onClose, onSave, onShare, toast, preview, vehicles }) {
-    this.cb = { onDrive, onClose, onSave, onShare, toast, vehicles };
+  constructor({ onDrive, onClose, onSave, toast, preview, vehicles }) {
+    this.cb = { onDrive, onClose, onSave, toast, vehicles };
     this.vehOpts = { car: '', mode: 'static' };
     this.boxOpts = { cols: 5, rows: 4, high: 3 };               // the next stack of boxes placed: across, rows deep, high at the back
     this.bldOpts = { w: 20, d: 20, h: 25, style: 0 };          // the next building placed
@@ -1422,7 +1422,6 @@ export class Editor {
     $('ed-3d-toggle').onclick = () => { this._show3d(!this.show3d); this.draw(); };
     $('ed-3d-hide').onclick = () => { this._show3d(false); this.draw(); };
     $('ed-save').onclick = () => { if (this._needTrack()) return; this.cb.onSave(this.def); };
-    $('ed-share').onclick = () => { if (this._needTrack()) return; this.cb.onShare?.(this.def); };
     $('ed-import-btn').onclick = () => $('ed-import').click();
     $('ed-import').onchange = async (e) => {                          // open a saved / downloaded track file in the editor (Undo brings the old one back)
       const f = e.target.files[0]; e.target.value = ''; if (!f) return;

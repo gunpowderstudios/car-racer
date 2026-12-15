@@ -1065,7 +1065,7 @@ export const CRYSTAL_PALACE = {
    "y": 0,
    "w": 10,
    "d": 14,
-   "h": 14,
+   "h": 7,
    "style": 3,
    "rot": 50,
    "name": "Martin & Co"

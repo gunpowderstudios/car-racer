@@ -42,7 +42,7 @@ import { saveCustomMusic, getCustomMusic, clearCustomMusic } from './customMusic
 import { Hud, fmtTime } from './hud.js';
 import { Editor } from './editor.js';
 import { EditorPreview } from './editorPreview.js';
-import { packedFromHash, unpackTrack, trackLinkUrl } from './trackLink.js';
+import { packedFromHash, unpackTrack } from './trackLink.js';
 import { Multiplayer } from './multiplayer.js';
 import { openHardwareTest } from './hardwareTest.js';
 import { TIERS, TIER_NAMES, detectTier, probeDevice, AdaptiveRes, PowerSaveHint } from './quality.js';
@@ -1756,7 +1756,7 @@ function startDriving(newDef) {
 }
 function beginDriving() {
   hasPlayed = true; setMode('drive'); last = performance.now();
-  if (!net) { const k = ownLinkKey(); setHash(k ? slugOf(k) : ''); }        // the address bar shows this game's own link, ready to copy and send (nothing for an edited or random track)
+  if (!net) { const k = ownLinkKey(); setHash(k ? slugOf(k) : ''); $('share-btn').hidden = !k; }        // the address bar shows this game's own link, ready to copy and send (nothing for an edited or random track)
   if (assault) { assaultCountdown(); return; }
   if (weeval) { weevalAttempt('first'); return; }
   if (getaway) { if (!getaway.online) getawayBegin(); return; }        // (online, mpBeginDrive does the banner and the lights, so both screens start together)
@@ -1797,13 +1797,6 @@ const editor = window.__editor = new Editor({
   },
   onClose: (d) => { editor.close(); store.set('cr.draft', d); if (!track) loadTrack(makeTemplate('speedway')); showMenu(); },
   onSave: (d) => { saveUserTrack(d); editor.markSaved(); toast(`Saved "${d.name}". It is in the track list.`); },
-  onShare: async (d) => {                                     // a link that opens this track on a friend's screen
-    try {
-      const url = await trackLinkUrl(d);
-      try { await navigator.clipboard.writeText(url); toast('Link copied. Send it to a friend and they can drive your track.'); }
-      catch { window.prompt('Copy this link and send it to a friend:', url); }
-    } catch { toast('Could not make a link for this track.'); }
-  },
 });
 
 function saveUserTrack(d) {
@@ -1899,7 +1892,7 @@ function renderMenu() {
   const addTemplate = (k) => {
     const d = k === 'random' ? makeRandomTrack() : makeTemplate(k), t = new Track(d);
     const info = TEMPLATE_INFO[k];
-    row(d.name, info, '', k === 'apple' ? [['Choose', () => chooseTrack(d, info)]] : [['Choose', () => chooseTrack(d, info)], ['Edit', () => openEditor(d)]]).dataset.slug = slugOf(k);      // (the obstacle course is not editable)
+    row(d.name, info, '', [['Choose', () => chooseTrack(d, info)]]).dataset.slug = slugOf(k);      // (the obstacle course is not editable)
   };
   if (track && hasPlayed) { const keep = ul; ul = document.createElement('ul'); ul.className = 'track-list'; box.appendChild(ul); row(`Resume ${def.name}`, 'Carry on where you left off', '', [['Resume', () => startDriving(null)]]).classList.add('resume-row'); ul = keep; }
   group('Wacky Racing'); for (const k of ['speedway', 'barrels', 'technical', 'overpass', 'random']) addTemplate(k);
@@ -1910,7 +1903,7 @@ function renderMenu() {
   for (const [name, d] of Object.entries(userTracks())) {
     let km = '?'; try { km = (new Track(d).length / 1000).toFixed(1); } catch { /* broken file */ }
     row(name, 'Made in the editor', 'mine', [
-      ['Choose', () => chooseTrack(d, 'Made in the editor')], ['Edit', () => openEditor(d)],
+      ['Choose', () => chooseTrack(d, 'Made in the editor')],
       ['Delete', () => { const a = userTracks(); delete a[name]; store.set('cr.tracks', a); renderMenu(); }, 'danger'],
     ]);
   }
@@ -2572,12 +2565,12 @@ function ownLinkKey() {
 async function shareRace() {
   if (net) { toast('In multiplayer, use the invite link from the lobby.'); return; }
   if (!def) return;
-  const v = selectedVehicle(), van = caravanWanted();
   try {
     // one of the game's own tracks, untouched, has its own short link (#the-twister); The Getaway has one too; an edited or random track goes as the full track link
     const key = ownLinkKey();
-    const url = key ? (key === 'apple' ? `${location.origin}${location.pathname}#${slugOf(key)}` : `${location.origin}/${slugOf(key)}/`) : await trackLinkUrl(def, `${location.origin}${location.pathname}?car=${encodeURIComponent(v.id)}${van ? '&van=1' : ''}`);
-    const what = key ? def.name : `${v.name}${van ? ' + caravan' : ''} on ${def.name}`;
+    if (!key) return;                                               // only the game's own tracks have a link to share (an edited track is shared as its JSON file)
+    const url = key === 'apple' ? `${location.origin}${location.pathname}#${slugOf(key)}` : `${location.origin}/${slugOf(key)}/`;
+    const what = def.name;
     if (matchMedia('(pointer: coarse)').matches && typeof navigator.share === 'function') {
       try { await navigator.share({ title: 'Bangers and Smash!', text: `Try my race: ${what}`, url }); return; }
       catch (e) { if (e && e.name === 'AbortError') return; }

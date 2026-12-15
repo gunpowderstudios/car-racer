@@ -96,13 +96,13 @@ test('on touch screens the action buttons move into the cog menu, desktop keeps 
   assert.match(css, /@media \(pointer: coarse\) \{\s*#sound-ctl #controls \{ position: static/);
 });
 
-test('sharing a race puts the car and caravan in the link and the friend gets them back', async () => {
+test('the game shares only short page links, and old links with a car and caravan still open', async () => {
   const { readFileSync } = await import('node:fs');
   const js = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
   const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
   assert.match(html, /id="share-btn"/);
   assert.match(html, /data-act="share"/);
-  assert.match(js, /\?car=\$\{encodeURIComponent\(v\.id\)\}\$\{van \? '&van=1' : ''\}/);
+  assert.doesNotMatch(js, /trackLinkUrl\(def/, 'the game no longer makes long track links to share');
   assert.match(js, /qs\.get\('car'\)/);
   assert.match(js, /qs\.get\('van'\) === '1'/);
   const { VEHICLES } = await import('../src/vehicleChoice.js').catch(() => ({ VEHICLES: null }));

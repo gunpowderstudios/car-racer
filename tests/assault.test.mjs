@@ -416,7 +416,7 @@ test('main.js runs the course: no rivals but real damage, lights, checkpoints, p
   assert.match(main, /derby\.repairsMax = derby\.enabled && !arena \? 0 : Infinity/, 'no spanners: one wreck ends the run');
   assert.match(main, /e\.type === 'over' && assault\) \{\s*assault\.scrap\(\)/, 'out of spanners ends the run');
   assert.match(main, /const costs = !assault && /, 'a reset on the course costs time, not a spanner');
-  assert.match(main, /k === 'apple' \? \[\['Choose'/, 'the course has no Edit button');
+  assert.doesNotMatch(main, /\['Edit', \(\) => openEditor/, 'the track list has no Edit buttons');
   assert.match(main, /\(\(assault \|\| weeval\) \? ' course' : ''\)/);
   assert.match(readFileSync(new URL('../css/style.css', import.meta.url), 'utf8'), /body\.course #lap-card/, 'no lap card on the course');
 });
@@ -523,7 +523,7 @@ test('the result card can be clicked (the HUD lets clicks through, the card take
 
 test('Apple Crumple is open to everyone: no password', () => {
   assert.doesNotMatch(main, /appleUnlocked|APPLE_PASSWORD|window\.prompt\('Apple/);
-  assert.match(main, /k === 'apple' \? \[\['Choose', \(\) => chooseTrack\(d, info\)\]\]/, 'the menu button just chooses it');
+  assert.match(main, /row\(d\.name, info, '', \[\['Choose', \(\) => chooseTrack\(d, info\)\]\]\)/, 'the menu button just chooses it');
 });
 
 // ---------------------------------------------------------------------------------------------- stages, the hoop, fireworks, sounds

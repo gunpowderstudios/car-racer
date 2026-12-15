@@ -1203,3 +1203,4 @@ body.home2 #menu #home-play-go { display: block; width: auto; min-width: 240px; 
 #ed-icons button small { font-size: 11px; opacity: .85; white-space: nowrap; }
 #ed-icons button[aria-pressed="true"] { background: var(--amber); color: #2a1a00; }
 #ed-build .field input[type=text] { grid-column: 2 / 4; min-width: 0; width: 100%; }
+#share-btn[hidden] { display: none; }

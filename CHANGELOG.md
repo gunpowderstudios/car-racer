@@ -2,6 +2,15 @@
 
 This file records notable user-facing changes. New entries go at the top.
 
+## v17.753 — Tidier track list
+
+- Removed the Edit buttons from the home-page track list (tracks are opened from inside the editor).
+- Martin & Co is half as tall (14 to 7).
+
+## v17.752 — Long share links removed
+
+- The in-game Share button now only appears on the game's own tracks and copies the short page link. The editor's long Share link button is gone: share a built track by sending its JSON. Old long links still open.
+
 ## v17.751 — Short share links
 
 - The Share button on the game's own tracks now copies the short track page address (e.g. bangersandsmash.co.uk/crystal-palace/) instead of a huge link. Tracks with scenery such as Crystal Palace were wrongly treated as edited, which is what made the long link.
