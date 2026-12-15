@@ -2,6 +2,10 @@
 
 This file records notable user-facing changes. New entries go at the top.
 
+## v17.759 — Crystal Palace page wording
+
+- The "Build your own version" paragraph on the Crystal Palace page no longer promises a share link; it says you can save your version as a file to send to a friend.
+
 ## v17.758 — Buckle up!
 
 - The big Drive! button under the chosen track on the home screen is smaller and now says Buckle up!

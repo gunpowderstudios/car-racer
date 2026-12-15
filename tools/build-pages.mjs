@@ -25,7 +25,7 @@ const EXTRA = {
     body: [
       `<h2>The shops and pubs are the real ones</h2><p>Every front on the track was painted from a street photo, so you can race past ${PALACE_PLACES.map((p) => esc(p)).join(', ')}. The street names are painted along the middle of the road, the way a map shows them.</p>`,
       '<h2>Watch the traffic</h2><p>Buses and parked cars share the road, there are zebra crossings and traffic lights, and a couple of explosive barrels are waiting for anyone who cuts a corner. A race is three laps, and the two sharp turns at either end of the track are where it is won and lost.</p>',
-      '<h2>Build your own version</h2><p>Crystal Palace was made in the game&rsquo;s own track editor, and you can open it there, move the buildings and share your own version with a link.</p>',
+      '<h2>Build your own version</h2><p>Crystal Palace was made in the game&rsquo;s own track editor, and you can open it there, move the buildings and save your own version as a file to send to a friend.</p>',
       '<p class="fine">An unofficial, affectionate tribute. The shops and pubs shown belong to their owners and are not connected with this game.</p>'
     ]
   },
