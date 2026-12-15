@@ -3,6 +3,7 @@
 
 import { Track, suggestBanks, normalizeTrack, analyzeTrack } from './track.js';
 import { CRYSTAL_PALACE } from './crystalPalaceData.js';
+import { CRYSTAL_PALACE_CIRCUIT } from './crystalPalaceCircuitData.js';
 import { weevalDef, stageLayout, WEEVAL } from './weeval.js';
 import { placeProp } from './props.js';
 import { arenaInfo, arenaPlayerStart } from './arena.js';
@@ -552,6 +553,7 @@ function crystalPalaceTrack() {
 }
 
 export function makeTemplate(key) {
+  if (key === 'palacecircuit') return normalizeTrack(JSON.parse(JSON.stringify(CRYSTAL_PALACE_CIRCUIT)));       // the real Crystal Palace Park motor-racing circuit (a Driving Test and an editor template)
   if (key === 'crystalpalace') return crystalPalaceTrack();       // (a Driving Test and an editor template, so left out of TEMPLATE_KEYS)
   if (key === 'getaway') return getawayTrack();            // The Getaway: a two-player cops and robbers game (see getaway.js); not one of the race tracks, so left out of TEMPLATE_KEYS
   if (key === 'apple') {                                   // Apple Crumple: its own course, not one of the race tracks (so it is left out of TEMPLATE_KEYS)
@@ -582,7 +584,7 @@ export function makeTemplate(key) {
 }
 
 export const TEMPLATE_KEYS = [...Object.keys(RAW), 'random'];
-export const EDITOR_TEMPLATE_KEYS = [...TEMPLATE_KEYS, 'crystalpalace'];     // what the editor's template list offers: the race tracks plus the editor-only ones
+export const EDITOR_TEMPLATE_KEYS = [...TEMPLATE_KEYS, 'crystalpalace', 'palacecircuit'];     // what the editor's template list offers: the race tracks plus the editor-only ones
 export const TEMPLATE_INFO = {
   getaway: 'Cops and robbers in a small town: rob the banks and get the cash to the safehouse - or catch the robbers and put it back. Two players, or one against the AI.',
   apple: 'A timed obstacle course: hammers, boulders, spinning arms, crushing presses, fire pits, a jump and a final gauntlet - then fly through the flaming hoop. Every stage has its own clock!',
@@ -592,6 +594,7 @@ export const TEMPLATE_INFO = {
   hills: 'The hills have highs: Your vacation destination in this hillbilly scenic drive, watch out for steep drops.',
   overpass: 'Straight Outta Croydon. The city that is South London in glorious Technicolor!',
   stunt: 'Weeval Knievel as a track you can change: a high ramp, a gap with buses, a bullseye and a stack of boxes. Open it in the editor and move things about, add more buses, lengthen the gap.',
+  palacecircuit: 'The real Crystal Palace motor-racing circuit, raced round the park from 1953 to 1972: Terrace Straight, the Glade, Park Curve and the long Stadium Straight, traced from an aerial photo.',
   crystalpalace: 'Somewhere in South London resides the Crystal Palace Triangle. Take a drive around our town but drive carefully as the locals can get upset if you knock their bins over.',
   soundwave: "Pump up da' volume! A hi-fidelity criss-cross of a track that goes up to 11: two crossroads and banking that flips at every crossing.",
   barrels: "We'll have a barrel of fun... or not. An exploding minefield of a ride.",

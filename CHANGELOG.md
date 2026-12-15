@@ -2,6 +2,11 @@
 
 This file records notable user-facing changes. New entries go at the top.
 
+## v17.762 — The real Crystal Palace Circuit
+
+- New Driving Test track: Crystal Palace Circuit, the park motor-racing circuit (raced 1953 to 1972), traced from Tim's aerial photo and scaled to its true 1.39 mile length (about 2.24 km). Raced clockwise from the Terrace Straight start, five laps, no barriers, with the park's trees and the stadium and sports halls beside the Stadium Straight.
+- It has its own page, picture and social card, and is in the sitemap.
+
 ## v17.761 — Getaway police cornering
 
 - Police reject predicted targets through buildings, slow earlier for walls and turns, and only use nitro on a clear straight when accelerating.

@@ -16,6 +16,18 @@ const fit = (text, tail, max = 158) => { const room = max - tail.length - 1; let
 // what each page says beyond the one-line blurb already in the game (only a few tracks have a story worth telling)
 const PALACE_PLACES = ['The White Hart', 'The Sparrowhawk', 'The Alma', 'The Westow House', 'Everyman Cinema', 'the Greek Orthodox church', 'Iceland', "Nando's", 'Palazzo Bar Pizzeria', "Zola's", 'Bambino', 'Royal Albert', 'Blue Tit', "Sainsbury's", 'Crystal Pantry Cafe', 'Sefgrove Chemist', "D-SOLO's", "Morley's", "Kim's Newsagents", 'Alistairs', 'Tofu', 'Roti Bros'];
 const EXTRA = {
+  palacecircuit: {
+    hero: '/img/crystal-palace-circuit.jpg', alt: 'The Crystal Palace Circuit from above, round the park with the stadium and sports halls',
+    title: 'Race the Crystal Palace Circuit – Bangers and Smash!',
+    desc: 'Race the real Crystal Palace motor-racing circuit in your browser, the park track of Rindt and Hailwood, rebuilt in Bangers and Smash! Free, no download.',
+    h1: 'Race the Crystal Palace Circuit',
+    lead: 'Before the Triangle had its shops and pubs on the map, Crystal Palace Park had a racing circuit. This track is that circuit, traced from an aerial photo of the course and scaled to its real length.',
+    body: [
+      '<h2>A famous circuit in a park</h2><p>Racing began in the park in 1927 and the circuit was a favourite of British motor sport until the last meeting in 1972. The post-war lap was 1.39 miles (2.24 km), run clockwise round the park&rsquo;s own roads: the Terrace Straight past the start, round North Tower and down the Glade, then Park Curve and New Link and the long Stadium Straight beside the sports centre, finishing with Ramp Bend, Anerley Ramp, Maxim Rise and the Alley back up to South Tower.</p>',
+      '<h2>Trees, lake and stadium</h2><p>The park&rsquo;s woods stand where they do in the photo, and the National Sports Centre and its halls sit beside the Stadium Straight. A race is five laps, and there are no barriers: the grass is the only thing between you and the trees.</p>',
+      '<p class="fine">An unofficial, affectionate tribute based on the real circuit. Lap details from the public record.</p>'
+    ]
+  },
   crystalpalace: {
     title: 'Race around Crystal Palace – Bangers and Smash!',
     desc: 'Drive a free destruction derby round Crystal Palace: Westow Hill, the Triangle, the pubs, the Everyman and the TV mast, in Bangers and Smash! No download.',
@@ -95,7 +107,7 @@ const EXTRA = {
 const TAIL = 'Free in your browser, no download. Play it in Bangers and Smash!';
 export function pageList() {
   const list = [];
-  for (const k of ['crystalpalace', 'getaway', 'overpass', 'twister', 'thin', 'soundwave', 'bluebell', 'speedway', 'oval', 'technical', 'hills', 'barrels']) {
+  for (const k of ['crystalpalace', 'palacecircuit', 'getaway', 'overpass', 'twister', 'thin', 'soundwave', 'bluebell', 'speedway', 'oval', 'technical', 'hills', 'barrels']) {
     const name = k === 'getaway' ? 'The Getaway' : makeTemplate(k).name, info = TEMPLATE_INFO[k], x = EXTRA[k] || {};
     const slug = slugify(name);
     list.push({
