@@ -73,7 +73,7 @@ test('side roads: start inside the main road (no gap), are kept by the track fil
 test('the four named Crystal Palace buildings get their own painted fronts', async () => {
   const fs = await import('node:fs');
   const lm = fs.readFileSync(new URL('../src/landmarks.js', import.meta.url), 'utf8'), bv = fs.readFileSync(new URL('../src/buildingView.js', import.meta.url), 'utf8');
-  for (const k of ['everyman', 'westowhouse', 'bambino', 'zola', 'iceland', 'crystalpantry', 'whitehart', 'alma', 'greekchurch', 'nando', 'alistair', 'tofu', 'sparrowhawk', 'palazzo', 'dsolo', 'albert', 'morley', 'rotibro', 'kims', 'bluetit', 'sainsbury', 'sefgrove']) assert.ok(lm.includes("'" + k + "'"), k + ' is recognised by name');
+  for (const k of ['everyman', 'westowhouse', 'bambino', 'zola', 'iceland', 'crystalpantry', 'whitehart', 'alma', 'greekchurch', 'nando', 'alistair', 'tofu', 'sparrowhawk', 'palazzo', 'dsolo', 'albert', 'morley', 'rotibro', 'kims', 'bluetit', 'sainsbury', 'library', 'sefgrove']) assert.ok(lm.includes("'" + k + "'"), k + ' is recognised by name');
   assert.match(bv, /landmarkFor\(b\.name\)/); assert.match(bv, /landmarkFront\(lm, W, H\)/);
   const { CRYSTAL_PALACE } = await import('../src/crystalPalaceData.js');
   const names = CRYSTAL_PALACE.props.filter((p) => p.type === 'building' && p.name).map((p) => p.name.toLowerCase());

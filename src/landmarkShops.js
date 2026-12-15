@@ -452,6 +452,49 @@ export function sainsburysExtras(holder, W, H, D) {
   holder.add(grp);
 }
 
+// ------------------------------------------------------------------------------------------------------------------ Norwood Library Hub (Westow Hill: the 1899 red-brick public library)
+export function paintLibrary(g, e, w, h) {
+  const k = kit(g, e, w, h), { R, T, F, G } = k, rnd = seeded(1899);
+  const X = (px) => (px / 1872 - 0.13) / 0.8, Y = (py) => py / 1500;                    // (positions below are read off the photograph: its pixels, cropped to the library)
+  const box = (c, x0, y0, x1, y1, ctx = g) => R(c, X(x0), Y(y0), X(x1), Y(y1), ctx), STONE = '#b8a888', FRAME = '#2a2828', GLASS = '#6c7a86';
+  R('#b3573b', 0, 0, 1, 1); k.speck(rnd, 0, 0, 1, 1, 1400, 'rgba(70,28,18,A)', 7); k.speck(rnd, 0, 0, 1, 1, 600, 'rgba(225,140,100,A)', 7);
+  for (let y = 0.004; y < 0.96; y += 0.0105) R('rgba(60,25,15,.17)', 0, y, 1, y + 0.0012);
+  // the gable: a stone outline stepping up to a point, with two carved shields and the date
+  g.strokeStyle = STONE; g.lineWidth = Math.max(3, G(0.012)); g.beginPath(); g.moveTo(G(X(300)), F(Y(375))); g.lineTo(G(X(650)), F(Y(80))); g.lineTo(G(X(1000)), F(Y(290))); g.lineTo(G(X(1010)), F(Y(375))); g.stroke();
+  box(STONE, 300, 372, 1010, 412); box('#9a8c70', 300, 408, 1010, 418);
+  for (const x0 of [520, 665]) { box(STONE, x0 - 8, 262, x0 + 108, 388); box('#8d8068', x0, 275, x0 + 92, 372); box('#a99a7c', x0 + 14, 290, x0 + 78, 358); }
+  T('A.D. 1899', '#8d8068', X(650), Y(235), 0.025, '600', SERIF, 0.16);
+  // the pair of arched windows with their brick rings, and the library hub lettering on the glass
+  for (const [x0, x1] of [[355, 592], [665, 922]]) {
+    k.arch(X(x0 - 52), Y(430), X(x1 + 52), Y(720), '#c4472e'); k.arch(X(x0 - 14), Y(468), X(x1 + 14), Y(720), STONE);
+    k.arch(X(x0), Y(478), X(x1), Y(716), FRAME); k.arch(X(x0 + 14), Y(492), X(x1 - 14), Y(704), GLASS);
+    box(FRAME, x0 + 8, 572, x1 - 8, 586); box(FRAME, (x0 + x1) / 2 - 5, 492, (x0 + x1) / 2 + 5, 704); box('rgba(210,225,240,.25)', x0 + 14, 590, x1 - 14, 640);
+  }
+  T('UPPER NORWOOD', '#4d9a4a', X(500), Y(655), 0.03, '700', SANS, 0.17); T('LIBRARY HUB', '#c78a2a', X(790), Y(645), 0.03, '700', SANS, 0.16);
+  box(STONE, 300, 690, 950, 728);
+  // the white fascia: PUBLIC LIBRARY
+  box('#f2f2ee', 312, 722, 935, 806); box('#9a9a94', 312, 800, 935, 808); T('PUBLIC', '#2f4a82', X(458), Y(770), 0.055, '700', SERIF, 0.17); T('LIBRARY', '#2f4a82', X(770), Y(762), 0.062, '700', SERIF, 0.25);
+  box('#4a2a1c', 296, 812, 948, 856); for (let x = 300; x < 945; x += 28) box('#c4472e', x, 818, x + 15, 850);
+  // the two big ground-floor windows, full of posters; the right one has a pale blind
+  for (const [x0, y0, x1, y1, blind] of [[285, 895, 562, 1262, false], [640, 885, 935, 1268, true]]) {
+    box(FRAME, x0 - 12, y0 - 10, x1 + 12, y1 + 8); box(blind ? '#e8ecee' : '#1d2127', x0, y0 + 70, x1, y1); box('#74808a', x0, y0, x1, y0 + 68); box(FRAME, x0, y0 + 66, x1, y0 + 76);
+    box('#3c3e44', x0 + 30, y0 + 20, x1 - 30, y0 + 60); if (!blind) box('rgba(255,225,160,.25)', x0 + 30, y0 + 90, x1 - 20, y1 - 10, e);
+    for (let i = 0; i < 26; i++) { const px = x0 + 20 + rnd() * (x1 - x0 - 70), py = y0 + 110 + rnd() * (y1 - y0 - 150); box(['#e8e4d4', '#4a78c0', '#d85a4a', '#f0d24a', '#9ad0a8', '#c8a0d8'][i % 6], px, py, px + 30 + rnd() * 25, py + 40 + rnd() * 40); }
+  }
+  // the lower side bay: stone cornice and frieze, louvred upper windows, ground windows, notice board, the arched door and the hanging sign
+  box(STONE, 1010, 372, 1530, 410); box('#9a8c70', 1010, 408, 1530, 420); for (let x = 1030; x < 1520; x += 26) box('#5a2e22', x, 440, x + 12, 456);
+  box(STONE, 1030, 462, 1530, 480);
+  for (const [x0, y0, x1, y1] of [[1110, 535, 1262, 672], [1140, 872, 1318, 1085]]) { box(STONE, x0 - 22, y0 - 20, x1 + 22, y1 + 22); box(FRAME, x0 - 6, y0 - 6, x1 + 6, y1 + 6); box('#5a636c', x0, y0, x1, y1); for (let y = y0 + 12; y < y1; y += 22) box('rgba(210,215,220,.35)', x0 + 6, y, x1 - 6, y + 9); box(STONE, (x0 + x1) / 2 - 8, y0 - 6, (x0 + x1) / 2 + 8, y1 + 6); }
+  box(STONE, 1060, 1085, 1460, 1128); box('#c9ccd0', 1160, 1130, 1335, 1252); box('#eef0f2', 1168, 1138, 1328, 1244); box('#a8bcd0', 1180, 1150, 1230, 1200); box('#d8b0b0', 1250, 1160, 1300, 1215);
+  box(STONE, 1460, 940, 1598, 1410); k.arch(X(1475), Y(935), X(1585), Y(1400), '#c4472e'); k.arch(X(1496), Y(975), X(1566), Y(1395), '#15171a'); box('#3a4a60', 1516, 1060, 1560, 1395);
+  box('#5a3a24', 1388, 878, 1462, 1012); box('#d8c9a8', 1402, 898, 1448, 960);
+  // the dark brick plinth and the paving stone course above it
+  box('#38343a', 0, 1310, 1880, 1450); for (let x = 0; x < 1880; x += 44) box('rgba(255,255,255,.07)', x, 1312, x + 2, 1450);
+  box(STONE, 0, 1272, 1880, 1312);
+  for (const [x0, y0] of [[160, 1238], [1000, 1255], [1235, 1255]]) box('#3a3638', x0, y0, x0 + 26, y0 + 22);
+  R('#6f6c66', 0, 0.97, 1, 1);
+}
+
 // ------------------------------------------------------------------------------------------------------------------ Sefgrove Chemist (Westow Street: white painted flats over a charcoal shop front)
 export function paintSefgrove(g, e, w, h) {
   const k = kit(g, e, w, h), { R, T, F, G } = k, rnd = seeded(181), CHAR = '#3b403d', LIME = '#b9dc8c';

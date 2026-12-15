@@ -380,14 +380,15 @@ export const CRYSTAL_PALACE = {
   },
   {
    "type": "building",
-   "x": -0.3,
-   "z": -144.4,
+   "x": 3.39,
+   "z": -144.2,
    "y": 0,
-   "w": 10,
+   "w": 17,
    "d": 15,
    "h": 12,
    "style": 1,
-   "rot": 357
+   "rot": 357,
+   "name": "Norwood Library Hub"
   },
   {
    "type": "building",
@@ -867,14 +868,14 @@ export const CRYSTAL_PALACE = {
   },
   {
    "type": "building",
-   "x": 10.9,
-   "z": -107.36,
+   "x": 11.53,
+   "z": -98.26,
    "y": 0,
    "w": 14,
    "d": 16,
    "h": 10,
    "style": 6,
-   "rot": 172,
+   "rot": 175,
    "name": "Royal Albert"
   },
   {
@@ -1387,12 +1388,12 @@ export const CRYSTAL_PALACE = {
   },
   {
    "type": "vehicle",
-   "mode": "static",
-   "yaw": -2.78,
-   "car": "caravan",
    "x": -81.04,
    "z": 14.16,
-   "y": 0
+   "y": 0,
+   "mode": "static",
+   "yaw": -2.78,
+   "car": "caravan"
   }
  ],
  "structures": [],

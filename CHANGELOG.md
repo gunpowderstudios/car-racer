@@ -2,6 +2,11 @@
 
 This file records notable user-facing changes. New entries go at the top.
 
+## v17.744 — Norwood Library Hub
+
+- The Norwood Library Hub building now has its real front painted from your photo: the red-brick gable with its two shields and 1899 date, the pair of arched windows, the white PUBLIC LIBRARY board, the poster-filled windows, the side bay with its arched door and the dark brick plinth.
+- Crystal Palace updated with your latest edit (the library placed and the Royal Albert moved).
+
 ## v17.743 — Your edited Crystal Palace
 
 - Crystal Palace now uses your latest edit: barriers off, pavements on, the four trees moved by Sainsbury's, and the caravan parked on Westow Street.

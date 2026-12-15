@@ -23,6 +23,7 @@ export function landmarkFor(name) {
   if (k.includes('tofu')) return LANDMARKS.tofu;
   if (k.includes('sparrowhawk')) return LANDMARKS.sparrowhawk;
   if (k.includes('palazzo')) return LANDMARKS.palazzo;
+  if (k.includes('library')) return LANDMARKS.library;
   if (k.includes('sefgrove')) return LANDMARKS.sefgrove;
   if (k.includes('bluetit')) return LANDMARKS.bluetit;
   if (k.includes('sainsbury')) return LANDMARKS.sainsburys;
@@ -290,6 +291,7 @@ export const LANDMARKS = {
   tofu: { body: '#e6e3dc', paint: S.paintTofu, extras: S.tofuExtras },
   sparrowhawk: { body: '#b79c60', paint: S.paintSparrowhawk, extras: S.sparrowhawkExtras },
   palazzo: { body: '#e0dccb', paint: S.paintPalazzo, extras: null },
+  library: { body: '#b3573b', paint: S.paintLibrary, extras: null },
   sefgrove: { body: '#a9573e', paint: S.paintSefgrove, extras: null },
   bluetit: { body: '#8c7b46', paint: S.paintBlueTit, extras: null },
   sainsburys: { body: '#3b3f42', paint: S.paintSainsburys, extras: S.sainsburysExtras },
