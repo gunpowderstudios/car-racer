@@ -1832,7 +1832,7 @@ function homePick(btnId, title, make, go) {
 }
 function hideTrackPreview() { chosenDef = null; document.body.classList.remove('track-chosen'); $('menu-track-preview').hidden = true; document.body.classList.remove('live-track'); trackPreview?.stop(); }
 function chooseTrack(d, blurb) {
-  chosenDef = d; { const k = [...TEMPLATE_KEYS, 'apple'].find((x) => x !== 'random' && makeTemplate(x).name === d.name); if (k) setHash(slugOf(k)); else if (d.name === 'Got the hump' || /hump/i.test(d.name)) setHash('got-the-hump'); } window.__raceLaps?.syncFor?.(d);
+  chosenDef = d; { const k = [...TEMPLATE_KEYS, 'apple', 'crystalpalace'].find((x) => x !== 'random' && makeTemplate(x).name === d.name); if (k) setHash(slugOf(k)); else if (d.name === 'Got the hump' || /hump/i.test(d.name)) setHash('got-the-hump'); } window.__raceLaps?.syncFor?.(d);
   let t; try { t = new Track(d); } catch { toast('That track could not be read.'); return; }
   if (!trackPreview) { try { trackPreview = new EditorPreview($('menu-track-canvas')); } catch { startDriving(d); return; } }
   $('menu-track-name').textContent = d.name; $('menu-track-blurb').textContent = blurb;
@@ -2560,7 +2560,7 @@ if (params.get('track') && TEMPLATE_KEYS.includes(params.get('track'))) {
 function ownLinkKey() {
   if (getaway) return 'getaway';
   if (!def) return null;
-  return [...TEMPLATE_KEYS, 'apple', 'getaway'].find((k) => k !== 'random' && makeTemplate(k).name === def.name && JSON.stringify(normalizeTrack(makeTemplate(k))) === JSON.stringify(def)) || null;   // (def has been through normalizeTrack, so compare like with like)
+  return [...TEMPLATE_KEYS, 'apple', 'getaway', 'crystalpalace'].find((k) => k !== 'random' && makeTemplate(k).name === def.name && JSON.stringify(normalizeTrack(makeTemplate(k))) === JSON.stringify(def)) || null;   // (def has been through normalizeTrack, so compare like with like)
 }
 async function shareRace() {
   if (net) { toast('In multiplayer, use the invite link from the lobby.'); return; }
