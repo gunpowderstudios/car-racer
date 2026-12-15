@@ -2,6 +2,10 @@
 
 This file records notable user-facing changes. New entries go at the top.
 
+## v17.742 — Pavements with or without barriers
+
+- The pavements tickbox now works on its own, so barriers and pavements can be mixed and matched: both, either, or neither. Without barriers the pavement starts at the red-and-white kerb and is a low step a car can drive up onto.
+
 ## v17.741 — Trees and pavements in the editor
 
 - New Tree tool in the editor's Scenery menu: plant trees and drag them where you want them. The trunk is solid.

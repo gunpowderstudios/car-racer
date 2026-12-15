@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { normalizeTrack, normalizeProps, stuntBlocks, Track, APRON, PAVE_W, TREE } from '../src/track.js';
+import { normalizeTrack, normalizeProps, stuntBlocks, Track, APRON, PAVE_W, PAVE_START, TREE } from '../src/track.js';
 import { makeTemplate } from '../src/templates.js';
 import { packTrack, unpackTrack } from '../src/trackLink.js';
 
@@ -13,11 +13,13 @@ test('trees: kept, sized sensibly, and solid at the trunk', () => {
   assert.ok(b[0].x1 - b[0].x0 < 1.5);
 });
 
-test('pavements widen the flat strip outside the barriers, and only with barriers', () => {
+test('pavements widen the flat strip outside the barriers, and with barriers or without', () => {
   const d = makeTemplate('crystalpalace');
   assert.equal(new Track({ ...d }).apron, APRON);
   assert.equal(new Track({ ...d, pavements: true }).apron, APRON + PAVE_W);
-  assert.equal(normalizeTrack({ ...d, walls: false, pavements: true }).pavements, undefined);
+  assert.equal(normalizeTrack({ ...d, walls: false, pavements: true }).pavements, true);
+  assert.equal(new Track({ ...d, walls: false, pavements: true }).apron, PAVE_START + PAVE_W);
+  assert.equal(new Track({ ...d, walls: false }).apron, 0);
 });
 
 test('a track with trees and pavements survives a share link', async () => {

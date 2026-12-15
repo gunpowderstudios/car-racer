@@ -75,7 +75,7 @@ export const hasStuntProps = (def) => !!(def && (def.props || []).some((p) => ST
 export const STUNT_BUS = { w: 2.6, len: 9, h: 4.7 };         // a bus: w along the run, len across it (turned a quarter when rot is 90)
 export const SIGNAL_TYPES = ['lights', 'crossing'];      // traffic lights and a pedestrian crossing, set on the road (see signals.js)
 export const TREE = { h: 8, minH: 3, maxH: 30, trunk: 0.7 };      // a tree from the editor: h = its height in metres; the trunk is solid (see stuntBlocks)
-export const PAVE_W = 2.4, PAVE_H = 0.14;      // the pavement outside the barriers (see trackGeometry.js): how wide and how far it stands above the road
+export const PAVE_W = 2.4, PAVE_H = 0.14, PAVE_START = 0.6;      // the pavement outside the barriers (see trackGeometry.js): how wide and how far it stands above the road
 export const PROP_TYPES = ['barrel', 'fire', 'vehicle', 'building', 'ramp', ...STUNT_TYPES, ...SIGNAL_TYPES, 'tower', 'tree'];      // ('tower': the Crystal Palace transmitter, scenery you can see from miles off; h is its height)      // (an old saved track or link that still has chickens in it just loses them)
 export const MAX_PROPS = 600;      // (a town of buildings needs room)
 
@@ -364,7 +364,7 @@ export function normalizeTrack(input) {
     closed: true,
     width,
     walls: src.walls !== false,
-    ...(src.pavements && src.walls !== false ? { pavements: true } : {}),      // a pavement outside the barriers
+    ...(src.pavements && !src.dirt && !src.berm ? { pavements: true } : {}),      // a pavement along the outside of the road: with barriers it is behind them, without them it starts at the kerb
     handles,
     props: normalizeProps(src.props),
     structures: (Array.isArray(src.structures) ? src.structures : []).filter((j) => j && Number.isFinite(j.x) && Number.isFinite(j.z) && (j.type === 'flyover' || j.type === 'tunnel')).slice(0, 40).map((j) => ({ x: j.x, z: j.z, type: j.type })),
@@ -528,7 +528,7 @@ export function openRoad(def) {
 export class Track {
   constructor(input) {
     this.def = closeRoad(normalizeTrack(input));
-    this.apron = this.def.walls ? APRON + (this.def.pavements ? PAVE_W : 0) : 0;      // (a pavement is more flat ground outside the barrier)
+    this.apron = this.def.walls ? APRON + (this.def.pavements ? PAVE_W : 0) : this.def.pavements ? PAVE_START + PAVE_W : 0;      // (a pavement is more flat ground outside the barrier, or outside the kerb when there is none)
     this.overshoot = this.def.getaway ? 60 : this.def.mode === 'lastStanding' ? ARENA_OVERSHOOT : MAX_OVERSHOOT;       // (the town floor is 440 m wide: far from the little centre oval the strips of neighbouring segments must overlap)
     this.bumps = this.def.bumps || null;
     { const rl = rampList(this.def.props); this.ramps = rl.length ? rl : null; }      // (ramps dropped on the road in the editor)
@@ -944,6 +944,7 @@ export class Track {
       const sg = d < 0 ? -1 : 1;
       yEdge = Cy - (Nx * Lx * hw * sg + Nz * Lz * hw * sg) / Ny;
       yc = this.berm ? Math.max(GROUND_Y, yEdge + bermProfile(ad - hw, _berm).h) : Math.max(GROUND_Y, yEdge - Math.max(0, ad - hw - this.apron) * EMBANKMENT);
+      if (this.def.pavements && !this.def.walls && !this.berm && ad - hw > PAVE_START && ad - hw <= this.apron) yc += PAVE_H;      // (a pavement without barriers is a low step you can drive up onto)
     }
     if (out) {
       out.d = d; out.hw = hw; out.lx = Lx; out.lz = Lz; out.edgeY = yEdge; out.y = yc;
