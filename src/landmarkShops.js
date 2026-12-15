@@ -350,33 +350,68 @@ export function morleysExtras(holder, W, H, D) {
   holder.add(grp);
 }
 
-// ------------------------------------------------------------------------------------------------------------------ Roti Bros (a street-food van: tall white board, serving hatch, chalkboards)
+// ------------------------------------------------------------------------------------------------------------------ Roti Bros (a street-food truck: white body, big ROTI BROS board, serving hatch under an awning, chalkboards)
 export function paintRoti(g, e, w, h) {
   const k = kit(g, e, w, h), { R, T, F, G } = k, rnd = seeded(139), INK = '#2a2c30';
-  R('#eceae4', 0, 0, 1, 1); k.speck(rnd, 0, 0, 1, 0.6, 140, 'rgba(120,115,100,A)', 8);
-  R('#dedcd4', 0.9, 0, 1, 0.6);
-  // the big board: ROTI, a burger roundel, BROS
-  T('R O T I', INK, 0.5, 0.12, 0.07, '300', SANS, 0.8); T('B R O S', INK, 0.5, 0.35, 0.07, '300', SANS, 0.8);
-  g.strokeStyle = INK; g.lineWidth = Math.max(4, w / 60); g.beginPath(); g.arc(G(0.5), F(0.235), G(0.13), 0, 7); g.stroke();
-  R(INK, 0.4, 0.2, 0.6, 0.225); R(INK, 0.4, 0.245, 0.6, 0.255); R(INK, 0.4, 0.265, 0.6, 0.285); R('#eceae4', 0.44, 0.215, 0.56, 0.22); R('#eceae4', 0.42, 0.262, 0.58, 0.266);
-  // the van below: dark hatch with the kitchen sign and the counter, chalkboards, awning edge
-  R('#cfcdc6', 0, 0.55, 1, 0.97); R('#17181c', 0.05, 0.62, 0.62, 0.8); e.fillStyle = '#3a2c1c'; e.fillRect(G(0.06), F(0.64), G(0.55), F(0.13));
-  T('ROTI BROS', '#e9e6df', 0.45, 0.665, 0.03, '800', SANS, 0.3); T('KITCHEN', '#e0392b', 0.45, 0.7, 0.03, '900', SANS, 0.3);
-  R('#9aa0a6', 0.05, 0.8, 0.62, 0.86); k.grid(0.05, 0.8, 0.62, 0.86, 18, 2, '#8a9096', 1);
-  R('#2a2c2e', 0.66, 0.6, 0.93, 0.84); R('#4a4d52', 0.67, 0.61, 0.92, 0.83); for (let y = 0.65; y < 0.8; y += 0.025) R('#bfc3c8', 0.69, y, 0.9, y + 0.004);
-  R('#f4f2e8', 0.05, 0.58, 0.63, 0.615); R('#d8d6ce', 0.1, 0.615, 0.58, 0.625);
-  R('#1a1a1c', 0.08, 0.88, 0.2, 1); R('#1a1a1c', 0.7, 0.88, 0.82, 1); R('#6a6a68', 0.11, 0.91, 0.17, 0.99); R('#6a6a68', 0.73, 0.91, 0.79, 0.99);
-  R('#f2f2ee', 0.84, 0.64, 0.88, 0.7); R('#2d5fa8', 0.85, 0.65, 0.87, 0.68); R('#86775a', 0, 0.97, 1, 1);
+  const X = (px) => (px - 130) / 1000, Y = (py) => (py - 75) / 360, box = (c, x0, y0, x1, y1, ctx = g) => R(c, X(x0), Y(y0), X(x1), Y(y1), ctx);
+  R('#e8e7e1', 0, 0, 1, 1); k.speck(rnd, 0, 0, 1, 1, 160, 'rgba(120,115,100,A)', 8);
+  box('#dcdbd4', 440, 75, 1130, 95);
+  // the big board on the left: ROTI with a burger roundel in the O, then BROS
+  T('R', INK, X(190), Y(172), 0.24, '300', SANS, 0.08); T('T', INK, X(345), Y(172), 0.24, '300', SANS, 0.07); T('I', INK, X(392), Y(172), 0.24, '300', SANS, 0.03);
+  g.strokeStyle = INK; g.lineWidth = Math.max(3, w / 90); g.beginPath(); g.ellipse(G(X(272)), F(Y(172)), G(0.045), F(0.2), 0, 0, 7); g.stroke(); R(INK, X(252), Y(165), X(292), Y(172)); R(INK, X(252), Y(176), X(292), Y(180));
+  T('B', INK, X(192), Y(278), 0.24, '300', SANS, 0.07); T('O', INK, X(268), Y(278), 0.26, '300', SANS, 0.09); T('S', INK, X(382), Y(278), 0.24, '300', SANS, 0.07); T('R', INK, X(318), Y(278), 0.0001, '300', SANS, 0.01);
+  // the door-sized menu panel: a chalkboard over "TASTY FOOD"
+  box('#1c1d20', 443, 135, 562, 392); box('#f1f0ea', 452, 144, 553, 290); box('#26282a', 458, 150, 548, 282); for (let y = 160; y < 275; y += 13) box('rgba(230,230,220,.55)', 466, y, 466 + 30 + rnd() * 45, y + 3);
+  box('#1f2124', 462, 298, 548, 385); T('TASTY FOOD', '#e8e6dc', X(505), Y(350), 0.06, '700', SANS, 0.08);
+  // the serving hatch: a white awning, the dark kitchen with its sign, and a mesh counter with cans
+  box('#d4d3cd', 612, 125, 982, 160); box('#f4f3ee', 616, 122, 978, 150);
+  box('#17171a', 618, 158, 952, 252); e.fillStyle = '#4a3622'; e.fillRect(G(X(620)), F(Y(165)), G(X(950) - X(620)), F(Y(250) - Y(165)));
+  box('#2a2020', 840, 152, 948, 248); T('ROTI', '#e9e6df', X(893), Y(185), 0.06, '800', SANS, 0.09); T('BROS', '#e9e6df', X(893), Y(207), 0.06, '800', SANS, 0.09); T('KITCHEN', '#e0392b', X(893), Y(232), 0.05, '900', SANS, 0.1);
+  for (const x of [660, 690, 720, 735]) box(['#c9553a', '#e8d3a0', '#c9553a', '#e8e6e0'][x % 4], x, 215, x + 12, 252);
+  box('#9ca2a8', 614, 252, 952, 300); k.grid(X(614), Y(252), X(952), Y(300), 40, 2, '#838a90', 1); for (let x = 622; x < 700; x += 14) box(['#d84a3a', '#4a9a52', '#e8c43a'][x % 3], x, 268, x + 10, 298);
+  box('#2f3237', 955, 115, 1088, 246); box('#f1f0ea', 953, 113, 1090, 120); for (let y = 130; y < 235; y += 14) box('rgba(230,230,220,.5)', 970, y, 970 + 20 + rnd() * 70, y + 3);
+  // the wheel and the skirt
+  box('#d6d4cc', 130, 392, 1130, 420); box('#17181a', 735, 345, 935, 420); box('#55575a', 780, 372, 890, 420);
+  box('#8a8578', 130, 410, 1130, 435);
 }
 export function rotiExtras(holder, W, H, D) {
-  const grp = new THREE.Group(), wood = new THREE.MeshStandardMaterial({ color: 0xa85f2d, roughness: 0.9 }), grass = new THREE.MeshStandardMaterial({ color: 0x4a7a3a, roughness: 1 }), cloth = new THREE.MeshStandardMaterial({ color: 0xf1efe6, roughness: 0.8, side: THREE.DoubleSide });
-  const lawn = new THREE.Mesh(new THREE.BoxGeometry(W * 1.2, 0.08, 3.2), grass); lawn.position.set(0, 0.04, D / 2 + 1.6); grp.add(lawn);
-  const top = new THREE.Mesh(new THREE.BoxGeometry(2.0, 0.08, 0.9), wood); top.position.set(-W * 0.1, 0.8, D / 2 + 1.8); grp.add(top);
-  for (const s of [-0.8, 0.8]) { const l = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.8, 0.8), wood); l.position.set(-W * 0.1 + s, 0.4, D / 2 + 1.8); grp.add(l); }
-  for (const dz of [-0.8, 0.8]) { const b = new THREE.Mesh(new THREE.BoxGeometry(2.0, 0.07, 0.3), wood); b.position.set(-W * 0.1, 0.48, D / 2 + 1.8 + dz); grp.add(b); }
-  const aw = new THREE.Mesh(new THREE.PlaneGeometry(W * 0.62, 1.4), cloth); aw.rotation.x = -1.0; aw.position.set(-W * 0.02, 3.5, D / 2 + 0.7); grp.add(aw);
+  const grp = new THREE.Group(), wood = new THREE.MeshStandardMaterial({ color: 0xa85f2d, roughness: 0.9 }), grass = new THREE.MeshStandardMaterial({ color: 0x4a7a3a, roughness: 1 }), cloth = new THREE.MeshStandardMaterial({ color: 0xf2f1ec, roughness: 0.9 });
+  const lawn = new THREE.Mesh(new THREE.BoxGeometry(W * 1.15, 0.08, 3.4), grass); lawn.position.set(0, 0.04, D / 2 + 1.7); grp.add(lawn);
+  for (const cx of [-0.22, 0.2]) {
+    const top = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.07, 0.8), wood); top.position.set(cx * W, 0.78, D / 2 + 1.8); grp.add(top);
+    for (const sx of [-0.7, 0.7]) { const l = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.78, 0.7), wood); l.position.set(cx * W + sx, 0.39, D / 2 + 1.8); grp.add(l); }
+    for (const dz of [-0.75, 0.75]) { const b = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.07, 0.28), wood); b.position.set(cx * W, 0.46, D / 2 + 1.8 + dz); grp.add(b); }
+  }
+  const stone = [0x9d9889, 0xa8a393, 0x8f8a7c].map((c) => new THREE.MeshStandardMaterial({ color: c, roughness: 1, flatShading: true }));      // the little stone wall along the front, with the Victory Place sign
+  for (let i = 0, n = Math.round(W * 1.3 / 0.9); i < n; i++) { const b = new THREE.Mesh(new THREE.BoxGeometry(0.88, 0.72 + (i % 3) * 0.03, 0.5), stone[i % 3]); b.position.set(-W * 0.65 + 0.45 + i * 0.9, 0.37, D / 2 + 3.5); grp.add(b); }
+  const sign = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.3, 0.05), new THREE.MeshStandardMaterial({ color: 0xf2f4f6, roughness: 0.8 })); sign.position.set(W * 0.05, 0.45, D / 2 + 3.77); grp.add(sign);
+  const aw = new THREE.Mesh(new THREE.PlaneGeometry(W * 0.35, 0.9), cloth); aw.rotation.x = -0.35; aw.position.set(W * 0.16, H * 0.74, D / 2 + 0.4); aw.material.side = THREE.DoubleSide; grp.add(aw);
   grp.traverse((o) => { o.frustumCulled = false; o.castShadow = true; });
   holder.add(grp);
+}
+
+// ------------------------------------------------------------------------------------------------------------------ Martin & Co (Westow Street: estate agents in a stock-brick terrace, white painted shop front)
+export function paintMartin(g, e, w, h) {
+  const k = kit(g, e, w, h), { R, T, F, G } = k, rnd = seeded(8771);
+  const X = (px) => (px - 140) / 1520, Y = (py) => (py - 20) / 1400, box = (c, x0, y0, x1, y1, ctx = g) => R(c, X(x0), Y(y0), X(x1), Y(y1), ctx), WHITE = '#f4f4f1', NAVY = '#1e3a64';
+  R('#b9a98a', 0, 0, 1, 1); k.speck(rnd, 0, 0, 1, 1, 1500, 'rgba(70,60,40,A)', 6); k.speck(rnd, 0, 0, 1, 1, 500, 'rgba(235,225,195,A)', 6); for (let y = 0.004; y < 1; y += 0.0115) R('rgba(60,50,35,.15)', 0, y, 1, y + 0.0012);
+  box('#8f8c82', 140, 20, 1640, 40);
+  for (const x of [540, 800, 1170]) { box(WHITE, x - 12, 20, x + 235, 98); box('#6d737a', x, 28, x + 215, 92); for (let y = 36; y < 90; y += 11) box('rgba(235,235,235,.5)', x + 4, y, x + 211, y + 4); }
+  box(WHITE, 450, 88, 1440, 128); for (const x of [490, 740, 1120]) box('#e8e6e0', x, 128, x + 30, 220);
+  box('#8d7f68', 140, 130, 1900, 250);
+  // the white fascia with its brackets: phone number, MARTIN&CO, the web address
+  box('#ebebe7', 215, 235, 1640, 440); box(WHITE, 225, 248, 1630, 430); box('#d6d6d1', 215, 425, 1640, 440);
+  T('020 8771 9990', NAVY, X(458), Y(307), 0.045, '800', SANS, 0.2); T('MARTIN&CO', NAVY, X(925), Y(325), 0.085, '900', SANS, 0.45); T('Lettings & Sales Crystal Palace', '#8c8f94', X(925), Y(362), 0.025, '400', SANS, 0.3); T('www.martincolondon.com', NAVY, X(1385), Y(350), 0.03, '700', SANS, 0.22);
+  for (const x of [155, 1610]) { box(WHITE, x, 240, x + 70, 470); box('#d6d6d1', x + 8, 260, x + 62, 330); }
+  // the two shop windows with blinds, the property cards, and the white door between
+  for (const [x0, x1] of [[325, 775], [1150, 1500]]) { box(WHITE, x0 - 22, 405, x1 + 22, 1290); box('#322e2a', x0, 520, x1, 1255); box(WHITE, x0, 440, x1, 735); box('#dedfe0', x0, 410, x1, 510); e.fillStyle = '#7a7d80'; e.fillRect(G(X(x0)), F(Y(520)), G(X(x1) - X(x0)), F(Y(1255) - Y(520))); }
+  for (const [x, y] of [[420, 735], [610, 735], [420, 855], [610, 855], [420, 978], [610, 978], [1305, 860], [1315, 978]]) { box('#c8d4e2', x - 2, y - 2, x + 148, y + 98); box('#2d62a8', x, y + 62, x + 144, y + 96); box('#a8b0a4', x + 6, y + 4, x + 138, y + 56); }
+  box('#d96a2a', 1190, 905, 1255, 1090);
+  box(WHITE, 858, 482, 1110, 1290); box('#e4e4e0', 868, 492, 1100, 640); box('#4a4a48', 882, 680, 1082, 1085); box('#1e5ab4', 940, 880, 1030, 970); box('#e8e8e4', 868, 1140, 1100, 1280);
+  box('#3a3a38', 818, 1335, 1230, 1395); box('#2c2c2e', 270, 1335, 818, 1400);
+  box(WHITE, 235, 1290, 840, 1320);
+  box('#d88a1c', 1560, 520, 1665, 620); T('ADT', '#fff', X(1612), Y(570), 0.02, '800', SANS, 0.06);
+  box('#1e6a3a', 0, 440, 150, 1400); box('#c42a2a', 0, 170, 140, 430);
 }
 
 // ------------------------------------------------------------------------------------------------------------------ Kim's Newsagents and Post Office (Westow Hill)

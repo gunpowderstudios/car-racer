@@ -2,6 +2,11 @@
 
 This file records notable user-facing changes. New entries go at the top.
 
+## v17.747 — Roti Bros food truck, Martin & Co
+
+- Roti Bros is now a short food truck (8 m long, 3.4 m high) painted from your photo: the big ROTI BROS board, the menu door, the serving hatch under its awning, the chalkboards and the wheel. In front are the lawn, two picnic benches and the little stone wall with its Victory Place sign. The Crystal Palace track now has it at that size.
+- New front for a building named "Martin & Co": stock-brick terrace, white fascia with the phone number, MARTIN&CO and web address, two windows full of property cards and the white door. Add a building with that name in the editor to get it.
+
 ## v17.746 — Setting: town, country road, woods or arena
 
 - The editor has a new Setting dropdown at the top of the Track panel. Town keeps pavements, barriers, background buildings, buildings, traffic lights and crossings. Country road has barriers and no pavements. Woods is a dirt stage with dirt banks (no barriers, pavements or skyline). Arena is the solid-floor derby arena (it replaces the old Fill tickbox).

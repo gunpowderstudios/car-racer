@@ -1119,9 +1119,9 @@ export const CRYSTAL_PALACE = {
    "x": -70.72,
    "z": 16.22,
    "y": 0,
-   "w": 9,
-   "d": 4,
-   "h": 18,
+   "w": 8,
+   "d": 2.6,
+   "h": 3.4,
    "style": 3,
    "rot": 291,
    "name": "Roti Bros"
