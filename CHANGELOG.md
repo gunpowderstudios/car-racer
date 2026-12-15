@@ -2,6 +2,10 @@
 
 This file records notable user-facing changes. New entries go at the top.
 
+## v17.743 — Your edited Crystal Palace
+
+- Crystal Palace now uses your latest edit: barriers off, pavements on, the four trees moved by Sainsbury's, and the caravan parked on Westow Street.
+
 ## v17.742 — Pavements with or without barriers
 
 - The pavements tickbox now works on its own, so barriers and pavements can be mixed and matched: both, either, or neither. Without barriers the pavement starts at the red-and-white kerb and is a low step a car can drive up onto.

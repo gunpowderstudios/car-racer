@@ -3,7 +3,8 @@
 export const CRYSTAL_PALACE = {
  "name": "Crystal Palace",
  "width": 14,
- "walls": true,
+ "walls": false,
+ "pavements": true,
  "handles": [
   {
    "x": -22,
@@ -691,10 +692,10 @@ export const CRYSTAL_PALACE = {
   },
   {
    "type": "building",
-   "x": -91.1,
-   "z": 78.8,
+   "x": -100.02,
+   "z": 82.23,
    "y": 0,
-   "w": 18,
+   "w": 39,
    "d": 16,
    "h": 8,
    "style": 6,
@@ -703,29 +704,29 @@ export const CRYSTAL_PALACE = {
   },
   {
    "type": "tree",
-   "x": -80.1,
-   "z": 81.89,
+   "x": -83.27,
+   "z": 87.8,
    "y": 0,
    "h": 7
   },
   {
    "type": "tree",
-   "x": -81.5,
-   "z": 77.82,
+   "x": -87.75,
+   "z": 79.31,
    "y": 0,
    "h": 8.5
   },
   {
    "type": "tree",
-   "x": -82.99,
-   "z": 73.47,
+   "x": -90.33,
+   "z": 73.2,
    "y": 0,
    "h": 7.5
   },
   {
    "type": "tree",
-   "x": -84.36,
-   "z": 69.5,
+   "x": -91.84,
+   "z": 65.46,
    "y": 0,
    "h": 8
   },
@@ -1386,12 +1387,12 @@ export const CRYSTAL_PALACE = {
   },
   {
    "type": "vehicle",
-   "x": -75.04,
-   "z": 8.69,
-   "y": 0,
    "mode": "static",
-   "yaw": -1.21,
-   "car": "motor-home"
+   "yaw": -2.78,
+   "car": "caravan",
+   "x": -81.04,
+   "z": 14.16,
+   "y": 0
   }
  ],
  "structures": [],

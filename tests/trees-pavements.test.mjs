@@ -14,7 +14,7 @@ test('trees: kept, sized sensibly, and solid at the trunk', () => {
 });
 
 test('pavements widen the flat strip outside the barriers, and with barriers or without', () => {
-  const d = makeTemplate('crystalpalace');
+  const d = { ...makeTemplate('crystalpalace'), walls: true, pavements: false };
   assert.equal(new Track({ ...d }).apron, APRON);
   assert.equal(new Track({ ...d, pavements: true }).apron, APRON + PAVE_W);
   assert.equal(normalizeTrack({ ...d, walls: false, pavements: true }).pavements, true);
