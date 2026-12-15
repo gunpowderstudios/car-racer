@@ -351,6 +351,27 @@ export class Editor {
       }
     }
 
+    // pavements (when ticked): a grey paved strip along the outside of the road, outside the barriers if there are any
+    if (t.def.pavements && !arena && !t.berm) {
+      const inner = t.def.walls !== false ? 1.1 : 0.6, outer = t.apron, off = (i, sg, k) => this.toScreen(t.px[i] + t.lx[i] * (t.hw[i] + k) * sg, t.pz[i] + t.lz[i] * (t.hw[i] + k) * sg);
+      g.save(); g.fillStyle = 'rgba(176,172,160,.95)'; g.strokeStyle = 'rgba(96,92,84,.9)'; g.lineWidth = 1; g.lineJoin = 'round';
+      for (const sg of [1, -1]) {
+        let i = 0;
+        while (i < t.n) {
+          while (i < t.n && (t.gap[i] || t.wallOff[i])) i++;
+          const a = i; while (i < t.n && !t.gap[i] && !t.wallOff[i]) i++;
+          const b = i - 1; if (b <= a) continue;
+          g.beginPath();
+          for (let k = a; k <= b; k += step) { const [x, y] = off(k, sg, inner); k === a ? g.moveTo(x, y) : g.lineTo(x, y); }
+          { const [x, y] = off(b, sg, inner); g.lineTo(x, y); }
+          for (let k = b; k >= a; k -= step) { const [x, y] = off(k, sg, outer); g.lineTo(x, y); }
+          { const [x, y] = off(a, sg, outer); g.lineTo(x, y); }
+          g.closePath(); g.fill(); g.stroke();
+        }
+      }
+      g.restore();
+    }
+
     // barriers along the edges (when ticked): red and white blocks, like the kerb stripes in the game
     if (t.def.walls !== false) {
       g.save(); g.lineWidth = 2; g.lineCap = 'butt';

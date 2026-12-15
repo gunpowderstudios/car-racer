@@ -2,6 +2,10 @@
 
 This file records notable user-facing changes. New entries go at the top.
 
+## v17.745 — Pavements on the editor map
+
+- The editor's 2D map now draws the pavements as a grey strip along the outside of the road (outside the barriers when they are on), so you can line your buildings and trees up against them.
+
 ## v17.744 — Norwood Library Hub
 
 - The Norwood Library Hub building now has its real front painted from your photo: the red-brick gable with its two shields and 1899 date, the pair of arched windows, the white PUBLIC LIBRARY board, the poster-filled windows, the side bay with its arched door and the dark brick plinth.
