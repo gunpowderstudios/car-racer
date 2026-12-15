@@ -143,7 +143,11 @@ function decodeTrack(bytes) {
 
 /** The packed text for a track (just the part after "#t="): "~" then base64 of [0 raw | 1 deflated] + the compact binary. */
 export async function packTrack(def) {
-  const raw = encodeTrack(openRoad(normalizeTrack(def)));
+  const nd = openRoad(normalizeTrack(def));
+  if (nd.pavements || (nd.props || []).some((p) => p.type === 'tree')) {      // pavements and trees have no slot in the compact form, so such a track goes as its whole (deflated) text
+    return toB64(await pump(new TextEncoder().encode(JSON.stringify(nd)), new CompressionStream('deflate-raw')));
+  }
+  const raw = encodeTrack(nd);
   const sq = await pump(raw, new CompressionStream('deflate-raw'));
   const body = sq.length < raw.length ? Uint8Array.from([1, ...sq]) : Uint8Array.from([0, ...raw]);
   return '~' + toB64(body);

@@ -702,6 +702,34 @@ export const CRYSTAL_PALACE = {
    "name": "Sainsbury's"
   },
   {
+   "type": "tree",
+   "x": -80.1,
+   "z": 81.89,
+   "y": 0,
+   "h": 7
+  },
+  {
+   "type": "tree",
+   "x": -81.5,
+   "z": 77.82,
+   "y": 0,
+   "h": 8.5
+  },
+  {
+   "type": "tree",
+   "x": -82.99,
+   "z": 73.47,
+   "y": 0,
+   "h": 7.5
+  },
+  {
+   "type": "tree",
+   "x": -84.36,
+   "z": 69.5,
+   "y": 0,
+   "h": 8
+  },
+  {
    "type": "building",
    "x": -102.9,
    "z": 43.33,

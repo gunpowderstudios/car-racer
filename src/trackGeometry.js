@@ -3,7 +3,7 @@
 // plane, a verge that falls away at EMBANKMENT m/m, and walls with their face WALL_GAP
 // outside the road edge.
 
-import { SURF, WALL_GAP, WALL_HEIGHT, WALL_T, EMBANKMENT, Track, takeoffRamp, bumpAt, bermProfile, GROUND_Y } from './track.js';
+import { SURF, WALL_GAP, WALL_HEIGHT, WALL_T, PAVE_H, EMBANKMENT, Track, takeoffRamp, bumpAt, bermProfile, GROUND_Y } from './track.js';
 
 const KERB_W = 0.6;
 const SLAB = 0.7;                 // visible thickness of the road slab (matters on bridges)
@@ -212,6 +212,21 @@ export function buildTrackGeometry(track) {
         ];
       }, 6, sv, (i) => track.wallOff[i] || (track.junc[i] & (sg > 0 ? 1 : 2)));
       // Columns 1->2 and 3->4 join faces at identical points, so those quads are zero-area.
+    }
+  }
+
+  // ---- pavements: a low paved strip just outside the barriers (the ground is flat out to track.apron, which already includes it), with a kerb face on its outer edge
+  if (walls && track.def.pavements) {
+    for (const sg of [1, -1]) {
+      strip(wall, (i) => {
+        const e = edge(i, sg), ib = out(i, sg, WALL_GAP + WALL_T), ob = out(i, sg, apron), yt = e[1] + PAVE_H;
+        const outward = [track.lx[i] * sg, 0, track.lz[i] * sg];
+        const flag = Math.floor(i / 2) % 2 ? [0.6, 0.59, 0.56] : [0.55, 0.54, 0.51], face = [0.74, 0.73, 0.7];      // paving slabs, a light kerb stone
+        return [
+          { p: [ib[0], yt, ib[2]], n: [0, 1, 0], c: flag }, { p: [ob[0], yt, ob[2]], n: [0, 1, 0], c: flag },
+          { p: [ob[0], yt, ob[2]], n: outward, c: face }, { p: [ob[0], ob[1] - 0.1, ob[2]], n: outward, c: face },
+        ];
+      }, 4, sv, (i) => track.wallOff[i] || (track.junc[i] & (sg > 0 ? 1 : 2)));
     }
   }
 

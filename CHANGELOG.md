@@ -2,6 +2,12 @@
 
 This file records notable user-facing changes. New entries go at the top.
 
+## v17.741 — Trees and pavements in the editor
+
+- New Tree tool in the editor's Scenery menu: plant trees and drag them where you want them. The trunk is solid.
+- New "Pavements outside the barriers" tickbox (next to Barriers along the edges): a paved strip with a kerb runs along the outside of the barrier on both sides of the road.
+- Sainsbury's no longer has trees standing on the road. Four proper tree props now stand in front of it, off the road, ready for you to move.
+
 ## v17.740 — Caravan in the editor
 
 - The editor's Vehicle list now includes The Hastings 2000 caravan. It is always parked: the mode is locked to stationary, it is drawn as a "C" box on the map, and in the game it sits on the ground as a solid obstacle you can crash into but never moves.

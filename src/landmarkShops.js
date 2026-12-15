@@ -444,15 +444,10 @@ export function paintSainsburys(g, e, w, h) {
   R('#6a6862', 0, 0.9, 1, 1); for (let x = 0.2; x < 0.8; x += 0.02) R('#55534e', x, 0.92, x + 0.012, 1);
 }
 export function sainsburysExtras(holder, W, H, D) {
-  const grp = new THREE.Group(), slate = new THREE.MeshStandardMaterial({ color: 0x3b3f42, roughness: 0.95 }), trunk = new THREE.MeshStandardMaterial({ color: 0x4a3b2c, roughness: 1 }), hedge = new THREE.MeshStandardMaterial({ color: 0x3d6a32, roughness: 1 });
+  const grp = new THREE.Group(), slate = new THREE.MeshStandardMaterial({ color: 0x3b3f42, roughness: 0.95 });
   const rg = new THREE.ConeGeometry(Math.SQRT1_2, 1, 4); rg.rotateY(Math.PI / 4); rg.deleteAttribute('normal'); const fg = rg.toNonIndexed(); fg.computeVertexNormals();
   const roof = new THREE.Mesh(fg, new THREE.MeshStandardMaterial({ color: 0x3b3f42, roughness: 0.95, flatShading: true })); roof.scale.set(W + 1.2, 3.0, D + 1.2); roof.position.set(0, H + 1.5, 0); grp.add(roof);
   const lip = new THREE.Mesh(new THREE.BoxGeometry(W + 1.4, 0.3, D + 1.4), slate); lip.position.set(0, H + 0.1, 0); grp.add(lip);
-  for (const [x, z, s] of [[-0.36, 4.5, 1.1], [-0.12, 6.0, 1.3], [0.14, 4.8, 1.0], [0.36, 6.3, 1.2], [-0.5, 7.0, 0.9], [0.0, 8.0, 1.1]]) {
-    const t = new THREE.Mesh(new THREE.CylinderGeometry(0.16 * s, 0.22 * s, 4.5 * s, 7), trunk); t.position.set(x * W, 2.2 * s, D / 2 + z); grp.add(t);
-    for (const [dy, r, ox] of [[5.2, 2.2, 0], [6.6, 1.7, 0.5], [4.4, 1.7, -0.8]]) { const c = new THREE.Mesh(new THREE.IcosahedronGeometry(r * s, 0), new THREE.MeshStandardMaterial({ color: [0x5e8f33, 0x6fa23a, 0x4f7f2c][Math.abs(Math.round(x * 10 + dy)) % 3], roughness: 1, flatShading: true })); c.position.set(x * W + ox * s, dy * s, D / 2 + z); grp.add(c); }
-  }
-  for (let i = 0; i < 4; i++) { const hb = new THREE.Mesh(new THREE.BoxGeometry(W * 0.2, 0.9, 1.1), hedge); hb.position.set(-W * 0.4 + i * W * 0.27, 0.45, D / 2 + 2.6); grp.add(hb); }
   grp.traverse((o) => { o.frustumCulled = false; o.castShadow = true; });
   holder.add(grp);
 }

@@ -74,7 +74,9 @@ export const STUNT_TYPES = ['bus', 'boxes', 'target'];      // stunt-jump props 
 export const hasStuntProps = (def) => !!(def && (def.props || []).some((p) => STUNT_TYPES.includes(p.type)));
 export const STUNT_BUS = { w: 2.6, len: 9, h: 4.7 };         // a bus: w along the run, len across it (turned a quarter when rot is 90)
 export const SIGNAL_TYPES = ['lights', 'crossing'];      // traffic lights and a pedestrian crossing, set on the road (see signals.js)
-export const PROP_TYPES = ['barrel', 'fire', 'vehicle', 'building', 'ramp', ...STUNT_TYPES, ...SIGNAL_TYPES, 'tower'];      // ('tower': the Crystal Palace transmitter, scenery you can see from miles off; h is its height)      // (an old saved track or link that still has chickens in it just loses them)
+export const TREE = { h: 8, minH: 3, maxH: 30, trunk: 0.7 };      // a tree from the editor: h = its height in metres; the trunk is solid (see stuntBlocks)
+export const PAVE_W = 2.4, PAVE_H = 0.14;      // the pavement outside the barriers (see trackGeometry.js): how wide and how far it stands above the road
+export const PROP_TYPES = ['barrel', 'fire', 'vehicle', 'building', 'ramp', ...STUNT_TYPES, ...SIGNAL_TYPES, 'tower', 'tree'];      // ('tower': the Crystal Palace transmitter, scenery you can see from miles off; h is its height)      // (an old saved track or link that still has chickens in it just loses them)
 export const MAX_PROPS = 600;      // (a town of buildings needs room)
 
 /** Apple Crumple's obstacle course (see assault.js): keep only well-formed hazards, with sensible limits. */
@@ -120,6 +122,7 @@ export function normalizeProps(list) {
       const rot = (((Math.round(Number(p.rot)) || 0) % 360) + 360) % 360; if (rot) o.rot = rot;
       const nm = String(p.name || '').replace(/\s+/g, ' ').trim().slice(0, 24); if (nm) o.name = nm;          // a name on the front (the +depth side), such as a pub sign
     }
+    if (p.type === 'tree') { const th = Math.round(Number(p.h) * 2) / 2; o.h = clamp(Number.isFinite(th) && th > 0 ? th : TREE.h, TREE.minH, TREE.maxH); }
     if (p.type === 'tower') o.h = clamp(Math.round(Number(p.h)) || 328, 20, 600);
     if (SIGNAL_TYPES.includes(p.type)) { const rot = (((Math.round(Number(p.rot)) || 0) % 360) + 360) % 360; if (rot) o.rot = rot; }      // the way the road runs here (the traffic it stops comes from that way)
     if (p.lethal) o.lethal = true;                    // a black-and-yellow barrel: it goes off the moment anything touches it, and wrecks whatever is near
@@ -205,6 +208,7 @@ export function stuntBlocks(props, solidBuses = true) {
   const out = [];
   for (const p of props || []) {
     if (p.type === 'vehicle' && p.car === PARKED_ONLY) { out.push(...parkedCaravanBlocks(p)); continue; }
+    if (p.type === 'tree') { const r = TREE.trunk / 2; out.push({ x0: p.x - r, x1: p.x + r, z0: p.z - r, z1: p.z + r, kind: 'wall', y: p.y, h: 4 }); continue; }      // (the trunk: you can crash into a tree)
     if (p.type !== 'bus') continue;
     const hw = STUNT_BUS.w / 2, hd = STUNT_BUS.len / 2, base = p.y + (p.up || 0), th = (p.rot || 0) * Math.PI / 180, c = Math.abs(Math.cos(th)), sn = Math.abs(Math.sin(th));
     const ex = c * hw + sn * hd, ez = sn * hw + c * hd;                              // (half the box that holds the turned bus)
@@ -360,6 +364,7 @@ export function normalizeTrack(input) {
     closed: true,
     width,
     walls: src.walls !== false,
+    ...(src.pavements && src.walls !== false ? { pavements: true } : {}),      // a pavement outside the barriers
     handles,
     props: normalizeProps(src.props),
     structures: (Array.isArray(src.structures) ? src.structures : []).filter((j) => j && Number.isFinite(j.x) && Number.isFinite(j.z) && (j.type === 'flyover' || j.type === 'tunnel')).slice(0, 40).map((j) => ({ x: j.x, z: j.z, type: j.type })),
@@ -523,7 +528,7 @@ export function openRoad(def) {
 export class Track {
   constructor(input) {
     this.def = closeRoad(normalizeTrack(input));
-    this.apron = this.def.walls ? APRON : 0;
+    this.apron = this.def.walls ? APRON + (this.def.pavements ? PAVE_W : 0) : 0;      // (a pavement is more flat ground outside the barrier)
     this.overshoot = this.def.getaway ? 60 : this.def.mode === 'lastStanding' ? ARENA_OVERSHOOT : MAX_OVERSHOOT;       // (the town floor is 440 m wide: far from the little centre oval the strips of neighbouring segments must overlap)
     this.bumps = this.def.bumps || null;
     { const rl = rampList(this.def.props); this.ramps = rl.length ? rl : null; }      // (ramps dropped on the road in the editor)

@@ -5,8 +5,8 @@ import { curveHandle, Track, normalizeTrack, analyzeTrack, suggestBanks, takeoff
 import { smoothHandles } from './smoothTrack.js';
 import { makeTemplate, makeRandomTrack, EDITOR_TEMPLATE_KEYS } from './templates.js';
 import { placeProp, BARREL } from './props.js';
-const STUNT_TOOLS = ['boxes', 'target', 'building', 'ramp', 'lights', 'crossing'];
-const STUNT_LABEL = { bus: 'Bus', boxes: 'Cardboard boxes', target: 'Bullseye', building: 'Building', ramp: 'Ramp', lights: 'Traffic lights', crossing: 'Pedestrian crossing', tower: 'Transmitter tower' };
+const STUNT_TOOLS = ['boxes', 'target', 'building', 'ramp', 'lights', 'crossing', 'tree'];
+const STUNT_LABEL = { bus: 'Bus', boxes: 'Cardboard boxes', target: 'Bullseye', building: 'Building', ramp: 'Ramp', lights: 'Traffic lights', crossing: 'Pedestrian crossing', tree: 'Tree', tower: 'Transmitter tower' };
 const SIGNALS = ['lights', 'crossing'];                        // set on the road, turned to the way it runs (see signals.js)
 import { clamp, lerp } from './math.js';
 import { arenaInfo, arenaOutline } from './arena.js';
@@ -48,7 +48,7 @@ export class Editor {
 
   /** The scenery icons along the bottom of the map: one click picks a tool, click the map to place it (the same tools as the Scenery menu). */
   _iconBar() {
-    const items = [['barrel', '\u{1F6E2}\uFE0F', 'Barrel'], ['skull', '\u2620\uFE0F', 'Skull barrel'], ['fire', '\u{1F525}', 'Fire pit'], ['vehicle', '\u{1F697}', 'Car'], ['boxes', '\u{1F4E6}', 'Cardboard boxes'], ['target', '\u{1F3AF}', 'Bullseye'], ['building', '\u{1F3E2}', 'Building'], ['ramp', '\u25E2', 'Ramp'], ['lights', '\u{1F6A6}', 'Traffic lights'], ['crossing', '\u{1F6B8}', 'Crossing']];
+    const items = [['barrel', '\u{1F6E2}\uFE0F', 'Barrel'], ['skull', '\u2620\uFE0F', 'Skull barrel'], ['fire', '\u{1F525}', 'Fire pit'], ['vehicle', '\u{1F697}', 'Car'], ['boxes', '\u{1F4E6}', 'Cardboard boxes'], ['target', '\u{1F3AF}', 'Bullseye'], ['building', '\u{1F3E2}', 'Building'], ['ramp', '\u25E2', 'Ramp'], ['lights', '\u{1F6A6}', 'Traffic lights'], ['crossing', '\u{1F6B8}', 'Crossing'], ['tree', '\u{1F333}', 'Tree']];
     const bar = this.iconBar = document.createElement('div'); bar.id = 'ed-icons'; bar.setAttribute('role', 'toolbar'); bar.setAttribute('aria-label', 'Scenery');
     for (const [k, ic, nm] of items) {
       const b = document.createElement('button'); b.type = 'button'; b.dataset.tool = k; b.title = `${nm}: click, then click the map to place one`; b.setAttribute('aria-label', nm); b.setAttribute('aria-pressed', 'false');
@@ -556,6 +556,11 @@ export class Editor {
         g.fillStyle = '#fff'; g.font = '700 12px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(tun ? 'tunnel' : vp?.name || `${vp?.h || BUILDING.h} m`, x, y); g.textAlign = 'start'; g.textBaseline = 'alphabetic';
         g.globalAlpha = 1; return;
       }
+      if (type === 'tree') {                                                               // a tree from above: a round crown with its trunk dot
+        const r = Math.max(9, (((vp?.h || 8) / 8) * 2.4) * S * 0.5);
+        g.beginPath(); g.arc(x, y, r, 0, 7); g.fillStyle = '#4f8a2e'; g.fill(); g.lineWidth = on ? 3 : 1.6; g.strokeStyle = on ? '#fff' : INK; g.stroke();
+        g.beginPath(); g.arc(x, y, Math.max(2.5, r * 0.18), 0, 7); g.fillStyle = '#4a3b2c'; g.fill(); g.globalAlpha = 1; return;
+      }
       if (type === 'tower') {                                                              // a lattice mast, with its height under it
         g.save(); g.translate(x, y); g.strokeStyle = on ? '#fff' : INK; g.fillStyle = 'rgba(40,48,64,.9)'; g.lineWidth = on ? 3 : 1.6;
         g.beginPath(); g.moveTo(0, -24); g.lineTo(-13, 14); g.lineTo(13, 14); g.closePath(); g.fill(); g.stroke();
@@ -665,7 +670,7 @@ export class Editor {
   updateUI() {
     const d = this.def;
     $('ed-width').value = d.width; $('ed-width-o').textContent = `${d.width} m`;
-    $('ed-walls').checked = d.walls; $('ed-sky').value = d.sky === 'day' ? 'day' : 'dusk'; $('ed-city').checked = d.city !== false;
+    $('ed-walls').checked = d.walls; $('ed-pave').checked = !!d.pavements && d.walls; $('ed-pave').disabled = !d.walls; $('ed-sky').value = d.sky === 'day' ? 'day' : 'dusk'; $('ed-city').checked = d.city !== false;
     { const arena = d.mode === 'lastStanding'; $('ed-fill').checked = arena; $('ed-fill').disabled = !!(d.getaway || d.weeval); $('ed-width').disabled = arena; }
     this.updateInspector(); this.updateIssues(); this._buttons();
   }
@@ -849,7 +854,7 @@ export class Editor {
     let best = -1, bd = Infinity;
     const S = this.view.scale;
     this.def.props.forEach((p, k) => {
-      const [x, y] = this.toScreen(p.x, p.z), d = (x - sx) ** 2 + (y - sy) ** 2, rr = Math.max(r, p.type === 'bus' ? 9 * S * 0.5 : p.type === 'boxes' ? 9 * S * 0.5 : p.type === 'target' ? 9 * S : p.type === 'building' ? Math.max(14, Math.min(p.w || BUILDING.w, p.d || BUILDING.d) * S * 0.5) : p.type === 'ramp' ? Math.max(14, Math.min(p.w || RAMP.w, p.d || RAMP.d) * S * 0.5) : 0);
+      const [x, y] = this.toScreen(p.x, p.z), d = (x - sx) ** 2 + (y - sy) ** 2, rr = Math.max(r, p.type === 'bus' ? 9 * S * 0.5 : p.type === 'boxes' ? 9 * S * 0.5 : p.type === 'target' ? 9 * S : p.type === 'tree' ? 12 : p.type === 'building' ? Math.max(14, Math.min(p.w || BUILDING.w, p.d || BUILDING.d) * S * 0.5) : p.type === 'ramp' ? Math.max(14, Math.min(p.w || RAMP.w, p.d || RAMP.d) * S * 0.5) : 0);
       if (d < rr * rr && d < bd) { bd = d; best = k; }
     });
     return best;
@@ -858,7 +863,7 @@ export class Editor {
     this.tool = t; this._ghost = null;
     this.iconBar?.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.tool === t)));
     $('ed-tool-barrel').setAttribute('aria-pressed', String(t === 'barrel')); $('ed-tool-skull').setAttribute('aria-pressed', String(t === 'skull')); $('ed-tool-fire').setAttribute('aria-pressed', String(t === 'fire')); $('ed-tool-vehicle').setAttribute('aria-pressed', String(t === 'vehicle')); for (const k of STUNT_TOOLS) $('ed-tool-' + k).setAttribute('aria-pressed', String(t === k)); this._vehPanel(); this._stuntPanel(); this._buildPanel();
-    const names = { barrel: 'Barrels', skull: 'Skull barrels', fire: 'Fire pits', vehicle: 'Vehicles', bus: 'Stunt bus', boxes: 'Cardboard boxes', target: 'Bullseye target', building: 'Buildings', ramp: 'Ramp', lights: 'Traffic lights', crossing: 'Crossing', tower: 'Tower' };
+    const names = { barrel: 'Barrels', skull: 'Skull barrels', fire: 'Fire pits', vehicle: 'Vehicles', bus: 'Stunt bus', boxes: 'Cardboard boxes', target: 'Bullseye target', building: 'Buildings', ramp: 'Ramp', lights: 'Traffic lights', crossing: 'Crossing', tree: 'Trees', tower: 'Tower' };
     $('ed-obst').setAttribute('aria-pressed', String(!!names[t])); $('ed-obst').innerHTML = (names[t] || 'Scenery') + ' &#9662;';
     this._obstMenu(false); this._worksMenu(false);
     $('ed-add').setAttribute('aria-pressed', String(t === 'addpoint')); if (t === 'addpoint') this.cb.toast('Add point: click on the track where the new point should go. Esc stops adding.');
@@ -1417,7 +1422,8 @@ export class Editor {
     $('ed-fill').onchange = (e) => this._fill(e.target.checked);
     $('ed-sky').onchange = (e) => { this.snapshot(); if (e.target.value === 'day') this.def.sky = 'day'; else delete this.def.sky; this.rebuild?.(true); };
     $('ed-city').onchange = (e) => { this.snapshot(); if (e.target.checked) delete this.def.city; else this.def.city = false; this.rebuild?.(true); };
-    $('ed-walls').onchange = (e) => { this.snapshot(); this.def.walls = e.target.checked; this.draw(); };
+    $('ed-walls').onchange = (e) => { this.snapshot(); this.def.walls = e.target.checked; if (!e.target.checked) { delete this.def.pavements; $('ed-pave').checked = false; } $('ed-pave').disabled = !e.target.checked; this.draw(); };
+    $('ed-pave').onchange = (e) => { this.snapshot(); if (e.target.checked) this.def.pavements = true; else delete this.def.pavements; this.draw(); };
     $('ed-name').oninput = (e) => { this.def.name = e.target.value; };
 
     addEventListener('keydown', (e) => {
