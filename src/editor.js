@@ -11,7 +11,7 @@ const SIGNALS = ['lights', 'crossing'];                        // set on the roa
 import { clamp, lerp } from './math.js';
 import { arenaInfo, arenaOutline } from './arena.js';
 import { BUILDING } from './buildings.js';
-import { RAMP } from './track.js';
+import { RAMP, settingOf } from './track.js';
 import { EditorMap } from './editorMap.js';
 import { CP_ROADS, CP_ROAD_WIDTH, extendRoad, reachInto } from './crystalPalaceScenery.js';
 
@@ -693,7 +693,28 @@ export class Editor {
     $('ed-width').value = d.width; $('ed-width-o').textContent = `${d.width} m`;
     $('ed-walls').checked = d.walls; $('ed-pave').checked = !!d.pavements; $('ed-sky').value = d.sky === 'day' ? 'day' : 'dusk'; $('ed-city').checked = d.city !== false;
     { const arena = d.mode === 'lastStanding'; $('ed-fill').checked = arena; $('ed-fill').disabled = !!(d.getaway || d.weeval); $('ed-width').disabled = arena; }
+    this._settingUI();
     this.updateInspector(); this.updateIssues(); this._buttons();
+  }
+  /** The Setting dropdown, and hiding the options and tools that do not belong to that kind of place (a town has pavements and buildings; woods and arenas do not). */
+  _settingUI() {
+    const d = this.def, s = settingOf(d), town = s === 'town';
+    $('ed-setting').value = s; $('ed-setting').disabled = !!(d.getaway || d.weeval);
+    $('ed-pave').closest('label').hidden = !town; $('ed-walls').closest('label').hidden = s === 'woods' || s === 'arena'; $('ed-city').closest('label').hidden = s === 'woods' || s === 'arena';
+    const hide = { lights: !town, crossing: !town, building: !town, ramp: s === 'arena' };
+    for (const k of Object.keys(hide)) { const b = $('ed-tool-' + k); if (b) b.hidden = hide[k]; this.iconBar?.querySelectorAll(`button[data-tool="${k}"]`).forEach((x) => { x.hidden = hide[k]; }); }
+    if (hide[this.tool]) this._setTool('road');
+  }
+  /** Pick a setting: arena turns the shape into a solid floor; the others set the barriers, pavements, dirt and skyline to suit. */
+  _setSetting(v) {
+    const d = this.def; if (!d || d.getaway || d.weeval) { this.updateUI(); return; }
+    if (v === 'arena') { this._fill(true); this.updateUI(); return; }
+    if (d.mode === 'lastStanding') this._fill(false);
+    this.snapshot();
+    d.setting = v;
+    if (v === 'woods') { d.dirt = true; d.berm = true; d.walls = false; delete d.pavements; d.city = false; }
+    else { delete d.dirt; delete d.berm; d.walls = true; delete d.city; if (v === 'town') d.pavements = true; else delete d.pavements; }
+    this.rebuild(true); this.updateUI(); this.draw();
   }
   updateProps() {
     const n = this.def.props.length;
@@ -1441,10 +1462,11 @@ export class Editor {
       this.rebuild(true); this.updateInspector(); this.draw();
     };
     $('ed-fill').onchange = (e) => this._fill(e.target.checked);
+    $('ed-setting').onchange = (e) => this._setSetting(e.target.value);
     $('ed-sky').onchange = (e) => { this.snapshot(); if (e.target.value === 'day') this.def.sky = 'day'; else delete this.def.sky; this.rebuild?.(true); };
     $('ed-city').onchange = (e) => { this.snapshot(); if (e.target.checked) delete this.def.city; else this.def.city = false; this.rebuild?.(true); };
-    $('ed-walls').onchange = (e) => { this.snapshot(); this.def.walls = e.target.checked; this.draw(); };
-    $('ed-pave').onchange = (e) => { this.snapshot(); if (e.target.checked) this.def.pavements = true; else delete this.def.pavements; this.draw(); };
+    $('ed-walls').onchange = (e) => { this.snapshot(); this.def.walls = e.target.checked; this.rebuild(true); this.draw(); };
+    $('ed-pave').onchange = (e) => { this.snapshot(); if (e.target.checked) this.def.pavements = true; else delete this.def.pavements; this.rebuild(true); this.draw(); };
     $('ed-name').oninput = (e) => { this.def.name = e.target.value; };
 
     addEventListener('keydown', (e) => {

@@ -625,10 +625,11 @@ html.invite-loading #invite-loading {
     </div>
     <aside id="ed-side">
       <h2>Track</h2>
+      <div class="field"><label for="ed-setting">Setting</label><select id="ed-setting" title="What kind of place this is: the tools and options that do not belong there are hidden"><option value="town">Town (streets, pavements, buildings)</option><option value="country">Country road</option><option value="woods">Woods (dirt stage)</option><option value="arena">Arena (solid floor)</option></select></div>
       <div class="field"><label for="ed-width">Road width</label><input id="ed-width" type="range" min="14" max="40" step="1"><output id="ed-width-o"></output></div>
       <label class="check"><input id="ed-walls" type="checkbox"> Barriers along the edges</label>
       <label class="check" title="A paved pavement (sidewalk) along the outside of the barriers, next to the road.. Works with the barriers on or off"><input id="ed-pave" type="checkbox"> Pavements outside the barriers</label>
-      <label class="check" title="Turn the shape you have drawn into one solid floor with a crash wall round the edge: a derby arena where the last car running wins"><input id="ed-fill" type="checkbox"> Fill it: a solid arena, not a road</label>
+      <label class="check" id="ed-fill-row" hidden title="Turn the shape you have drawn into one solid floor with a crash wall round the edge: a derby arena where the last car running wins"><input id="ed-fill" type="checkbox"> Fill it: a solid arena, not a road</label>
       <div class="field"><label for="ed-sky">Sky</label><select id="ed-sky"><option value="dusk">Golden dusk</option><option value="day">Sunny day, blue sky</option></select></div>
       <label class="check" title="The far-off skyline of tall buildings round the edge of the world"><input id="ed-city" type="checkbox"> Background buildings</label>
       <div class="readout" id="ed-length"></div>

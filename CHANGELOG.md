@@ -2,6 +2,12 @@
 
 This file records notable user-facing changes. New entries go at the top.
 
+## v17.746 — Setting: town, country road, woods or arena
+
+- The editor has a new Setting dropdown at the top of the Track panel. Town keeps pavements, barriers, background buildings, buildings, traffic lights and crossings. Country road has barriers and no pavements. Woods is a dirt stage with dirt banks (no barriers, pavements or skyline). Arena is the solid-floor derby arena (it replaces the old Fill tickbox).
+- Options and tools that do not belong to the chosen setting are hidden; your existing props stay. Existing tracks pick their setting automatically.
+- The pavement and barrier tickboxes now update the track straight away.
+
 ## v17.745 — Pavements on the editor map
 
 - The editor's 2D map now draws the pavements as a grey strip along the outside of the road (outside the barriers when they are on), so you can line your buildings and trees up against them.

@@ -36,3 +36,14 @@ test('Sainsbury\'s no longer plants trees on the road; the editor has the tools'
   const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
   assert.match(html, /id="ed-tool-tree"/); assert.match(html, /id="ed-pave"/);
 });
+
+import { settingOf } from '../src/track.js';
+test('settingOf: arena, woods, town and country, saved choice first', () => {
+  assert.equal(settingOf({ mode: 'lastStanding', setting: 'town' }), 'arena');
+  assert.equal(settingOf({ dirt: true, berm: true }), 'woods');
+  assert.equal(settingOf({ props: [{ type: 'building' }] }), 'town');
+  assert.equal(settingOf({ pavements: true }), 'town');
+  assert.equal(settingOf({ props: [] }), 'country');
+  assert.equal(settingOf({ setting: 'country', props: [{ type: 'building' }] }), 'country');
+  assert.equal(normalizeTrack({ ...makeTemplate('speedway'), setting: 'woods' }).setting, 'woods');
+});

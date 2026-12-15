@@ -98,6 +98,15 @@ export function normalizeAssault(a) {
   return out;
 }
 
+/** What kind of place a track is, for the editor: 'arena' (a solid floor), 'woods' (a dirt stage), 'town' (streets with pavements and buildings) or 'country' (an open road). The saved choice wins; an older track is worked out from what it has. */
+export function settingOf(def) {
+  if (!def) return 'town';
+  if (def.mode === 'lastStanding') return 'arena';
+  if (['town', 'country', 'woods'].includes(def.setting)) return def.setting;
+  if (def.dirt || def.berm) return 'woods';
+  return def.pavements || (def.props || []).some((p) => p.type === 'building') ? 'town' : 'country';
+}
+
 export function normalizeProps(list) {
   const out = [];
   if (!Array.isArray(list)) return out;
@@ -375,6 +384,7 @@ export function normalizeTrack(input) {
   if (src.sky === 'day') out.sky = 'day';                       // a bright sunny day with a blue sky (the default is the golden-hour dusk)
   if (src.scenery === 'crystalpalace') out.scenery = 'crystalpalace';       // Crystal Palace's hill and the roads leading off it (see crystalPalaceScenery.js)
   { const sr = src.scenery === 'crystalpalace' ? normalizeSideRoads(src.sideRoads) : null; if (sr) out.sideRoads = sr; }      // the roads leading off (the editor shows them lighter and lets you move their points)
+  if (['town', 'country', 'woods'].includes(src.setting)) out.setting = src.setting;      // what kind of place it is (the editor shows the tools and options that fit)
   if (src.city === false) out.city = false;                     // no far-off city skyline round the edge
   if (src.defaultLaps) out.defaultLaps = clamp(Math.round(Number(src.defaultLaps)) || 1, 1, 3);      // how many laps this track starts with, until the player picks a number of laps themselves
   if (src.quickRace) out.quickRace = true;                      // Buckle up!: a quick random race (it uses the laps you picked)
