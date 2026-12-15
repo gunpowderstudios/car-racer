@@ -2,6 +2,10 @@
 
 This file records notable user-facing changes. New entries go at the top.
 
+## v17.760 — A picture for every track page
+
+- Each track page now has its own picture, used on the page and as the social preview card when the link is shared (Crystal Palace already had one).
+
 ## v17.759 — Crystal Palace page wording
 
 - The "Build your own version" paragraph on the Crystal Palace page no longer promises a share link; it says you can save your version as a file to send to a friend.
