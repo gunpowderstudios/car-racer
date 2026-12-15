@@ -2,6 +2,11 @@
 
 This file records notable user-facing changes. New entries go at the top.
 
+## v17.749 — The Bookseller Crow
+
+- The Bookseller Crow bookshop has its real front painted from your photo: slate roof, navy fascia with the gold lettering and phone number, the blue awning with the website and social handle, the book-filled window and the dark doorway.
+- Crystal Palace updated with your latest edit (three more buildings added, Roti Bros moved).
+
 ## v17.748 — Furry Dice Special is the starting car
 
 - A new player (or anyone who has not picked a car) now starts in The Furry Dice Special. The vehicle list is reordered so the Dodge (Mr Muscle) comes after the Big Apple. A car you have already chosen is remembered as before.

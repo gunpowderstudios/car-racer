@@ -763,7 +763,8 @@ export const CRYSTAL_PALACE = {
    "d": 14,
    "h": 12,
    "style": 4,
-   "rot": 110
+   "rot": 110,
+   "name": "The Bookseller Crow"
   },
   {
    "type": "building",
@@ -1116,22 +1117,22 @@ export const CRYSTAL_PALACE = {
   },
   {
    "type": "building",
-   "x": -70.72,
-   "z": 16.22,
+   "x": -73.53,
+   "z": 16.67,
    "y": 0,
    "w": 8,
-   "d": 2.6,
-   "h": 3.4,
+   "d": 4,
+   "h": 3.5,
    "style": 3,
    "rot": 291,
    "name": "Roti Bros"
   },
   {
    "type": "building",
-   "x": -87.7,
-   "z": -15.4,
+   "x": -85.13,
+   "z": -19.59,
    "y": 0,
-   "w": 14,
+   "w": 20,
    "d": 14,
    "h": 12,
    "style": 5,
@@ -1316,10 +1317,10 @@ export const CRYSTAL_PALACE = {
   },
   {
    "type": "boxes",
-   "x": 88.78,
-   "z": 0.89,
-   "y": 0,
-   "rot": 50,
+   "x": 88.23,
+   "z": -12.29,
+   "y": 0.14,
+   "rot": 150,
    "cols": 4,
    "rows": 1,
    "high": 1
@@ -1387,13 +1388,37 @@ export const CRYSTAL_PALACE = {
    "name": "Alistairs"
   },
   {
-   "type": "vehicle",
-   "x": -81.04,
-   "z": 14.16,
+   "type": "building",
+   "x": 109.84,
+   "z": -61.83,
    "y": 0,
-   "mode": "static",
-   "yaw": -2.78,
-   "car": "caravan"
+   "w": 12,
+   "d": 15,
+   "h": 12,
+   "style": 5,
+   "rot": 40
+  },
+  {
+   "type": "building",
+   "x": -57.98,
+   "z": 56.95,
+   "y": 0,
+   "w": 12,
+   "d": 16,
+   "h": 8,
+   "style": 6,
+   "rot": 292
+  },
+  {
+   "type": "building",
+   "x": -77.07,
+   "z": 1.4,
+   "y": 0,
+   "w": 14,
+   "d": 14,
+   "h": 12,
+   "style": 5,
+   "rot": 289
   }
  ],
  "structures": [],

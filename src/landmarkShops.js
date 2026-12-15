@@ -390,6 +390,31 @@ export function rotiExtras(holder, W, H, D) {
   holder.add(grp);
 }
 
+// ------------------------------------------------------------------------------------------------------------------ The Bookseller Crow (Westow Hill: blue fascia and awning under a slate roof)
+export function paintBookseller(g, e, w, h) {
+  const k = kit(g, e, w, h), { R, T, F, G } = k, rnd = seeded(50);
+  const X = (px) => (px - 190) / 1180, Y = (py) => (py < 235 ? (py / 235) * 0.46 : 0.46 + ((py - 235) / 555) * 0.51), box = (c, x0, y0, x1, y1, ctx = g) => R(c, X(x0), Y(y0), X(x1), Y(y1), ctx);
+  R('#4d4e50', 0, 0, 1, 1); k.speck(rnd, 0, 0, 1, 0.46, 700, 'rgba(20,20,22,A)', 9); k.speck(rnd, 0, 0, 1, 0.46, 300, 'rgba(150,150,150,A)', 7);
+  for (let y = 0.03; y < 0.46; y += 0.045) R('rgba(15,15,18,.5)', 0, y, 1, y + 0.004);
+  for (let y = 0, r = 0; y < 0.46; y += 0.045, r++) for (let x = (r % 2) * 0.04; x < 1; x += 0.08) R('rgba(15,15,18,.35)', x, y, x + 0.003, y + 0.045);
+  box('#2a211e', 150, 160, 1400, 238); box('#6a3a30', 150, 232, 1400, 245);
+  box('#7b3b2d', 160, 240, 255, 800); box('#7b3b2d', 1212, 240, 1290, 800); k.speck(rnd, X(160), Y(240), X(255), Y(800), 120, 'rgba(40,15,10,A)', 6);
+  // the navy fascia: No. 50, THE BOOKSELLER CROW in gold capitals, the phone number
+  box('#14305a', 255, 240, 1212, 345); box('#0e2446', 255, 335, 1212, 348);
+  T('No. 50', '#c9b27a', X(320), Y(295), 0.035, '700', SANS, 0.07); T('THE BOOKSELLER CROW', '#cdb67e', X(740), Y(296), 0.05, '700', SERIF, 0.5); T('020 8771 8831', '#cdb67e', X(1120), Y(322), 0.022, '700', SANS, 0.12);
+  // the dark doorway, then the big window full of books, behind the blue awning
+  box('#0c0c10', 262, 400, 440, 795); box('#8a8e92', 240, 400, 262, 795); box('#a8acb0', 436, 400, 446, 795);
+  box('#1a1e26', 446, 405, 1200, 770); e.fillStyle = '#5a4630'; e.fillRect(G(X(446)), F(Y(430)), G(X(1200) - X(446)), F(Y(770) - Y(430)));
+  for (let i = 0; i < 90; i++) { const x = 455 + rnd() * 720, y = 440 + rnd() * 300; box(['#c9a15a', '#7a3030', '#2f5a7a', '#e6e0d0', '#4a6a3a', '#8a5a9a'][i % 6], x, y, x + 14 + rnd() * 30, y + 18 + rnd() * 40); }
+  for (const y of [520, 620, 700]) box('#5b4a38', 446, y, 1200, y + 8);
+  box('#9ea3a8', 446, 400, 1200, 410); box('#f0f0ee', 440, 768, 1205, 792);
+  box('#22201e', 450, 410, 530, 570); box('#cfc6b0', 455, 415, 525, 470); box('#cfc6b0', 455, 480, 525, 520);
+  // the blue awning with its white roller, the website and the social handles
+  box('#1f52a8', 235, 355, 1320, 432); box('#f0f2f4', 222, 343, 1322, 366); box('#163f86', 235, 412, 1320, 432);
+  T('booksellercrow.co.uk', '#fff', X(390), Y(388), 0.04, '600', SANS, 0.2); T('@booksellercrow', '#fff', X(1195), Y(412), 0.028, '600', SANS, 0.14);
+  box('#d9d6cf', 1330, 240, 1500, 800); box('#8a8d90', 0, 792, 1500, 840); R('#6f6f6c', 0, 0.97, 1, 1);
+}
+
 // ------------------------------------------------------------------------------------------------------------------ Martin & Co (Westow Street: estate agents in a stock-brick terrace, white painted shop front)
 export function paintMartin(g, e, w, h) {
   const k = kit(g, e, w, h), { R, T, F, G } = k, rnd = seeded(8771);
