@@ -2,6 +2,10 @@
 
 This file records notable user-facing changes. New entries go at the top.
 
+## v17.758 — Buckle up!
+
+- The big Drive! button under the chosen track on the home screen is smaller and now says Buckle up!
+
 ## v17.757 — Crystal Palace Food Market banner
 
 - The Crystal Palace Food Market banner now hangs across the road just past the Bookseller Crow (between road points 26 and 27), on two posts and high enough for buses to pass under. It reads correctly from both directions.
