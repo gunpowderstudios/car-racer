@@ -123,7 +123,7 @@ function installPreview({
           eul.y = (k / 12) * Math.PI * 2;
           for (const q of corners) {
             tmp.copy(q).applyEuler(eul).project(camera);
-            if (Math.abs(tmp.x) > 0.95 || Math.abs(tmp.y) > 0.9) return false;
+            if (Math.abs(tmp.x) > 0.97 || Math.abs(tmp.y) > 0.94) return false;
           }
         }
         return true;

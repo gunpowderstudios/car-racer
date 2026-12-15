@@ -2,6 +2,10 @@
 
 This file records notable user-facing changes. New entries go at the top.
 
+## v17.756 — Big rotating car
+
+- On a computer the rotating car on the home screen is much bigger (over half the screen width, with extra depth room so no angle is cut off), both before and after you choose a track.
+
 ## v17.755 — Track page address in the bar
 
 - Choosing a track on the home screen now shows its page address (bangersandsmash.co.uk/the-twister/) in the address bar, so copying it gives the link with its own social preview. The obstacle course and Got the hump, which have no page, keep the # form.
