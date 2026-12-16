@@ -2,6 +2,11 @@
 
 This file records notable user-facing changes. New entries go at the top.
 
+## v17.767 — Victorian dinosaurs at the Crystal Palace Circuit
+
+- Stone-green Victorian dinosaur sculptures (after Benjamin Waterhouse Hawkins, 1854) ring the lake on the Crystal Palace Circuit: Iguanodon with its nose horn, four-legged Megalosaurus, spiky Hylaeosaurus, ichthyosaurs, plesiosaurs, pterodactyls and Irish elk. They are solid.
+- Trees no longer grow in the lake.
+
 ## v17.766 — Crystal Palace Circuit: barriers, solid buildings, lake
 
 - Crystal Palace Circuit now has barriers along the road and the distant London skyline.
