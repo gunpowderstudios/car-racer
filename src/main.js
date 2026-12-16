@@ -1870,7 +1870,7 @@ const setTrackAddress = (k) => {
 };
 function openFromHash() {
   const h = location.hash.replace(/^#/, ''); if (!h || h.startsWith('t=') || mode !== 'menu') return;
-  const [slug, opt] = h.split('/'), li = [...document.querySelectorAll('#track-list li[data-slug]')].find((x) => x.dataset.slug === slug);
+  const [slug0, opt] = h.split('/'), slug = slug0 === 'crystal-palace' ? 'crystal-palace-triangle' : slug0, li = [...document.querySelectorAll('#track-list li[data-slug]')].find((x) => x.dataset.slug === slug);
   if (!li) return;
   const det = li.closest('details'); if (det) det.open = true;
   document.querySelectorAll('#track-list li.linked').forEach((x) => x.classList.remove('linked')); li.classList.add('linked');

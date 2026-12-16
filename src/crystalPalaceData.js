@@ -1,7 +1,7 @@
 // Crystal Palace, as Tim built it in the editor (the triangle of Westow Hill, Westow Street and Church Road, all flat): the road, shops, pubs, tower, lights and crossings.
 // To change it: open it from the menu, edit, Export, and the file's contents go here.
 export const CRYSTAL_PALACE = {
- "name": "Crystal Palace",
+ "name": "Crystal Palace Triangle",
  "width": 14,
  "walls": false,
  "pavements": true,

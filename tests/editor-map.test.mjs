@@ -31,7 +31,7 @@ test('Crystal Palace: editor-only, flat, about 0.6 miles, clean, and says where 
   assert.ok(!TEMPLATE_KEYS.includes('crystalpalace') && EDITOR_TEMPLATE_KEYS.includes('crystalpalace'));
   assert.match(readFileSync(new URL('../src/main.js', import.meta.url), 'utf8'), /addTemplate\('crystalpalace'\)/);        // listed under Driving Tests
   const def = makeTemplate('crystalpalace'), t = new Track(def), a = analyzeTrack(t);
-  assert.equal(def.name, 'Crystal Palace');
+  assert.equal(def.name, 'Crystal Palace Triangle');
   assert.ok(t.length > 900 && t.length < 1150, `length ${t.length}`);
   assert.deepEqual(a.tight, []); assert.equal(a.crossings.length, 0);
   assert.ok(def.handles.every((h) => h.y === 0));

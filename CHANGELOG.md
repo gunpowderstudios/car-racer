@@ -2,6 +2,10 @@
 
 This file records notable user-facing changes. New entries go at the top.
 
+## v17.789
+- The original Crystal Palace town track is now called Crystal Palace Triangle. Its search page moves to /crystal-palace-triangle/ (new title, heading, description, picture text, sitemap entry and tracks index). The old /crystal-palace/ address stays as a no-index page that points to the new one, and old #crystal-palace links still open the track.
+- Not changed: Search Console (Tim handles it); the Palace Circuit page.
+
 ## v17.788
 - Hillman Imp and Jaguar MK2 added as the fifth and sixth classic racers for Racing at the Palace (Tim's Shrink files). Both join the random Palace field. Handling numbers are estimates (the Imp is rear-engined and light, the Jaguar big, heavy and powerful), not driven or tuned.
 

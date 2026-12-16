@@ -34,7 +34,7 @@ test('the address a page opens (#slug) is the one the game opens on: the same ru
   assert.match(m, /\.toLowerCase\(\)\.replace\(\/\[\^a-z0-9\]\+\/g, '-'\)\.replace\(\/\^-\|-\$\/g, ''\)/);
   for (const p of pageList()) if (p.key !== 'getaway') assert.equal(p.slug, slugify(makeTemplate(p.key).name));
   assert.equal(slugify('The Getaway'), 'the-getaway');
-  assert.ok(pageList().find((p) => p.key === 'crystalpalace').slug === 'crystal-palace');
+  assert.ok(pageList().find((p) => p.key === 'crystalpalace').slug === 'crystal-palace-triangle');
 });
 
 test('the sitemap lists the game, the tracks index and every track page, and the index links to them all', () => {
@@ -45,6 +45,14 @@ test('the sitemap lists the game, the tracks index and every track page, and the
 });
 
 test('Crystal Palace page names the real places that are on the track', () => {
-  const html = f('crystal-palace/index.html');
+  const html = f('crystal-palace-triangle/index.html');
   for (const n of ['The White Hart', 'Everyman Cinema', 'Sefgrove Chemist', 'Palazzo Bar Pizzeria', 'Westow Hill']) assert.ok(html.includes(n), n);
+});
+
+test('the old /crystal-palace/ address points to the Crystal Palace Triangle and stays out of the sitemap', () => {
+  const old = f('crystal-palace/index.html');
+  assert.match(old, /rel="canonical" href="https:\/\/bangersandsmash\.co\.uk\/crystal-palace-triangle\/"/);
+  assert.match(old, /noindex/);
+  assert.ok(!f('sitemap.xml').includes('/crystal-palace/<'));
+  assert.match(f('crystal-palace-triangle/index.html'), /<h1>Race the Crystal Palace Triangle<\/h1>/);
 });

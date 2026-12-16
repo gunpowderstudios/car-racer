@@ -29,15 +29,15 @@ const EXTRA = {
     ]
   },
   crystalpalace: {
-    title: 'Race around Crystal Palace – Bangers and Smash!',
-    desc: 'Drive a free destruction derby round Crystal Palace: Westow Hill, the Triangle, the pubs, the Everyman and the TV mast, in Bangers and Smash! No download.',
-    hero: '/img/crystal-palace.jpg', alt: 'The White Hart pub and the Crystal Palace TV mast in the Bangers and Smash! Crystal Palace track',
-    h1: 'Race around Crystal Palace',
-    lead: 'Somewhere in South London sits the Crystal Palace Triangle. This track is a lap round it: Westow Hill, Westow Street and Church Road, with the Crystal Palace TV mast towering over the roofs, made by a Crystal Palace local.',
+    title: 'Race the Crystal Palace Triangle – Bangers and Smash!',
+    desc: 'Race round the Crystal Palace Triangle in your browser: Westow Hill, Westow Street, Church Road, the pubs, the Everyman and the TV mast. Free, no download.',
+    hero: '/img/crystal-palace.jpg', alt: 'The White Hart pub and the Crystal Palace TV mast in the Bangers and Smash! Crystal Palace Triangle track',
+    h1: 'Race the Crystal Palace Triangle',
+    lead: 'The Crystal Palace Triangle is the little knot of shops and pubs on Westow Hill, Westow Street and Church Road in South East London. This track is a lap round it: Westow Hill, Westow Street and Church Road, with the Crystal Palace TV mast towering over the roofs, made by a Crystal Palace local.',
     body: [
       `<h2>The shops and pubs are the real ones</h2><p>Every front on the track was painted from a street photo, so you can race past ${PALACE_PLACES.map((p) => esc(p)).join(', ')}. The street names are painted along the middle of the road, the way a map shows them.</p>`,
       '<h2>Watch the traffic</h2><p>Buses and parked cars share the road, there are zebra crossings and traffic lights, and a couple of explosive barrels are waiting for anyone who cuts a corner. A race is three laps, and the two sharp turns at either end of the track are where it is won and lost.</p>',
-      '<h2>Build your own version</h2><p>Crystal Palace was made in the game&rsquo;s own track editor, and you can open it there, move the buildings and save your own version as a file to send to a friend.</p>',
+      '<h2>Build your own version</h2><p>The Crystal Palace Triangle was made in the game&rsquo;s own track editor, and you can open it there, move the buildings and save your own version as a file to send to a friend.</p>',
       '<p class="fine">An unofficial, affectionate tribute. The shops and pubs shown belong to their owners and are not connected with this game.</p>'
     ]
   },
@@ -195,7 +195,7 @@ ${p.hero ? `<img class="hero" src="${p.hero}" width="1200" height="630" alt="${e
 };
 
 const indexPage = (list) => {
-  const title = 'Tracks – Bangers and Smash! free browser racing game', desc = 'Every track in Bangers and Smash!, the free destruction derby racing game that runs in your browser: Crystal Palace, Croydon Overpass, the Twister and more.';
+  const title = 'Tracks – Bangers and Smash! free browser racing game', desc = 'Every track in Bangers and Smash!, the free destruction derby racing game that runs in your browser: Crystal Palace Triangle, Crystal Palace Circuit, Croydon Overpass, the Twister and more.';
   const ld = [{ '@context': 'https://schema.org', '@type': 'CollectionPage', name: title, url: SITE + '/tracks/', description: desc, isPartOf: { '@type': 'VideoGame', name: 'Bangers and Smash!', url: SITE + '/' } }];
   return head(title, desc, SITE + '/tracks/', SITE + '/src/share-card.png', ld) + `<body>
 <main>
@@ -237,6 +237,15 @@ ${list.map((p) => `  <url>
 export function buildAll() {
   const list = pageList(), out = { 'tracks/index.html': indexPage(list), 'sitemap.xml': sitemap(list) };
   for (const p of list) out[`${p.slug}/index.html`] = trackPage(p);
+  // the town track used to live at /crystal-palace/: that address now points to the Triangle (canonical + refresh, kept out of the index)
+  const tri = list.find((p) => p.key === 'crystalpalace');
+  out['crystal-palace/index.html'] = `<!doctype html>
+<html lang="en-GB"><head><meta charset="utf-8"><title>${esc(tri.title)}</title>
+<meta name="robots" content="noindex">
+<link rel="canonical" href="${tri.url}">
+<meta http-equiv="refresh" content="0; url=/${tri.slug}/">
+</head><body><p>This track is now <a href="/${tri.slug}/">${esc(tri.name)}</a>.</p></body></html>
+`;
   return out;
 }
 
