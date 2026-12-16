@@ -2,6 +2,9 @@
 
 This file records notable user-facing changes. New entries go at the top.
 
+## v17.787
+- Austin A40 (Farina) added as the fourth classic racer for Racing at the Palace, from Tim's Shrink file. It joins the random Palace field. Handling numbers are estimates, not driven or tuned.
+
 ## v17.786 — All 14 Crystal Palace statues, in pastels
 
 - The lake now has all 14 of the park's statues from Tim's chart, one of each: Plesiosaurus, Labyrinthodon, Pterosaur, Dicynodon, Paleotherium, Mossosaurus, Anoplotherium, Ichthyosaur, Megalosaurus, Teleosaurus, Iguanodon, Hylaeosaurus, Megatherium and Megaloceros. Nine are newly modelled (still blocky), the others reworked, all bigger than before and each in its own pastel colour.

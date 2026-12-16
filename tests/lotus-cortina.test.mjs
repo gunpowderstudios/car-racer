@@ -45,3 +45,15 @@ test('Ford Anglia: listed as a classic racer with separate named wheels and a pi
   const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
   assert.match(main, /palaceRace\(\) \? VEHICLES\.filter\(\(v\) => v\.classic\)/);
 });
+
+test('Austin A40: listed as a classic racer with separate named wheels, a profile and a picture', () => {
+  const src = readFileSync(new URL('../src/vehicleChoice.js', import.meta.url), 'utf8');
+  assert.match(src, /id: 'austin-a40',\s*name: 'Austin A40'/);
+  assert.match(src, /physicsProfile: 'austin-a40',[\s\S]*?classic: true/);
+  assert.match(readFileSync(new URL('../src/vehiclePhysicsProfiles.js', import.meta.url), 'utf8'), /'austin-a40': \{/);
+  assert.ok(existsSync(new URL('../cars/thumbs/austin-a40.webp', import.meta.url)));
+  const buf = readFileSync(new URL('../cars/austin-a40-SHRINK.glb', import.meta.url));
+  const j = JSON.parse(buf.slice(20, 20 + buf.readUInt32LE(12)).toString());
+  const names = j.nodes.map((n) => n.name);
+  for (const n of ['Wheel_FL', 'Wheel_FR', 'Wheel_RL', 'Wheel_RR']) assert.ok(names.includes(n), n);
+});

@@ -139,6 +139,18 @@ export const VEHICLES = [
     classic: true,                   // one of the period racing cars
   },
   {
+    id: 'austin-a40',
+    name: 'Austin A40',
+    description: 'The A40 Farina! A tidy little British saloon with a big boot and bigger ambitions.',
+    url: 'cars/austin-a40-SHRINK.glb',
+    fit: 'auto',
+    targetLength: 3.75,
+    damageMul: 1.1,                  // a light 1960s saloon
+    physicsProfile: 'austin-a40',
+    neutralBody: true,
+    classic: true,                   // one of the period racing cars
+  },
+  {
     id: 'ford-anglia',
     name: 'Ford Anglia',
     description: 'The Anglia 105E! Backwards-sloping rear window, forwards-sloping attitude.',
