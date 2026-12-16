@@ -12,6 +12,7 @@ import { clamp, lerp, smoothstep, wrapPi } from './math.js';
 import { normalizeSideRoads } from './crystalPalaceScenery.js';
 import { terrainY } from './circuitGround.js';
 import { townKerb } from './getaway.js';
+import { circuitBlocks } from './circuitBlocks.js';
 import { buildingLayout, buildingBlocks, BUILDING } from './buildings.js';
 
 export const TRACK_VERSION = 6;
@@ -384,7 +385,7 @@ export function normalizeTrack(input) {
   if (src.assault) { const as = normalizeAssault(src.assault); if (as) out.assault = as; }       // Apple Crumple: a solo timed obstacle course
   if (src.mapFit && [src.mapFit.x, src.mapFit.z, src.mapFit.w].every(Number.isFinite)) out.mapFit = { x: src.mapFit.x, z: src.mapFit.z, w: clamp(src.mapFit.w, 10, 20000), rot: Number(src.mapFit.rot) || 0 };     // where the editor's Map backdrop picture goes for this track (metres), so a built-in tracing track can line it up
   if (src.sky === 'day') out.sky = 'day';                       // a bright sunny day with a blue sky (the default is the golden-hour dusk)
-  if (src.scenery === 'palacecircuit') { out.scenery = 'palacecircuit'; if (Array.isArray(src.circuitBuildings)) out.circuitBuildings = src.circuitBuildings; }       // the Crystal Palace Circuit stands on its real hillside (see circuitGround.js)
+  if (src.scenery === 'palacecircuit') { out.scenery = 'palacecircuit'; if (Array.isArray(src.circuitBuildings)) out.circuitBuildings = src.circuitBuildings; if (Array.isArray(src.lakes)) out.lakes = src.lakes; }       // the Crystal Palace Circuit stands on its real hillside (see circuitGround.js)
   if (src.scenery === 'crystalpalace') out.scenery = 'crystalpalace';       // Crystal Palace's hill and the roads leading off it (see crystalPalaceScenery.js)
   { const sr = src.scenery === 'crystalpalace' ? normalizeSideRoads(src.sideRoads) : null; if (sr) out.sideRoads = sr; }      // the roads leading off (the editor shows them lighter and lets you move their points)
   if (['town', 'country', 'woods'].includes(src.setting)) out.setting = src.setting;      // what kind of place it is (the editor shows the tools and options that fit)
@@ -567,6 +568,7 @@ export class Track {
     if (this.def.blocks && this.def.blocks.length) { const y = this.py[0]; this.blocks = this.def.blocks.map((b) => ({ ...b, y: b.y ?? y, h: b.h ?? 14 })); }
     this.buildings = buildingLayout(this, GROUND_Y);                         // buildings placed in the editor (and the tunnels where they sit over the road)
     if (this.buildings.length) this.blocks = [...(this.blocks || []), ...buildingBlocks(this.buildings)];
+    if (this.terrain && this.def.circuitBuildings) { const cb = circuitBlocks(this.def, (x, z) => this.terrain(x, z)); this.blocks = [...(this.blocks || []), ...cb]; }      // the stadium and sports halls are solid
     if (this.ramps) { const rb = this._rampBlocks(); if (rb.length) this.blocks = [...(this.blocks || []), ...rb]; }      // ramps are solid: the sheer back of the lip and the sides will not let a car drive through
   }
 

@@ -4,7 +4,7 @@
 export const CRYSTAL_PALACE_CIRCUIT = {
  "name": "Crystal Palace Circuit",
  "width": 16,
- "walls": false,
+ "walls": true,
  "pavements": false,
  "setting": "country",
  "scenery": "palacecircuit",
@@ -2402,7 +2402,7 @@ export const CRYSTAL_PALACE_CIRCUIT = {
  "structures": [],
  "junctions": [],
  "sky": "day",
- "city": false,
+ "city": true,
  "defaultLaps": 5,
  "circuitBuildings": [
   {
@@ -2433,6 +2433,17 @@ export const CRYSTAL_PALACE_CIRCUIT = {
    "h": 10,
    "rot": 160,
    "name": "Indoor Courts"
+  }
+ ],
+ "lakes": [
+  {
+   "name": "Intermediate Lake",
+   "x": 160,
+   "z": -272,
+   "rx": 98,
+   "rz": 30,
+   "rot": 0,
+   "y": 11.9
   }
  ]
 };

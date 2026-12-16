@@ -3,6 +3,7 @@
 // The Crystal Palace itself burned down in 1936, so only its terraces, balustrades and steps are here. Layout follows the 1964 race programme (not to scale)
 // and the 1947-63 OS map; the buildings are our own models, not copies of any plan or photograph.
 import * as THREE from 'three';
+import { stadiumBase } from './circuitBlocks.js';
 
 class Solids {                                   // many boxes merged into one mesh, each with its own colour
   constructor() { this.P = []; this.N = []; this.C = []; this._g = new THREE.BoxGeometry(1, 1, 1).toNonIndexed(); this._m = new THREE.Matrix4(); this._q = new THREE.Quaternion(); this._c = new THREE.Color(); }
@@ -78,7 +79,7 @@ export function buildCircuitScenery(track) {
   // ---- the National Sports Centre (opened 1964): an oval stadium with raked stands and a roof on the main stand, floodlights, and the sports hall beside it
   for (const B of track.def.circuitBuildings || []) {
     if (B.kind === 'stadium') {
-      const rot = B.rot * Math.PI / 180, cr = Math.cos(rot), sr = Math.sin(rot), a0 = B.rx, b0 = B.rz, y0 = Math.max(gy(B.x, B.z), gy(B.x + a0 * cr, B.z - a0 * sr), gy(B.x - a0 * cr, B.z + a0 * sr), gy(B.x + b0 * sr, B.z + b0 * cr), gy(B.x - b0 * sr, B.z - b0 * cr)) + 0.3;
+      const rot = B.rot * Math.PI / 180, cr = Math.cos(rot), sr = Math.sin(rot), a0 = B.rx, b0 = B.rz, y0 = stadiumBase(B, gy);
       const N = 56;
       for (let tier = 0; tier < 7; tier++) for (let i = 0; i < N; i++) {
         const t = i / N * Math.PI * 2, tn = (i + 1) / N * Math.PI * 2, e = tier * 1.7, ax = a0 + 3 + e, bz = b0 + 3 + e;
@@ -103,5 +104,9 @@ export function buildCircuitScenery(track) {
     }
   }
   group.add(S.mesh());
+  for (const K of track.def.lakes || []) {                                                                  // the park's lakes: still water lying in the LiDAR's flat hollows
+    const m = new THREE.Mesh(new THREE.CircleGeometry(1, 48), new THREE.MeshStandardMaterial({ color: 0x3d6f82, roughness: 0.08, metalness: 0.3, transparent: true, opacity: 0.88, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
+    m.rotation.x = -Math.PI / 2; m.rotation.z = K.rot * Math.PI / 180; m.scale.set(K.rx, K.rz, 1); m.position.set(K.x, K.y, K.z); m.receiveShadow = true; m.frustumCulled = false; m.name = K.name; group.add(m);
+  }
   return group;
 }

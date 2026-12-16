@@ -21,3 +21,15 @@ test('Crystal Palace Circuit: real LiDAR heights, about 2.24 km lap, ground meet
     }
   }
 });
+
+test('Crystal Palace Circuit: barriers on, stadium and halls are solid, lake and skyline present', () => {
+  const t = new Track(makeTemplate('palacecircuit'));
+  assert.equal(t.def.walls, true);
+  assert.notEqual(t.def.city, false);
+  assert.ok(t.def.lakes && t.def.lakes.length >= 1, 'a lake');
+  const hall = t.def.circuitBuildings.find((b) => b.kind === 'hall');
+  const hit = (x, z) => t.blocks.some((b) => x > b.x0 && x < b.x1 && z > b.z0 && z < b.z1);
+  assert.ok(hit(hall.x, hall.z) || hit(hall.x + 2, hall.z + 2) || hit(hall.x + 4, hall.z), 'hall is solid');
+  const st = t.def.circuitBuildings.find((b) => b.kind === 'stadium'), r = st.rot * Math.PI / 180;
+  assert.ok(hit(st.x + (st.rx + 14) * Math.cos(r), st.z - (st.rx + 14) * Math.sin(r)), 'stadium stands are solid');
+});

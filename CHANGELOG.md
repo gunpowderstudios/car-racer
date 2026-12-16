@@ -2,6 +2,12 @@
 
 This file records notable user-facing changes. New entries go at the top.
 
+## v17.766 — Crystal Palace Circuit: barriers, solid buildings, lake
+
+- Crystal Palace Circuit now has barriers along the road and the distant London skyline.
+- The stadium stands and the sports halls are solid: you can crash into them.
+- Added Intermediate Lake, lying in the flat hollow the LiDAR shows north-east of the track.
+
 ## v17.765 — Version number by the cog
 
 - The version number now sits top right of the home page, just left of the settings cog (it was top left).
