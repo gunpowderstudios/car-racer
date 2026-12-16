@@ -2,6 +2,10 @@
 
 This file records notable user-facing changes. New entries go at the top.
 
+## v17.772 — New picture for the Crystal Palace Circuit page
+
+- The circuit's page picture and social card now show the finished track: stadium, Recreation Centre, Lodge, lake with the dinosaurs, the TV tower and the skyline. (Facebook and X keep old previews for a while; they can be refreshed with each site's sharing debugger.)
+
 ## v17.771 — Circuit: tidier stadium, Mini and clones by default
 
 - Crystal Palace Circuit: the stadium pitch now sits neatly inside the stands (grass no longer pokes out at the corners).
