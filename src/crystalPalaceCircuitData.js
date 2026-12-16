@@ -2392,42 +2392,6 @@ export const CRYSTAL_PALACE_CIRCUIT = {
    "h": 11.6
   },
   {
-   "type": "building",
-   "x": 17.0,
-   "z": 223.7,
-   "y": -0.1,
-   "w": 205,
-   "d": 209,
-   "h": 14,
-   "style": 3,
-   "rot": 160,
-   "name": "National Sports Centre"
-  },
-  {
-   "type": "building",
-   "x": 123.7,
-   "z": 14.4,
-   "y": -0.4,
-   "w": 82,
-   "d": 150,
-   "h": 12,
-   "style": 3,
-   "rot": 160,
-   "name": "Sports Hall"
-  },
-  {
-   "type": "building",
-   "x": 180.4,
-   "z": -80.5,
-   "y": 0.3,
-   "w": 102,
-   "d": 68,
-   "h": 10,
-   "style": 3,
-   "rot": 160,
-   "name": "Indoor Courts"
-  },
-  {
    "type": "tower",
    "x": -400.0,
    "z": -350.0,
@@ -2439,5 +2403,36 @@ export const CRYSTAL_PALACE_CIRCUIT = {
  "junctions": [],
  "sky": "day",
  "city": false,
- "defaultLaps": 5
+ "defaultLaps": 5,
+ "circuitBuildings": [
+  {
+   "kind": "stadium",
+   "x": 17.0,
+   "z": 223.7,
+   "rx": 62,
+   "rz": 44,
+   "rot": 160,
+   "name": "National Sports Centre stadium"
+  },
+  {
+   "kind": "hall",
+   "x": 123.7,
+   "z": 14.4,
+   "w": 82,
+   "d": 110,
+   "h": 12,
+   "rot": 160,
+   "name": "Sports Hall"
+  },
+  {
+   "kind": "hall",
+   "x": 180.4,
+   "z": -80.5,
+   "w": 80,
+   "d": 56,
+   "h": 10,
+   "rot": 160,
+   "name": "Indoor Courts"
+  }
+ ]
 };

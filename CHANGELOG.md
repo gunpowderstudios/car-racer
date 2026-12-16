@@ -2,6 +2,11 @@
 
 This file records notable user-facing changes. New entries go at the top.
 
+## v17.764 — Crystal Palace Circuit: stadium, terraces and pits
+
+- The circuit now has period scenery: the stone terrace, balustrade, steps and sphinxes along the Terrace Straight (the Palace itself burned in 1936, so it is not there), a roofed start-line grandstand, pit garages with a pit wall and timekeepers' box, a National Sports Centre stadium (opened 1964) with raked stands, main-stand roof and floodlights, two sports halls, spectator fencing and marshals' posts.
+- All of it is our own model, built from simple shapes; positions follow the old OS map and the 1964 programme and are approximate.
+
 ## v17.763 — Crystal Palace Circuit on its real hill
 
 - The Crystal Palace Circuit now follows the real ground: Environment Agency LiDAR heights (2018 bare-earth DTM, 1 m cells, Open Government Licence) are sampled for the road and for the hillside around it, so the road climbs and falls about 31 m over the lap, as the park does. The 219 m Crystal Palace TV tower stands on the ridge behind.

@@ -16,6 +16,7 @@ import { buildTrees } from './treeView.js';
 import { GetawayView } from './getawayView.js';
 import { buildCrystalPalaceView } from './crystalPalaceView.js';
 import { buildCircuitView } from './circuitView.js';
+import { buildCircuitScenery } from './circuitScenery.js';
 import { hillHeight, nearScenery, sideRoadsOf } from './crystalPalaceScenery.js';
 
 // Golden-hour look: a low sun (about 17 degrees up) from the side and a little behind, strong warm light, dark cool shadows, a hazy warm distance.
@@ -335,7 +336,7 @@ export class Stage {
 
     g.add(this._startLine(geo.start));
     if (track.def.scenery === 'crystalpalace') { const cp = buildCrystalPalaceView(track, this.ground.material.map, this.textures.road); g.add(cp.group); this.groundLevel = cp.groundLevel; }      // the town on its hill, with roads leading down it
-    if (track.def.scenery === 'palacecircuit') { const cv = buildCircuitView(track, this.ground.material.map); g.add(cv.group); this.groundLevel = cv.groundLevel; }      // the Crystal Palace Circuit's real hillside
+    if (track.def.scenery === 'palacecircuit') { const cv = buildCircuitView(track, this.ground.material.map); g.add(cv.group, buildCircuitScenery(track)); this.groundLevel = cv.groundLevel; }      // the Crystal Palace Circuit's real hillside
     g.add(this._scenery(track, geo));
     if (track.def.weeval || hasStuntProps(track.def)) this.weevalView = new WeevalView(track, g);          // Weeval Knievel: the buses, the bullseye and the barrier
     this.buildingsGroup = null;
