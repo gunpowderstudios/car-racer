@@ -81,3 +81,14 @@ test('Jaguar MK2: listed as a classic racer with separate named wheels, a profil
   const names = j.nodes.map((n) => n.name);
   for (const n of ['Wheel_FL', 'Wheel_FR', 'Wheel_RL', 'Wheel_RR']) assert.ok(names.includes(n), n);
 });
+
+test('Palace circuit: banner posts are solid, it starts on 2 laps, and picking Racing at the Palace starts in the Mini Cooper', () => {
+  const blocks = readFileSync(new URL('../src/circuitBlocks.js', import.meta.url), 'utf8');
+  assert.match(blocks, /export const BANNER_S = \[0\.14, 0\.47, 0\.76\]/);
+  assert.match(blocks, /banner posts are solid/);
+  assert.match(readFileSync(new URL('../src/circuitScenery.js', import.meta.url), 'utf8'), /BANNER_S\[i\]/);
+  assert.match(readFileSync(new URL('../src/crystalPalaceCircuitData.js', import.meta.url), 'utf8'), /"defaultLaps": 2,/);
+  const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
+  assert.ok(!main.includes("pickVehicle('lotus-cortina')"));
+  assert.ok(main.includes("pickVehicle('mini-cooper')"));
+});

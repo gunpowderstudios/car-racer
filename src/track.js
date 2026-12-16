@@ -568,7 +568,7 @@ export class Track {
     if (this.def.blocks && this.def.blocks.length) { const y = this.py[0]; this.blocks = this.def.blocks.map((b) => ({ ...b, y: b.y ?? y, h: b.h ?? 14 })); }
     this.buildings = buildingLayout(this, GROUND_Y);                         // buildings placed in the editor (and the tunnels where they sit over the road)
     if (this.buildings.length) this.blocks = [...(this.blocks || []), ...buildingBlocks(this.buildings)];
-    if (this.terrain && this.def.circuitBuildings) { const cb = circuitBlocks(this.def, (x, z) => this.terrain(x, z)); this.blocks = [...(this.blocks || []), ...cb]; }      // the stadium and sports halls are solid
+    if (this.terrain && this.def.circuitBuildings) { const cb = circuitBlocks(this.def, (x, z) => this.terrain(x, z), this); this.blocks = [...(this.blocks || []), ...cb]; }      // the stadium and sports halls are solid
     if (this.ramps) { const rb = this._rampBlocks(); if (rb.length) this.blocks = [...(this.blocks || []), ...rb]; }      // ramps are solid: the sheer back of the lip and the sides will not let a car drive through
   }
 

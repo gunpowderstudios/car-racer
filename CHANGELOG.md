@@ -2,6 +2,11 @@
 
 This file records notable user-facing changes. New entries go at the top.
 
+## v17.790
+- The three overhead banner posts on the Palace circuit are now solid: cars hit them instead of driving through (their positions are shared between the scenery and the collision code).
+- The circuit starts on 2 laps (was 5, which the game was limiting to 3 anyway).
+- Racing at the Palace now starts you in the Mini Cooper (it used to be the Lotus Cortina) when your selected car isn't a classic.
+
 ## v17.789
 - The original Crystal Palace town track is now called Crystal Palace Triangle. Its search page moves to /crystal-palace-triangle/ (new title, heading, description, picture text, sitemap entry and tracks index). The old /crystal-palace/ address stays as a no-index page that points to the new one, and old #crystal-palace links still open the track.
 - Not changed: Search Console (Tim handles it); the Palace Circuit page.

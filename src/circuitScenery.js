@@ -3,7 +3,7 @@
 // The Crystal Palace itself burned down in 1936, so only its terraces, balustrades and steps are here. Layout follows the 1964 race programme (not to scale)
 // and the 1947-63 OS map; the buildings are our own models, not copies of any plan or photograph.
 import * as THREE from 'three';
-import { stadiumBase } from './circuitBlocks.js';
+import { stadiumBase, BANNER_S } from './circuitBlocks.js';
 import { assetUrl } from './assetVersion.js';
 
 class Solids {                                   // many solids merged into one mesh, each with its own colour
@@ -181,7 +181,7 @@ export function buildCircuitScenery(track) {
       board(ad(ADS[(k * 7) % ADS.length]), BH * ASP, BH, a.x, a.y + 0.35, a.z, ix, iz, false);
     }
     ['dunlop-racing-tires', 'shell-x100', 'champion-spark-plugs'].forEach((name, i) => {                            // three banners over the track
-      const s = L * [0.14, 0.47, 0.76][i], c = at(s, 0), W = hw * 2 + 10, y0 = c.y + 5.6, H = 2.6, tex = ad(name, '#banner'), n = Math.max(1, Math.round(W / (H * ASP)));
+      const s = L * BANNER_S[i], c = at(s, 0), W = hw * 2 + 10, y0 = c.y + 5.6, H = 2.6, tex = ad(name, '#banner'), n = Math.max(1, Math.round(W / (H * ASP)));
       if (tex) { tex.repeat.x = n; }
       for (const sd of [-1, 1]) { const p = at(s, sd * (hw + 4.2)), gp = gy(p.x, p.z); S.box(p.x, gp - 0.5, p.z, 0.5, y0 - gp + H + 0.5, 0.5, 0, 0x77746c); }
       S.box(c.x, y0 - 0.5, c.z, 0.35, 0.5, W, Math.atan2(-c.fz, c.fx), 0x55524c);

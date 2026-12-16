@@ -1837,7 +1837,7 @@ function chooseTrack(d, blurb) {
   chosenDef = d; { const k = [...TEMPLATE_KEYS, 'apple', 'crystalpalace', 'palacecircuit'].find((x) => x !== 'random' && makeTemplate(x).name === d.name); if (k) setTrackAddress(k); else if (d.name === 'Got the hump' || /hump/i.test(d.name)) setHash('got-the-hump'); } window.__raceLaps?.syncFor?.(d);
   if (d.name === 'Crystal Palace Circuit' && !net) {                      // the 1960s circuit starts with a classic racer (the Lotus Cortina) and clones of it (you can change either afterwards)
     if (opts.mode !== 'jamboree') { opts.mode = 'jamboree'; store.set('cr.opts', opts); const md = $('opt-mode'); if (md) md.value = 'jamboree'; }      // (a Jamboree race: the rivals are a mixed field, here picked from the classic racers)
-    if (!selectedVehicle().classic) pickVehicle('lotus-cortina');
+    if (!selectedVehicle().classic) pickVehicle('mini-cooper');
   }
   let t; try { t = new Track(d); } catch { toast('That track could not be read.'); return; }
   if (!trackPreview) { try { trackPreview = new EditorPreview($('menu-track-canvas')); } catch { startDriving(d); return; } }
@@ -2003,7 +2003,7 @@ function bindMenu() {
   const demoDef = () => { const d = makeTemplate('oval'); d.demoDay = true; return d; };   // Demolition Day: always Deep Pan Pizza, Last One Standing
   if (home2) {                                                                              // the new home screen: a big button picks the game and shows its track behind the vehicle; PLAY starts it
     $('btn-play-now').onclick = () => homePick('btn-play-now', 'Quick Race', quickDef, startDriving);
-    $('btn-palace').onclick = () => { const cl = selectedVehicle().classic; homePick('btn-palace', 'Racing at the Palace', palaceDef, startDriving); setTrackAddress('palacecircuit'); if (!cl) pickVehicle('lotus-cortina'); };
+    $('btn-palace').onclick = () => { const cl = selectedVehicle().classic; homePick('btn-palace', 'Racing at the Palace', palaceDef, startDriving); setTrackAddress('palacecircuit'); if (!cl) pickVehicle('mini-cooper'); };
     $('btn-weeval').onclick = () => homePick('btn-weeval', 'Weeval Knievel', () => weevalDef(1), weevalGo);
     $('btn-demo').onclick = () => homePick('btn-demo', 'Demolition Day', demoDef, startDriving);
     $('home-play-go').onclick = () => { if (homeSel) { const { d, go } = homeSel; go(d); } };
@@ -2014,7 +2014,7 @@ function bindMenu() {
     setTimeout(() => { const g = document.querySelector('#menu-vehicle-choice .vgallery'), c = g?.querySelector('.vcard[aria-checked="true"]'); if (g && c) g.scrollLeft = Math.max(0, c.offsetLeft - 40); }, 800);      // (the chosen vehicle is in view)
   } else {
     $('btn-play-now').onclick = () => startDriving(quickDef());
-    $('btn-palace').onclick = () => { if (!selectedVehicle().classic) pickVehicle('lotus-cortina'); startDriving(palaceDef()); };
+    $('btn-palace').onclick = () => { if (!selectedVehicle().classic) pickVehicle('mini-cooper'); startDriving(palaceDef()); };
     $('btn-weeval').onclick = () => weevalGo(weevalDef(1));
     $('btn-demo').onclick = () => startDriving(demoDef());
   }

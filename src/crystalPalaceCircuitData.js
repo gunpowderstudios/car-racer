@@ -2369,7 +2369,7 @@ export const CRYSTAL_PALACE_CIRCUIT = {
  "junctions": [],
  "sky": "day",
  "city": false,
- "defaultLaps": 5,
+ "defaultLaps": 2,
  "circuitBuildings": [
   {
    "kind": "stadium",
