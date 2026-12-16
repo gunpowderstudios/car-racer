@@ -2,6 +2,10 @@
 
 This file records notable user-facing changes. New entries go at the top.
 
+## v17.778 — Palace button stripes
+
+- Racing at the Palace gets two slanted stripes on the left, blue and red, in the club colours.
+
 ## v17.777 — Racing at the Palace
 
 - The Race Day button on the home screen is now Racing at the Palace, with a little Crystal Palace tower on the right. Picking it loads the 1960s circuit behind the cars; PLAY goes straight into the race (Send in the clones, Lotus Cortina).
