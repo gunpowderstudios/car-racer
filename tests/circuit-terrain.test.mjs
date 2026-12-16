@@ -33,11 +33,3 @@ test('Crystal Palace Circuit: barriers on, stadium and halls are solid, lake and
   const st = t.def.circuitBuildings.find((b) => b.kind === 'stadium'), r = st.rot * Math.PI / 180;
   assert.ok(hit(st.x + (st.rx + 14) * Math.cos(r), st.z - (st.rx + 14) * Math.sin(r)), 'stadium stands are solid');
 });
-
-test('Crystal Palace Circuit: Victorian dinosaurs ring the lake and are solid', async () => {
-  const { dinoLayout } = await import('../src/circuitBlocks.js');
-  const t = new Track(makeTemplate('palacecircuit')), K = t.def.lakes[0], list = dinoLayout(K);
-  assert.ok(list.length >= 10);
-  const d = list[0];
-  assert.ok(t.blocks.some((b) => d.x > b.x0 && d.x < b.x1 && d.z > b.z0 && d.z < b.z1), 'a dinosaur is solid');
-});

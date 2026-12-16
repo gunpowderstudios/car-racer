@@ -3,7 +3,7 @@
 // The Crystal Palace itself burned down in 1936, so only its terraces, balustrades and steps are here. Layout follows the 1964 race programme (not to scale)
 // and the 1947-63 OS map; the buildings are our own models, not copies of any plan or photograph.
 import * as THREE from 'three';
-import { stadiumBase, dinoLayout } from './circuitBlocks.js';
+import { stadiumBase } from './circuitBlocks.js';
 
 class Solids {                                   // many boxes merged into one mesh, each with its own colour
   constructor() { this.P = []; this.N = []; this.C = []; this._g = new THREE.BoxGeometry(1, 1, 1).toNonIndexed(); this._m = new THREE.Matrix4(); this._q = new THREE.Quaternion(); this._c = new THREE.Color(); }
@@ -104,23 +104,6 @@ export function buildCircuitScenery(track) {
     }
   }
   group.add(S.mesh());
-  // ---- the Victorian dinosaurs: stylised, chunky sculptures in stone-green, as Hawkins built them in 1854 (with his famous mistakes: Iguanodon's thumb-horn on its nose, a four-legged Megalosaurus)
-  { const D = new Solids(), GREEN = 0x7d8b68, GREY = 0x8b8f84, SAND = 0x9b8f72, ROCK = 0x77746c;
-    const SK = { iguanodon: (P) => { P(0, 1.7, 0, 4.2, 2.0, 1.8, GREEN); P(2.7, 2.9, 0, 1.6, 1.0, 1.0, GREEN, 0.0, 0.25); P(3.5, 2.9, 0, 0.9, 0.6, 0.8, GREEN); P(3.9, 3.35, 0, 0.3, 0.45, 0.3, GREY); P(-0.6, 0, 0.6, 0.8, 1.7, 0.7, GREEN); P(-0.6, 0, -0.6, 0.8, 1.7, 0.7, GREEN); P(-3.0, 1.4, 0, 3.0, 0.9, 0.9, GREEN); P(-5.2, 1.0, 0, 2.4, 0.6, 0.6, GREEN); P(1.3, 0.9, 0.7, 0.5, 1.2, 0.5, GREEN); P(1.3, 0.9, -0.7, 0.5, 1.2, 0.5, GREEN); },
-      megalosaurus: (P) => { P(0, 1.3, 0, 4.8, 1.9, 2.0, SAND); P(3.0, 2.2, 0, 1.8, 1.1, 1.1, SAND, 0, 0.2); P(4.1, 2.2, 0, 1.2, 0.8, 1.0, 0x8c8062); for (const [x, z] of [[1.6, 0.9], [1.6, -0.9], [-1.6, 0.9], [-1.6, -0.9]]) P(x, 0, z, 0.8, 1.4, 0.7, SAND); P(-3.6, 1.1, 0, 3.4, 0.9, 0.8, SAND); P(-6, 0.9, 0, 1.8, 0.5, 0.5, SAND); },
-      hylaeosaurus: (P) => { P(0, 1.0, 0, 4.4, 1.5, 1.7, GREY); P(2.6, 1.6, 0, 1.3, 0.8, 0.8, GREY); for (const [x, z] of [[1.4, 0.8], [1.4, -0.8], [-1.4, 0.8], [-1.4, -0.8]]) P(x, 0, z, 0.6, 1.0, 0.6, GREY); P(-3.4, 0.8, 0, 3.0, 0.7, 0.7, GREY); for (let k = -4; k <= 2; k++) { P(k * 0.8 - 0.5, 2.4, 0.0, 0.18, 0.9, 0.18, 0xb6b29c); } },
-      ichthyosaur: (P) => { P(0, 0.5, 0, 4.8, 1.1, 1.3, 0x59707a); P(2.9, 0.6, 0, 2.2, 0.5, 0.45, 0x59707a); P(-3.1, 0.9, 0, 1.8, 0.7, 0.4, 0x59707a); P(-4.3, 1.1, 0, 0.5, 1.8, 0.3, 0x59707a); P(0.6, 0.8, 1.0, 1.4, 0.2, 0.9, 0x59707a); P(0.6, 0.8, -1.0, 1.4, 0.2, 0.9, 0x59707a); P(0.6, 1.5, 0, 0.9, 0.7, 0.2, 0x59707a); },
-      plesiosaur: (P) => { P(0, 0.7, 0, 3.4, 1.2, 1.6, 0x6e7e62); P(-2.3, 0.6, 0, 1.8, 0.5, 0.5, 0x6e7e62); for (let k = 0; k < 5; k++) P(1.8 + k * 0.35, 1.2 + k * 0.7 + (k > 3 ? 0.3 : 0), 0, 0.7, 1.0, 0.5, 0x6e7e62); P(3.5, 5.0, 0, 1.0, 0.5, 0.5, 0x6e7e62); P(0.5, 0.5, 1.2, 1.6, 0.2, 0.8, 0x6e7e62); P(0.5, 0.5, -1.2, 1.6, 0.2, 0.8, 0x6e7e62); },
-      pterodactyl: (P) => { P(0, 0, 0, 2.6, 0.8, 2.2, ROCK); P(0, 0.8, 0, 0.8, 1.3, 0.6, 0x7b6a58); P(0.3, 2.0, 0, 0.5, 0.45, 0.4, 0x7b6a58); P(1.2, 2.1, 0, 1.4, 0.18, 0.2, 0x7b6a58); P(0, 1.7, 1.2, 0.7, 0.1, 1.9, 0x6a5b4b, 0, 0.5); P(0, 1.7, -1.2, 0.7, 0.1, 1.9, 0x6a5b4b, 0, -0.5); },
-      megaloceros: (P) => { P(0, 1.5, 0, 2.6, 1.2, 0.9, 0x8d6a48); P(1.6, 2.3, 0, 0.9, 0.8, 0.5, 0x8d6a48, 0, 0.4); P(2.3, 3.0, 0, 0.6, 0.5, 0.4, 0x8d6a48); for (const [x, z] of [[0.9, 0.3], [0.9, -0.3], [-0.9, 0.3], [-0.9, -0.3]]) P(x, 0, z, 0.25, 1.6, 0.25, 0x6f5238); P(2.2, 3.5, 0, 0.2, 0.2, 2.6, 0xc8bda2); P(2.0, 3.9, 1.3, 0.2, 0.5, 0.2, 0xc8bda2); P(2.0, 3.9, -1.3, 0.2, 0.5, 0.2, 0xc8bda2); } };
-    for (const d of D.list = dinoLayout((track.def.lakes || [])[0] || { x: 0, z: 0, rx: 0, rz: 0 })) {
-      if (!(track.def.lakes || []).length) break;
-      const y0 = gy(d.x, d.z) - 0.1, c = Math.cos(d.yaw), sn = Math.sin(d.yaw);
-      D.box(d.x, y0 - 0.3, d.z, 6.2 * d.s, 0.5 * d.s + 0.3, 3.4 * d.s, d.yaw, 0x8a8678);            // a rough stone base
-      SK[d.t]((lx, ly, lz, sx, sy, sz, hex, _u, tilt = 0) => D.box(d.x + (lx * c + lz * sn) * d.s, y0 + 0.4 * d.s + ly * d.s, d.z + (-lx * sn + lz * c) * d.s, sx * d.s, sy * d.s, sz * d.s, d.yaw, hex, tilt));
-    }
-    group.add(D.mesh()); }
-
   for (const K of track.def.lakes || []) {                                                                  // the park's lakes: still water lying in the LiDAR's flat hollows
     const m = new THREE.Mesh(new THREE.CircleGeometry(1, 48), new THREE.MeshStandardMaterial({ color: 0x3d6f82, roughness: 0.08, metalness: 0.3, transparent: true, opacity: 0.88, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
     m.rotation.x = -Math.PI / 2; m.rotation.z = K.rot * Math.PI / 180; m.scale.set(K.rx, K.rz, 1); m.position.set(K.x, K.y, K.z); m.receiveShadow = true; m.frustumCulled = false; m.name = K.name; group.add(m);

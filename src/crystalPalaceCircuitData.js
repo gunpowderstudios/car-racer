@@ -1056,6 +1056,13 @@ export const CRYSTAL_PALACE_CIRCUIT = {
   },
   {
    "type": "tree",
+   "x": 210.6,
+   "z": -252.6,
+   "y": 11.1,
+   "h": 9.0
+  },
+  {
+   "type": "tree",
    "x": -218.1,
    "z": 306.1,
    "y": 13.85,
@@ -1116,6 +1123,20 @@ export const CRYSTAL_PALACE_CIRCUIT = {
    "z": -231.8,
    "y": 14.81,
    "h": 9.3
+  },
+  {
+   "type": "tree",
+   "x": 85.3,
+   "z": -261.7,
+   "y": 11.7,
+   "h": 10.4
+  },
+  {
+   "type": "tree",
+   "x": 92.0,
+   "z": -251.2,
+   "y": 11.7,
+   "h": 8.8
   },
   {
    "type": "tree",
@@ -1539,6 +1560,13 @@ export const CRYSTAL_PALACE_CIRCUIT = {
   },
   {
    "type": "tree",
+   "x": 179.8,
+   "z": -250.0,
+   "y": 11.73,
+   "h": 10.9
+  },
+  {
+   "type": "tree",
    "x": -172.9,
    "z": -368.7,
    "y": 25.95,
@@ -1725,6 +1753,13 @@ export const CRYSTAL_PALACE_CIRCUIT = {
    "z": -306.6,
    "y": 12.59,
    "h": 11.0
+  },
+  {
+   "type": "tree",
+   "x": 226.1,
+   "z": -262.8,
+   "y": 11.48,
+   "h": 12.1
   },
   {
    "type": "tree",
