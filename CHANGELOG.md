@@ -2,6 +2,14 @@
 
 This file records notable user-facing changes. New entries go at the top.
 
+## v17.775 — Crystal Palace Circuit: terraces, banners, adverts
+
+- The old Crystal Palace terraces (all that is left of its base) stand where Tim marked them behind the start: a long arcaded wall with balustrade, piers and urns, broad steps and a statue. Solid.
+- Three banners now cross the track on posts (The Motor, Castrol, Gunpowder Studios Games) and colour advertising boards stand along the barriers.
+- Dinosaurs are half the size and rounded off; their bases are round.
+- The green pitch is gone from the stadium.
+- Tim's revised track file is in (his boxes now three rows high).
+
 ## v17.774 — Circuit: background buildings off
 
 - Crystal Palace Circuit: the distant skyline of tall buildings is switched off for now.

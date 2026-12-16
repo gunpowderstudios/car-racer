@@ -2361,7 +2361,8 @@ export const CRYSTAL_PALACE_CIRCUIT = {
    "x": -247.29,
    "z": 6.52,
    "y": 19.07,
-   "rot": 65
+   "rot": 65,
+   "rows": 3
   }
  ],
  "structures": [],
@@ -2406,6 +2407,16 @@ export const CRYSTAL_PALACE_CIRCUIT = {
    "side": 14,
    "h": 39,
    "name": "The Lodge"
+  },
+  {
+   "kind": "terrace",
+   "x": -265.86,
+   "z": -137.68,
+   "w": 120,
+   "d": 38,
+   "h": 7,
+   "rot": 65,
+   "name": "Crystal Palace terraces"
   }
  ],
  "lakes": [
@@ -2425,98 +2436,98 @@ export const CRYSTAL_PALACE_CIRCUIT = {
    "x": 212.7,
    "z": -278.7,
    "yaw": -3.579,
-   "s": 2.4
+   "s": 1.2
   },
   {
    "t": "megalosaurus",
    "x": 195,
    "z": -296.7,
    "yaw": -2.873,
-   "s": 2.72
+   "s": 1.36
   },
   {
    "t": "hylaeosaurus",
    "x": 158.4,
    "z": -308.8,
    "yaw": -2.039,
-   "s": 2.24
+   "s": 1.12
   },
   {
    "t": "ichthyosaur",
    "x": 112.4,
    "z": -315.8,
    "yaw": -2.238,
-   "s": 2.4
+   "s": 1.2
   },
   {
    "t": "plesiosaur",
    "x": 64.8,
    "z": -311,
    "yaw": -0.771,
-   "s": 2.4
+   "s": 1.2
   },
   {
    "t": "pterodactyl",
    "x": 23.9,
    "z": -301.5,
    "yaw": 0.151,
-   "s": 1.92
+   "s": 0.96
   },
   {
    "t": "megaloceros",
    "x": 1.1,
    "z": -284.2,
    "yaw": -0.617,
-   "s": 2.24
+   "s": 1.12
   },
   {
    "t": "iguanodon",
    "x": -2.7,
    "z": -265.3,
    "yaw": 0.062,
-   "s": 2.56
+   "s": 1.28
   },
   {
    "t": "plesiosaur",
    "x": 15.1,
    "z": -247.3,
    "yaw": 0.768,
-   "s": 2.24
+   "s": 1.12
   },
   {
    "t": "ichthyosaur",
    "x": 51.6,
    "z": -235.2,
    "yaw": 0.103,
-   "s": 2.4
+   "s": 1.2
   },
   {
    "t": "megalosaurus",
    "x": 97.6,
    "z": -228.2,
    "yaw": 1.403,
-   "s": 2.56
+   "s": 1.28
   },
   {
    "t": "megaloceros",
    "x": 145.2,
    "z": -233,
    "yaw": 2.871,
-   "s": 2.24
+   "s": 1.12
   },
   {
    "t": "hylaeosaurus",
    "x": 186.1,
    "z": -242.4,
    "yaw": 2.292,
-   "s": 2.4
+   "s": 1.2
   },
   {
    "t": "pterodactyl",
    "x": 208.9,
    "z": -259.8,
    "yaw": 3.024,
-   "s": 1.92
+   "s": 0.96
   }
  ]
 };

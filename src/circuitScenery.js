@@ -5,16 +5,23 @@
 import * as THREE from 'three';
 import { stadiumBase } from './circuitBlocks.js';
 
-class Solids {                                   // many boxes merged into one mesh, each with its own colour
-  constructor() { this.P = []; this.N = []; this.C = []; this._g = new THREE.BoxGeometry(1, 1, 1).toNonIndexed(); this._m = new THREE.Matrix4(); this._q = new THREE.Quaternion(); this._c = new THREE.Color(); }
-  box(x, y, z, sx, sy, sz, ry, hex, tiltX = 0) {                 // (x, y, z) is the centre of the bottom face
-    const m = this._m.compose(new THREE.Vector3(x, y + sy / 2, z), this._q.setFromEuler(new THREE.Euler(tiltX, ry || 0, 0, 'YXZ')), new THREE.Vector3(sx, sy, sz));
-    const p = this._g.attributes.position, n = this._g.attributes.normal, nm = new THREE.Matrix3().getNormalMatrix(m), v = new THREE.Vector3(); this._c.set(hex);
+class Solids {                                   // many solids merged into one mesh, each with its own colour
+  constructor() { this.P = []; this.N = []; this.C = []; this._box = new THREE.BoxGeometry(1, 1, 1).toNonIndexed(); this._ball = new THREE.SphereGeometry(0.5, 14, 9).toNonIndexed(); this._cyl = new THREE.CylinderGeometry(0.5, 0.5, 1, 14).toNonIndexed(); this._q = new THREE.Quaternion(); this._c = new THREE.Color(); }
+  _add(g, m, hex) {
+    const p = g.attributes.position, n = g.attributes.normal, nm = new THREE.Matrix3().getNormalMatrix(m), v = new THREE.Vector3(); this._c.set(hex);
     for (let i = 0; i < p.count; i++) {
       v.fromBufferAttribute(p, i).applyMatrix4(m); this.P.push(v.x, v.y, v.z);
       v.fromBufferAttribute(n, i).applyMatrix3(nm).normalize(); this.N.push(v.x, v.y, v.z);
       this.C.push(this._c.r, this._c.g, this._c.b);
     }
+  }
+  _m(x, y, z, sx, sy, sz, ry, tiltX = 0) { return new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(tiltX, ry || 0, 0, 'YXZ')), new THREE.Vector3(sx, sy, sz)); }
+  box(x, y, z, sx, sy, sz, ry, hex, tiltX = 0) { this._add(this._box, this._m(x, y + sy / 2, z, sx, sy, sz, ry, tiltX), hex); }                 // (x, y, z) is the centre of the bottom face
+  ball(x, y, z, sx, sy, sz, ry, hex, tiltX = 0) { this._add(this._ball, this._m(x, y + sy / 2, z, sx, sy, sz, ry, tiltX), hex); }                // a rounded ellipsoid filling the same box
+  cyl(x, y, z, sx, sy, sz, ry, hex) { this._add(this._cyl, this._m(x, y + sy / 2, z, sx, sy, sz, ry), hex); }                                       // an upright round post or drum
+  archHead(x, y, z, r, th, ry, hex) {                                                                                                                // a half-round arch top: a drum lying on its side, facing along the local z axis
+    const q = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, ry, 0)).multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.PI / 2, 0, 0)));
+    this._add(this._cyl, new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), q, new THREE.Vector3(r * 2, th, r * 2)), hex);
   }
   mesh() {
     const g = new THREE.BufferGeometry();
@@ -89,7 +96,6 @@ export function buildCircuitScenery(track) {
         const seg = Math.hypot(ax * Math.sin(t), bz * Math.cos(t)) * (tn - t) + 0.8;
         { const gb = Math.min(gy(px, pz) - 2, y0 - 1), top = y0 + tier * 0.55 + 0.6; S.box(px, gb, pz, seg, top - gb, 1.9, ang + Math.PI, tier % 2 ? 0x8a9aa8 : (i % 8 < 4 ? 0xc8574a : 0xb4b8bc)); }
       }
-      S.box(B.x, y0 - 3, B.z, a0 * 1.5, 3, b0 * 1.5, rot, 0x5f8a45);                                    // the pitch
       const ox = B.x + (-b0 - 13) * -sr, oz = B.z - (-b0 - 13) * cr;                                         // the roofed main stand on one long side
       S.box(ox, y0 + 7.5, oz, a0 * 1.7, 0.4, 11, rot, WHITE);
       for (let k = -3; k <= 3; k++) { const px = ox + k * a0 * 0.26 * cr, pz = oz - k * a0 * 0.26 * -sr * 0; S.box(B.x + k * a0 * 0.26 * cr - (-b0 - 18) * -sr, y0, B.z - k * a0 * 0.26 * sr - (-b0 - 18) * cr, 0.5, 5.4, 0.5, 0, DARK); void px; void pz; }
@@ -106,6 +112,26 @@ export function buildCircuitScenery(track) {
       }
       S.box(B.x, y0, B.z, sd * 1.35, B.h, sd * 1.35, 0.3, 0x7a4e2c); S.box(B.x, y0 + B.h - 0.5, B.z, sd * 1.7, 0.5, sd * 1.7, 0.3, 0x8a5a35);
       S.box(B.x, y0 + B.h, B.z, sd * 1.2, 3, sd * 1.0, 0.4, 0x6f7479);
+    } else if (B.kind === 'terrace') {                                                                        // the Crystal Palace's own terraces, all that is left of its base: a long raised platform with an arcaded front wall, a balustrade with piers and urns, a flight of steps and a statue
+      const rot = B.rot * Math.PI / 180, cr = Math.cos(rot), sr = Math.sin(rot), W = B.w, Dp = B.d, H = B.h || 7;
+      const P = (u, v) => [B.x + u * cr + v * sr, B.z - u * sr + v * cr];                                      // (u along the terrace, v across it: +v is the face that looks at the track)
+      let lo = 1e9, hi = -1e9; for (const u of [-W / 2, 0, W / 2]) for (const v of [-Dp / 2, 0, Dp / 2]) { const [x, z] = P(u, v), g = gy(x, z); lo = Math.min(lo, g); hi = Math.max(hi, g); }
+      const base = lo - 1.5, top = Math.max(hi + 0.3, lo + H), tall = top - base, SAND = 0xc9c0a4, SAND2 = 0xdad2b8, DEEP = 0x4a4636, IVY = 0x4f6b3c;
+      S.box(B.x, base, B.z, W, tall, Dp, rot, SAND);                                                           // the platform
+      S.box(B.x, top, B.z, W - 1, 0.25, Dp - 1, rot, 0x7f9a58);                                                // its grass top
+      const bay = 5.2, nb = Math.floor(W / bay), fv = Dp / 2;
+      for (let k = 0; k < nb; k++) {                                                                           // blind arches in the front wall, between plain piers
+        const u = -W / 2 + bay * (k + 0.5), [ax, az] = P(u, fv + 0.05), ah = Math.min(tall - 2.4, 4.6), ay = Math.max(base, lo) + 0.1;
+        S.box(ax, ay, az, bay - 1.5, ah - 1.5, 0.3, rot, DEEP);
+        S.archHead(ax, ay + ah - 1.5, az, (bay - 1.5) / 2, 0.3, rot, DEEP);
+        if (k % 3 === 1) S.box(ax + (k % 2 ? 0.8 : -0.8) * cr, ay + 0.2, az - (k % 2 ? 0.8 : -0.8) * sr, 1.8, 2.2, 0.5, rot, IVY);           // ivy that has crept in
+      }
+      for (let k = 0; k <= nb; k++) { const [px, pz] = P(-W / 2 + bay * k, fv - 0.2); S.box(px, base, pz, 1.1, tall + 0.2, 0.9, rot, SAND2); }       // the piers
+      { const [cx, cz] = P(0, fv - 0.1); S.box(cx, top - 0.5, cz, W + 0.4, 0.5, 1.2, rot, SAND2); }                                              // the cornice
+      for (let k = 0; k < nb * 2; k++) { const [bx, bz] = P(-W / 2 + bay / 2 * (k + 0.5), fv - 0.5); S.box(bx, top, bz, bay / 2 - 0.2, 0.9, 0.35, rot, SAND2); }                        // balustrade
+      for (let k = 0; k <= nb; k++) { const [px, pz] = P(-W / 2 + bay * k, fv - 0.5); S.box(px, top, pz, 0.7, 1.6, 0.7, rot, SAND2); S.ball(px, top + 1.6, pz, 0.75, 0.9, 0.75, rot, SAND); }   // piers with urns
+      for (let k = 0; k < 7; k++) { const [sx2, sz2] = P(0, fv + 0.4 + (6 - k) * 0.9); S.box(sx2, base, sz2, 9, Math.max(0.3, tall * (k + 1) / 7 - 0.6), 0.9, rot, SAND2); }       // the broad steps up to the middle
+      { const [qx, qz] = P(-W / 4, fv + 3.4); S.box(qx, Math.max(base, gy(qx, qz)) - 0.2, qz, 1.8, 1.6, 1.8, rot, SAND2); S.cyl(qx, Math.max(base, gy(qx, qz)) + 1.4, qz, 0.8, 2.6, 0.8, rot, 0xb8b4a6); S.ball(qx, Math.max(base, gy(qx, qz)) + 4.0, qz, 0.75, 0.9, 0.75, rot, 0xb8b4a6); }   // a statue on its plinth
     } else if (B.kind === 'nrc') {                                                                            // the National Recreation Centre (1954-64, Grade II* listed): glazed halls under an exposed concrete frame and a big overhanging roof lined in teak
       const rot = B.rot * Math.PI / 180, cr = Math.cos(rot), sr = Math.sin(rot), y0 = gy(B.x, B.z) - 0.5;
       const P = (u, v) => [B.x + u * cr + v * sr, B.z - u * sr + v * cr];
@@ -122,6 +148,62 @@ export function buildCircuitScenery(track) {
       S.box(B.x, y0 + B.h + 0.5, B.z, B.w * 0.9, 1.8, B.d * 0.3, rot, 0xa7b4b8);                              // a long clerestory strip along the roof
     }
   }
+
+  // ---- period advertising (in colour): boards along the barriers and three banners carried over the track on posts
+  const ad = (kind) => {                                                         // a picture drawn on the fly: lettering of our own, in period colours
+    if (typeof document === 'undefined') return null;
+    const big = kind === 'banner-motor' || kind === 'banner-castrol' || kind === 'banner-gunpowder', c = document.createElement('canvas'); c.width = big ? 2048 : 1024; c.height = big ? 230 : 300;
+    const g = c.getContext('2d'), w = c.width, h = c.height; g.textAlign = 'center'; g.textBaseline = 'middle';
+    const text = (t, x, y, px, col, font = 'Impact, "Arial Black", sans-serif', ls = 0, style = '') => { g.font = `${style} ${px}px ${font}`; g.fillStyle = col; if ('letterSpacing' in g) g.letterSpacing = `${ls}px`; g.fillText(t, x, y); };
+    if (kind === 'banner-motor') {
+      g.fillStyle = '#f1eee2'; g.fillRect(0, 0, w, h);
+      for (const x0 of [0, w / 2]) {
+        text('The Motor', x0 + w * 0.17, h * 0.52, h * 0.62, '#b5342a', 'Georgia, "Times New Roman", serif', 0, 'italic 900');
+        g.fillStyle = '#111'; g.beginPath(); g.arc(x0 + w * 0.43, h / 2, h * 0.42, 0, Math.PI * 2); g.fill();
+        ['FOR THE', 'BEST REPORTS', 'AND PICTURES'].forEach((t, i) => text(t, x0 + w * 0.43, h * (0.27 + i * 0.23), h * 0.15, '#fff'));
+      }
+    } else if (kind === 'banner-castrol') {
+      g.fillStyle = '#0b6b34'; g.fillRect(0, 0, w, h); g.fillStyle = '#d6202a'; g.fillRect(0, h * 0.86, w, h * 0.14); g.fillStyle = '#fff'; g.fillRect(0, h * 0.82, w, h * 0.04);
+      for (const x0 of [0, w / 2]) { text('CASTROL', x0 + w * 0.17, h * 0.42, h * 0.52, '#fff', undefined, 6); text('MOTOR OIL', x0 + w * 0.4, h * 0.42, h * 0.27, '#f4d23c'); }
+    } else if (kind === 'banner-gunpowder') {
+      g.fillStyle = '#f2b233'; g.fillRect(0, 0, w, h); g.fillStyle = '#1d1a17'; g.fillRect(0, 0, w, h * 0.1); g.fillRect(0, h * 0.9, w, h * 0.1);
+      for (const x0 of [0, w / 2]) { text('GUNPOWDER STUDIOS', x0 + w * 0.25, h * 0.42, h * 0.36, '#1d1a17', undefined, 3); text('GAMES', x0 + w * 0.25, h * 0.76, h * 0.2, '#1d1a17', undefined, 14); }
+    } else if (kind === 'avon') {
+      g.fillStyle = '#f4c20d'; g.fillRect(0, 0, w, h); g.fillStyle = '#16140f'; g.fillRect(0, 0, w, h * 0.08); g.fillRect(0, h * 0.92, w, h * 0.08);
+      text('AVON', w * 0.3, h * 0.5, h * 0.62, '#b5121b', undefined, 4); text('TYRES', w * 0.72, h * 0.5, h * 0.5, '#16140f', undefined, 4);
+    } else if (kind === 'castrol') {
+      g.fillStyle = '#0b6b34'; g.fillRect(0, 0, w, h); g.fillStyle = '#fff'; g.fillRect(0, h * 0.84, w, h * 0.04); g.fillStyle = '#d6202a'; g.fillRect(0, h * 0.88, w, h * 0.12);
+      text('CASTROL', w / 2, h * 0.45, h * 0.58, '#fff', undefined, 6);
+    } else if (kind === 'motor') {
+      g.fillStyle = '#f1eee2'; g.fillRect(0, 0, w, h); text('The Motor', w * 0.36, h * 0.52, h * 0.66, '#b5342a', 'Georgia, "Times New Roman", serif', 0, 'italic 900');
+      g.fillStyle = '#111'; g.beginPath(); g.arc(w * 0.8, h / 2, h * 0.4, 0, Math.PI * 2); g.fill(); ['BEST', 'REPORTS', '& PICTURES'].forEach((t, i) => text(t, w * 0.8, h * (0.3 + i * 0.2), h * 0.13, '#fff'));
+    } else {
+      g.fillStyle = '#e8701a'; g.fillRect(0, 0, w, h); g.fillStyle = '#16140f'; g.fillRect(0, 0, w, h * 0.08); g.fillRect(0, h * 0.92, w, h * 0.08);
+      text('GUNPOWDER', w / 2, h * 0.34, h * 0.36, '#16140f', undefined, 5); text('GAMES', w / 2, h * 0.7, h * 0.32, '#fff6dc', undefined, 10);
+    }
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
+  };
+  const flat = new THREE.Group(); flat.name = 'circuit-adverts';
+  const board = (tex, wd, ht, x, y, z, nx, nz, both) => {                         // a picture board standing at (x, y bottom, z) facing along (nx, nz)
+    const m = new THREE.MeshBasicMaterial(tex ? { map: tex } : { color: 0xdddddd }), geo = new THREE.PlaneGeometry(wd, ht);
+    const a = new THREE.Mesh(geo, m); a.position.set(x, y + ht / 2, z); a.rotation.y = Math.atan2(nx, nz); a.frustumCulled = false; flat.add(a);
+    if (both) { const b = new THREE.Mesh(geo, m); b.position.set(x - nx * 0.05, y + ht / 2, z - nz * 0.05); b.rotation.y = Math.atan2(-nx, -nz); b.frustumCulled = false; flat.add(b); }
+  };
+  { const kinds = ['avon', 'castrol', 'motor', 'gunpowder'], tex = kinds.map(ad), skip = (s) => s > L - 90 || s < 40;
+    for (let s = 60, k = 0; s < L - 60; s += 70, k++) {
+      if (skip(s)) continue;
+      const sd = k % 2 ? 1 : -1, a = at(s, sd * (hw + 0.5)), f = at(s, 0), ix = -sd * (-f.fz), iz = -sd * f.fx;          // (facing the road)
+      board(tex[k % 4], 6, 1.9, a.x, a.y + 0.35, a.z, ix, iz, false);
+    }
+    const bt = ['banner-motor', 'banner-castrol', 'banner-gunpowder'].map(ad);
+    [0.14, 0.47, 0.76].forEach((fr, i) => {                                                                          // three banners over the track
+      const s = L * fr, c = at(s, 0), W = hw * 2 + 10, y0 = c.y + 5.6, H = 2.6;
+      for (const sd of [-1, 1]) { const p = at(s, sd * (hw + 4.2)), gp = gy(p.x, p.z); S.box(p.x, gp - 0.5, p.z, 0.5, y0 - gp + H + 0.5, 0.5, 0, 0x77746c); }
+      S.box(c.x, y0 - 0.5, c.z, 0.35, 0.5, W, Math.atan2(-c.fz, c.fx) + Math.PI / 2 - Math.PI / 2, 0x55524c);
+      board(bt[i], W, H, c.x, y0, c.z, c.fx, c.fz, true);
+    });
+  }
+  group.add(flat);
   group.add(S.mesh());
   // ---- the Victorian dinosaurs: stylised, chunky sculptures in stone-green, as Hawkins built them in 1854 (with his famous mistakes: Iguanodon's thumb-horn on its nose, a four-legged Megalosaurus)
   { const D = new Solids(), GREEN = 0x7d8b68, GREY = 0x8b8f84, SAND = 0x9b8f72, ROCK = 0x77746c;
@@ -134,8 +216,9 @@ export function buildCircuitScenery(track) {
       megaloceros: (P) => { P(0, 1.5, 0, 2.6, 1.2, 0.9, 0x8d6a48); P(1.6, 2.3, 0, 0.9, 0.8, 0.5, 0x8d6a48, 0, 0.4); P(2.3, 3.0, 0, 0.6, 0.5, 0.4, 0x8d6a48); for (const [x, z] of [[0.9, 0.3], [0.9, -0.3], [-0.9, 0.3], [-0.9, -0.3]]) P(x, 0, z, 0.25, 1.6, 0.25, 0x6f5238); P(2.2, 3.5, 0, 0.2, 0.2, 2.6, 0xc8bda2); P(2.0, 3.9, 1.3, 0.2, 0.5, 0.2, 0xc8bda2); P(2.0, 3.9, -1.3, 0.2, 0.5, 0.2, 0xc8bda2); } };
     for (const d of track.def.dinosaurs || []) {
       const y0 = gy(d.x, d.z) - 0.1, c = Math.cos(d.yaw), sn = Math.sin(d.yaw);
-      D.box(d.x, y0 - 0.3, d.z, 6.2 * d.s, 0.5 * d.s + 0.3, 3.4 * d.s, d.yaw, 0x8a8678);            // a rough stone base
-      SK[d.t]((lx, ly, lz, sx, sy, sz, hex, _u, tilt = 0) => D.box(d.x + (lx * c + lz * sn) * d.s, y0 + 0.4 * d.s + ly * d.s, d.z + (-lx * sn + lz * c) * d.s, sx * d.s, sy * d.s, sz * d.s, d.yaw, hex, tilt));
+      D.cyl(d.x, y0 - 0.3, d.z, 6.4 * d.s, 0.5 * d.s + 0.3, 4.0 * d.s, d.yaw, 0x8a8678);            // a round rough stone base
+      SK[d.t]((lx, ly, lz, sx, sy, sz, hex, _u, tilt = 0) => { const thin = Math.min(sx, sy, sz) < 0.36, f = thin ? D.box : D.ball, k = thin ? 1 : 1.18;      // (chunky parts are rounded off; thin spines, horns, antlers and wings stay flat)
+        f.call(D, d.x + (lx * c + lz * sn) * d.s, y0 + 0.4 * d.s + ly * d.s - (thin ? 0 : sy * (k - 1) / 2 * d.s), d.z + (-lx * sn + lz * c) * d.s, sx * d.s * (thin ? 1 : k), sy * d.s * (thin ? 1 : k), sz * d.s * (thin ? 1 : k), d.yaw, hex, tilt); });
     }
     group.add(D.mesh()); }
 

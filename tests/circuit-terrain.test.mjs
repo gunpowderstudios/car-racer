@@ -52,3 +52,12 @@ test('Crystal Palace Circuit: the lake and the dinosaurs keep well clear of the 
   for (const d of t.def.dinosaurs) assert.ok(dist(d.x, d.z) > 25, 'dinosaur near road');
   for (const kind of ['nrc', 'lodge']) { const b = t.def.circuitBuildings.find((x) => x.kind === kind); assert.ok(b, kind); assert.ok(t.blocks.some((k) => b.x > k.x0 && b.x < k.x1 && b.z > k.z0 && b.z < k.z1), kind + ' solid'); }
 });
+
+test('Crystal Palace Circuit: the old terraces are a solid building where Tim marked them, and the dinosaurs are small', () => {
+  const t = new Track(makeTemplate('palacecircuit'));
+  const b = t.def.circuitBuildings.find((x) => x.kind === 'terrace'); assert.ok(b, 'terrace');
+  assert.equal(b.w, 120); assert.ok(t.blocks.some((k) => Math.abs((k.x0 + k.x1) / 2 - b.x) < 8 && Math.abs((k.z0 + k.z1) / 2 - b.z) < 8), 'terrace solid');
+  assert.ok(!t.def.props.some((p) => p.type === 'building'), 'the marker box is gone');
+  assert.ok(t.def.dinosaurs.every((d) => d.s < 1.5), 'dinosaurs are half size');
+  assert.ok(t.def.props.some((p) => p.type === 'boxes'), 'boxes kept');
+});
