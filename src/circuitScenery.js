@@ -4,6 +4,7 @@
 // and the 1947-63 OS map; the buildings are our own models, not copies of any plan or photograph.
 import * as THREE from 'three';
 import { stadiumBase } from './circuitBlocks.js';
+import { assetUrl } from './assetVersion.js';
 
 class Solids {                                   // many solids merged into one mesh, each with its own colour
   constructor() { this.P = []; this.N = []; this.C = []; this._box = new THREE.BoxGeometry(1, 1, 1).toNonIndexed(); this._ball = new THREE.SphereGeometry(0.5, 14, 9).toNonIndexed(); this._cyl = new THREE.CylinderGeometry(0.5, 0.5, 1, 14).toNonIndexed(); this._q = new THREE.Quaternion(); this._c = new THREE.Color(); }
@@ -149,39 +150,13 @@ export function buildCircuitScenery(track) {
     }
   }
 
-  // ---- period advertising (in colour): boards along the barriers and three banners carried over the track on posts
-  const ad = (kind) => {                                                         // a picture drawn on the fly: lettering of our own, in period colours
+  // ---- period advertising: Tim's real 1960s racing-programme boards (img/ads), along both sides of the track and as banners carried over it on posts
+  const ADS = ['autolite', 'bardahl', 'bell-helmets', 'borg-warner', 'champion-spark-plugs', 'da-engine-oil', 'dunlop-racing-tires', 'exide', 'firestone', 'gabriel-racing-shocks', 'mobil', 'perfect-circle', 'phillips-66', 'shell-x100', 'willard', 'wynns-oil'];
+  const adCache = {};
+  const ad = (name, own = '') => {                                                         // the board's picture (none when there is no browser, e.g. in the tests: a plain board stands in)
     if (typeof document === 'undefined') return null;
-    const big = kind === 'banner-motor' || kind === 'banner-castrol' || kind === 'banner-gunpowder', c = document.createElement('canvas'); c.width = big ? 2048 : 1024; c.height = big ? 230 : 300;
-    const g = c.getContext('2d'), w = c.width, h = c.height; g.textAlign = 'center'; g.textBaseline = 'middle';
-    const text = (t, x, y, px, col, font = 'Impact, "Arial Black", sans-serif', ls = 0, style = '') => { g.font = `${style} ${px}px ${font}`; g.fillStyle = col; if ('letterSpacing' in g) g.letterSpacing = `${ls}px`; g.fillText(t, x, y); };
-    if (kind === 'banner-motor') {
-      g.fillStyle = '#f1eee2'; g.fillRect(0, 0, w, h);
-      for (const x0 of [0, w / 2]) {
-        text('The Motor', x0 + w * 0.17, h * 0.52, h * 0.62, '#b5342a', 'Georgia, "Times New Roman", serif', 0, 'italic 900');
-        g.fillStyle = '#111'; g.beginPath(); g.arc(x0 + w * 0.43, h / 2, h * 0.42, 0, Math.PI * 2); g.fill();
-        ['FOR THE', 'BEST REPORTS', 'AND PICTURES'].forEach((t, i) => text(t, x0 + w * 0.43, h * (0.27 + i * 0.23), h * 0.15, '#fff'));
-      }
-    } else if (kind === 'banner-castrol') {
-      g.fillStyle = '#0b6b34'; g.fillRect(0, 0, w, h); g.fillStyle = '#d6202a'; g.fillRect(0, h * 0.86, w, h * 0.14); g.fillStyle = '#fff'; g.fillRect(0, h * 0.82, w, h * 0.04);
-      for (const x0 of [0, w / 2]) { text('CASTROL', x0 + w * 0.17, h * 0.42, h * 0.52, '#fff', undefined, 6); text('MOTOR OIL', x0 + w * 0.4, h * 0.42, h * 0.27, '#f4d23c'); }
-    } else if (kind === 'banner-gunpowder') {
-      g.fillStyle = '#f2b233'; g.fillRect(0, 0, w, h); g.fillStyle = '#1d1a17'; g.fillRect(0, 0, w, h * 0.1); g.fillRect(0, h * 0.9, w, h * 0.1);
-      for (const x0 of [0, w / 2]) { text('GUNPOWDER STUDIOS', x0 + w * 0.25, h * 0.42, h * 0.36, '#1d1a17', undefined, 3); text('GAMES', x0 + w * 0.25, h * 0.76, h * 0.2, '#1d1a17', undefined, 14); }
-    } else if (kind === 'avon') {
-      g.fillStyle = '#f4c20d'; g.fillRect(0, 0, w, h); g.fillStyle = '#16140f'; g.fillRect(0, 0, w, h * 0.08); g.fillRect(0, h * 0.92, w, h * 0.08);
-      text('AVON', w * 0.3, h * 0.5, h * 0.62, '#b5121b', undefined, 4); text('TYRES', w * 0.72, h * 0.5, h * 0.5, '#16140f', undefined, 4);
-    } else if (kind === 'castrol') {
-      g.fillStyle = '#0b6b34'; g.fillRect(0, 0, w, h); g.fillStyle = '#fff'; g.fillRect(0, h * 0.84, w, h * 0.04); g.fillStyle = '#d6202a'; g.fillRect(0, h * 0.88, w, h * 0.12);
-      text('CASTROL', w / 2, h * 0.45, h * 0.58, '#fff', undefined, 6);
-    } else if (kind === 'motor') {
-      g.fillStyle = '#f1eee2'; g.fillRect(0, 0, w, h); text('The Motor', w * 0.36, h * 0.52, h * 0.66, '#b5342a', 'Georgia, "Times New Roman", serif', 0, 'italic 900');
-      g.fillStyle = '#111'; g.beginPath(); g.arc(w * 0.8, h / 2, h * 0.4, 0, Math.PI * 2); g.fill(); ['BEST', 'REPORTS', '& PICTURES'].forEach((t, i) => text(t, w * 0.8, h * (0.3 + i * 0.2), h * 0.13, '#fff'));
-    } else {
-      g.fillStyle = '#e8701a'; g.fillRect(0, 0, w, h); g.fillStyle = '#16140f'; g.fillRect(0, 0, w, h * 0.08); g.fillRect(0, h * 0.92, w, h * 0.08);
-      text('GUNPOWDER', w / 2, h * 0.34, h * 0.36, '#16140f', undefined, 5); text('GAMES', w / 2, h * 0.7, h * 0.32, '#fff6dc', undefined, 10);
-    }
-    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
+    if (adCache[name + own]) return adCache[name + own];
+    const t = new THREE.TextureLoader().load(assetUrl(`img/ads/${name}.webp`)); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; t.wrapS = THREE.RepeatWrapping; return (adCache[name + own] = t);
   };
   const flat = new THREE.Group(); flat.name = 'circuit-adverts';
   const board = (tex, wd, ht, x, y, z, nx, nz, both) => {                         // a picture board standing at (x, y bottom, z) facing along (nx, nz)
@@ -189,18 +164,17 @@ export function buildCircuitScenery(track) {
     const a = new THREE.Mesh(geo, m); a.position.set(x, y + ht / 2, z); a.rotation.y = Math.atan2(nx, nz); a.frustumCulled = false; flat.add(a);
     if (both) { const b = new THREE.Mesh(geo, m); b.position.set(x - nx * 0.05, y + ht / 2, z - nz * 0.05); b.rotation.y = Math.atan2(-nx, -nz); b.frustumCulled = false; flat.add(b); }
   };
-  { const kinds = ['avon', 'castrol', 'motor', 'gunpowder'], tex = kinds.map(ad), skip = (s) => s > L - 90 || s < 40;
-    for (let s = 60, k = 0; s < L - 60; s += 70, k++) {
-      if (skip(s)) continue;
-      const sd = k % 2 ? 1 : -1, a = at(s, sd * (hw + 0.5)), f = at(s, 0), ix = -sd * (-f.fz), iz = -sd * f.fx;          // (facing the road)
-      board(tex[k % 4], 6, 1.9, a.x, a.y + 0.35, a.z, ix, iz, false);
+  { const NB = 30, ASP = 4.1, BH = 1.7;                                                                             // thirty boards, alternating sides all the way round, each picture used about twice
+    for (let k = 0; k < NB; k++) {
+      const s = ((k + 0.5) / NB) * L, sd = k % 2 ? 1 : -1, a = at(s, sd * (hw + 0.5)), f = at(s, 0), ix = -sd * (-f.fz), iz = -sd * f.fx;          // (facing the road)
+      board(ad(ADS[(k * 7) % ADS.length]), BH * ASP, BH, a.x, a.y + 0.35, a.z, ix, iz, false);
     }
-    const bt = ['banner-motor', 'banner-castrol', 'banner-gunpowder'].map(ad);
-    [0.14, 0.47, 0.76].forEach((fr, i) => {                                                                          // three banners over the track
-      const s = L * fr, c = at(s, 0), W = hw * 2 + 10, y0 = c.y + 5.6, H = 2.6;
+    ['dunlop-racing-tires', 'shell-x100', 'champion-spark-plugs'].forEach((name, i) => {                            // three banners over the track
+      const s = L * [0.14, 0.47, 0.76][i], c = at(s, 0), W = hw * 2 + 10, y0 = c.y + 5.6, H = 2.6, tex = ad(name, '#banner'), n = Math.max(1, Math.round(W / (H * ASP)));
+      if (tex) { tex.repeat.x = n; }
       for (const sd of [-1, 1]) { const p = at(s, sd * (hw + 4.2)), gp = gy(p.x, p.z); S.box(p.x, gp - 0.5, p.z, 0.5, y0 - gp + H + 0.5, 0.5, 0, 0x77746c); }
-      S.box(c.x, y0 - 0.5, c.z, 0.35, 0.5, W, Math.atan2(-c.fz, c.fx) + Math.PI / 2 - Math.PI / 2, 0x55524c);
-      board(bt[i], W, H, c.x, y0, c.z, c.fx, c.fz, true);
+      S.box(c.x, y0 - 0.5, c.z, 0.35, 0.5, W, Math.atan2(-c.fz, c.fx), 0x55524c);
+      board(tex, W, H, c.x, y0, c.z, c.fx, c.fz, true);
     });
   }
   group.add(flat);

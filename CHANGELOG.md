@@ -2,6 +2,12 @@
 
 This file records notable user-facing changes. New entries go at the top.
 
+## v17.781 — Real adverts on the Palace circuit
+
+- The barrier adverts are now Tim's 16 period boards (Autolite, Bardahl, Bell, Borg-Warner, Champion, D-A, Dunlop, Exide, Firestone, Gabriel, Mobil, Perfect Circle, Phillips 66, Shell X100, Willard, Wynn's): 30 round the lap, alternating sides, each used about twice.
+- The Gunpowder boards and banner are gone for now. The three overhead banners are now Dunlop, Shell X100 and Champion (the picture repeated across the width).
+- Pictures live in img/ads/ (about 250 KB in all).
+
 ## v17.780 — Lotus Cortina from Shrink
 
 - The Lotus Cortina now uses Tim's own Shrink version (0.79 MB, 1024 px textures, wheels already separate and named), and its menu picture was remade from it.
