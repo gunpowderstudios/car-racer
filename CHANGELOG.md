@@ -2,6 +2,10 @@
 
 This file records notable user-facing changes. New entries go at the top.
 
+## v17.765 — Version number by the cog
+
+- The version number now sits top right of the home page, just left of the settings cog (it was top left).
+
 ## v17.764 — Crystal Palace Circuit: stadium, terraces and pits
 
 - The circuit now has period scenery: the stone terrace, balustrade, steps and sphinxes along the Terrace Straight (the Palace itself burned in 1936, so it is not there), a roofed start-line grandstand, pit garages with a pit wall and timekeepers' box, a National Sports Centre stadium (opened 1964) with raked stands, main-stand roof and floodlights, two sports halls, spectator fencing and marshals' posts.

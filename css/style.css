@@ -1124,7 +1124,7 @@ body.home2 #home-cog { display: block; position: fixed; top: max(10px, env(safe-
   border: 2px solid rgba(255,255,255,.6); background: rgba(42,29,74,.82); color: #fff; cursor: pointer; pointer-events: auto; transition: transform .2s, border-color .15s, color .15s; }
 body.home2 #home-cog svg { display: block; width: 100%; height: 100%; }
 body.home2 #home-cog:hover, body.home2 #home-cog[aria-expanded="true"] { transform: rotate(45deg); border-color: var(--amber); color: var(--amber); }
-body.home2 #version-tag { right: auto; left: max(14px, env(safe-area-inset-left)); }
+body.home2 #version-tag { top: max(21px, calc(env(safe-area-inset-top) + 11px)); right: max(68px, calc(env(safe-area-inset-right) + 68px)); }      /* (top right, just left of the cog) */
 body.home2 #menu .menu-inner { display: flex; flex-direction: column; padding-top: max(36px, clamp(20px, 5vh, 56px)); }
 body.home2 #menu .menu-inner > h1 { order: 1; font-size: clamp(48px, 6.4vw, 84px); margin-bottom: 10px; }
 body.home2 #menu-vehicle-choice { order: 2; margin: 0 0 4px; }
@@ -1153,6 +1153,7 @@ body.home2 #home-play-what { font-family: var(--cond); font-weight: 700; font-si
 body.home2 #menu #home-play-go { display: block; width: auto; min-width: 240px; margin: 0; padding: 8px 44px; font-size: 44px; }
 @media (max-width: 980px) {
   body.home2 #home-cog { width: 38px; height: 38px; padding: 6px; top: max(8px, env(safe-area-inset-top)); }
+  body.home2 #version-tag { top: max(17px, calc(env(safe-area-inset-top) + 9px)); right: max(60px, calc(env(safe-area-inset-right) + 60px)); font-size: 13px; }
   body.home2 #menu-vehicle-preview { order: 2; margin: 0 0 6px; }
   body.home2 #menu-vehicle-preview .menu-vehicle-stage { aspect-ratio: 2.2 / 1; }
   body.home2 #menu-vehicle-choice { order: 3; }
