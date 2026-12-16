@@ -2432,102 +2432,102 @@ export const CRYSTAL_PALACE_CIRCUIT = {
  ],
  "dinosaurs": [
   {
-   "t": "iguanodon",
+   "t": "plesiosaurus",
    "x": 212.7,
    "z": -278.7,
    "yaw": -3.579,
-   "s": 1.68
+   "s": 2.3
   },
   {
-   "t": "megalosaurus",
+   "t": "labyrinthodon",
    "x": 195,
    "z": -296.7,
    "yaw": -2.873,
-   "s": 1.9
+   "s": 2.3
   },
   {
-   "t": "hylaeosaurus",
+   "t": "pterosaur",
    "x": 158.4,
    "z": -308.8,
    "yaw": -2.039,
-   "s": 1.57
+   "s": 1.84
   },
   {
-   "t": "ichthyosaur",
+   "t": "dicynodon",
    "x": 112.4,
    "z": -315.8,
    "yaw": -2.238,
-   "s": 1.68
+   "s": 2.3
   },
   {
-   "t": "plesiosaur",
+   "t": "paleotherium",
    "x": 64.8,
    "z": -311,
    "yaw": -0.771,
-   "s": 1.68
+   "s": 2.3
   },
   {
-   "t": "pterodactyl",
+   "t": "mossosaurus",
    "x": 23.9,
    "z": -301.5,
    "yaw": 0.151,
-   "s": 1.34
+   "s": 2.3
   },
   {
-   "t": "megaloceros",
+   "t": "anoplotherium",
    "x": 1.1,
    "z": -284.2,
    "yaw": -0.617,
-   "s": 1.57
-  },
-  {
-   "t": "iguanodon",
-   "x": -2.7,
-   "z": -265.3,
-   "yaw": 0.062,
-   "s": 1.79
-  },
-  {
-   "t": "plesiosaur",
-   "x": 15.1,
-   "z": -247.3,
-   "yaw": 0.768,
-   "s": 1.57
+   "s": 2.3
   },
   {
    "t": "ichthyosaur",
-   "x": 51.6,
-   "z": -235.2,
-   "yaw": 0.103,
-   "s": 1.68
+   "x": -2.7,
+   "z": -265.3,
+   "yaw": 0.062,
+   "s": 2.3
   },
   {
    "t": "megalosaurus",
+   "x": 15.1,
+   "z": -247.3,
+   "yaw": 0.768,
+   "s": 2.42
+  },
+  {
+   "t": "teleosaurus",
+   "x": 51.6,
+   "z": -235.2,
+   "yaw": 0.103,
+   "s": 2.18
+  },
+  {
+   "t": "iguanodon",
    "x": 97.6,
    "z": -228.2,
    "yaw": 1.403,
-   "s": 1.79
-  },
-  {
-   "t": "megaloceros",
-   "x": 145.2,
-   "z": -233,
-   "yaw": 2.871,
-   "s": 1.57
+   "s": 2.42
   },
   {
    "t": "hylaeosaurus",
+   "x": 145.2,
+   "z": -233,
+   "yaw": 2.871,
+   "s": 2.3
+  },
+  {
+   "t": "megatherium",
    "x": 186.1,
    "z": -242.4,
    "yaw": 2.292,
-   "s": 1.68
+   "s": 2.07
   },
   {
-   "t": "pterodactyl",
+   "t": "megaloceros",
    "x": 208.9,
    "z": -259.8,
    "yaw": 3.024,
-   "s": 1.34
+   "s": 2.3
   }
  ]
 };

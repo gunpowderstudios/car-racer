@@ -58,6 +58,6 @@ test('Crystal Palace Circuit: the old terraces are a solid building where Tim ma
   const b = t.def.circuitBuildings.find((x) => x.kind === 'terrace'); assert.ok(b, 'terrace');
   assert.equal(b.w, 120); assert.ok(t.blocks.some((k) => Math.abs((k.x0 + k.x1) / 2 - b.x) < 8 && Math.abs((k.z0 + k.z1) / 2 - b.z) < 8), 'terrace solid');
   assert.ok(!t.def.props.some((p) => p.type === 'building'), 'the marker box is gone');
-  assert.ok(t.def.dinosaurs.every((d) => d.s < 2.0), 'dinosaurs are 70% of their first size');
+  assert.ok(t.def.dinosaurs.every((d) => d.s > 1.5 && d.s < 3), 'dinosaurs are big');
   assert.ok(t.def.props.some((p) => p.type === 'boxes'), 'boxes kept');
 });

@@ -34,18 +34,18 @@ export function circuitBlocks(def, gy) {
       }
     }
   }
-  for (const d of def.dinosaurs || []) { const g = gy(d.x, d.z); out.push({ x0: d.x - 1.7 * d.s, x1: d.x + 1.7 * d.s, z0: d.z - 1.7 * d.s, z1: d.z + 1.7 * d.s, kind: 'wall', y: g - 1, h: 3.2 * d.s }); }      // (the sculptures are solid)
+  for (const d of def.dinosaurs || []) { const g = gy(d.x, d.z); out.push({ x0: d.x - 2.2 * d.s, x1: d.x + 2.2 * d.s, z0: d.z - 2.2 * d.s, z1: d.z + 2.2 * d.s, kind: 'wall', y: g - 1, h: 3.2 * d.s }); }      // (the sculptures are solid)
   return out;
 }
 
 /** The Victorian dinosaur sculptures (Benjamin Waterhouse Hawkins, 1854) standing round a lake: [{ t: kind, x, z, yaw (radians), s: scale }]. In the real park they stand on islands in their own lake; here they ring Intermediate Lake. */
 export function dinoLayout(K) {
-  const kinds = ['iguanodon', 'megalosaurus', 'hylaeosaurus', 'ichthyosaur', 'plesiosaur', 'pterodactyl', 'megaloceros', 'iguanodon', 'plesiosaur', 'ichthyosaur', 'megalosaurus', 'megaloceros', 'hylaeosaurus', 'pterodactyl'];
+  const kinds = ['plesiosaurus', 'labyrinthodon', 'pterosaur', 'dicynodon', 'paleotherium', 'mossosaurus', 'anoplotherium', 'ichthyosaur', 'megalosaurus', 'teleosaurus', 'iguanodon', 'hylaeosaurus', 'megatherium', 'megaloceros'];
   const out = [], rot = (K.rot || 0) * Math.PI / 180, cr = Math.cos(rot), sr = Math.sin(rot), N = kinds.length;
   for (let i = 0; i < N; i++) {
     const t = (i + 0.35) / N * Math.PI * 2, jit = 1 + 0.12 * Math.sin(i * 2.7), lx = Math.cos(t) * (K.rx + 9 * jit), lz = Math.sin(t) * (K.rz + 8 * jit);
     const x = K.x + lx * cr - lz * sr, z = K.z - (lx * sr + lz * cr);
-    out.push({ t: kinds[i], x, z, yaw: Math.atan2(-(K.z - z), K.x - x) + (i % 3 - 1) * 0.5, s: 1.6 * [1.5, 1.7, 1.4, 1.5, 1.5, 1.2, 1.4, 1.6, 1.4, 1.5, 1.6, 1.4, 1.5, 1.2][i] });
+    out.push({ t: kinds[i], x, z, yaw: Math.atan2(-(K.z - z), K.x - x) + (i % 3 - 1) * 0.5, s: 2.3 * [1, 1, 0.8, 1, 1, 1, 1, 1, 1.05, 0.95, 1.05, 1, 0.9, 1][i] });
   }
   return out;
 }

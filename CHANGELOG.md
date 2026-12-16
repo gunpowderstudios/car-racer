@@ -2,6 +2,12 @@
 
 This file records notable user-facing changes. New entries go at the top.
 
+## v17.786 — All 14 Crystal Palace statues, in pastels
+
+- The lake now has all 14 of the park's statues from Tim's chart, one of each: Plesiosaurus, Labyrinthodon, Pterosaur, Dicynodon, Paleotherium, Mossosaurus, Anoplotherium, Ichthyosaur, Megalosaurus, Teleosaurus, Iguanodon, Hylaeosaurus, Megatherium and Megaloceros. Nine are newly modelled (still blocky), the others reworked, all bigger than before and each in its own pastel colour.
+- They are solid a little further out, and still well clear of the road.
+- The Ford Anglia uses Tim's new Shrink file (wheels at 95% so they sit better in the arches), with its menu picture remade.
+
 ## v17.785 — The Lodge from the photo
 
 - The Lodge is rebuilt to look like Tim's photo: a slimmer 13-storey tower (about 16 m across, 42 m tall) in dark reddish-brown timber, with six tall fins at the corners stepping down in height, a column of white-framed windows over orange-brown panels on each face, and a tall glazed strip under the roof. Still solid.
