@@ -19,3 +19,16 @@ test('Lotus Cortina: listed, small, with four separate named wheels', () => {
   const b = vehiclePhysicsProfile('lotus-cortina').body;
   assert.ok(b.width > 1.3 && b.width / b.length > 0.34 && b.width / b.length < 0.6);
 });
+
+test('Mini Cooper: listed as a classic racer with four separate named wheels and a picture', () => {
+  const src = readFileSync(new URL('../src/vehicleChoice.js', import.meta.url), 'utf8');
+  assert.match(src, /id: 'mini-cooper',\s*name: 'Mini Cooper'/);
+  assert.match(src, /physicsProfile: 'mini-cooper',[\s\S]*?classic: true/);
+  assert.ok(existsSync(new URL('../cars/thumbs/mini-cooper.webp', import.meta.url)));
+  const buf = readFileSync(new URL('../cars/mini-cooper-SHRINK.glb', import.meta.url));
+  assert.ok(buf.length < 1.5e6);
+  const j = JSON.parse(buf.slice(20, 20 + buf.readUInt32LE(12)).toString());
+  const names = j.nodes.map((n) => n.name);
+  for (const n of ['Wheel_FL', 'Wheel_FR', 'Wheel_RL', 'Wheel_RR']) assert.ok(names.includes(n), n);
+  assert.match(readFileSync(new URL('../src/vehiclePhysicsProfiles.js', import.meta.url), 'utf8'), /'mini-cooper': \{/);
+});

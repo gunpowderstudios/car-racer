@@ -2,6 +2,11 @@
 
 This file records notable user-facing changes. New entries go at the top.
 
+## v17.782 — Mini Cooper
+
+- New classic racer: the Mini Cooper (Tim's Shrink model, 0.78 MB, wheels separate), with its own handling (a touch lighter and gripper than the Mini Roundabout, a bit more power) and menu picture.
+- It appears in the Racing at the Palace car choice alongside the Lotus Cortina. The circuit still starts you in the Lotus.
+
 ## v17.781 — Real adverts on the Palace circuit
 
 - The barrier adverts are now Tim's 16 period boards (Autolite, Bardahl, Bell, Borg-Warner, Champion, D-A, Dunlop, Exide, Firestone, Gabriel, Mobil, Perfect Circle, Phillips 66, Shell X100, Willard, Wynn's): 30 round the lap, alternating sides, each used about twice.

@@ -63,6 +63,33 @@ export const VEHICLE_PHYSICS_PROFILES = {
     mpDamageMul: 1.08,
   },
 
+  'mini-cooper': {
+    rollGuard: 0.29,       // how hard this vehicle is to roll over (anti-roll assist, see Vehicle._rollGuard), tuned so the sideways-kick test flips it at the number the game's owner chose
+    reference: '1960s Mini Cooper (works-tuned, a little quicker than the Roundabout)',
+    mass: 650,
+    frontWeight: 0.57,
+    wheelbase: 2.03,
+    track: 1.15,
+    wheelRadius: 0.23,
+    mountY: 0.10,
+    inertia: { x: 1050, y: 1000, z: 480 },
+    susp: {
+      free: 0.36, travel: 0.20,
+      kFront: 17500, kRear: 16500,
+      cCompFront: 1400, cCompRear: 1300, cRebFront: 2000, cRebRear: 1900,
+      arbFront: 9000, arbRear: 6500, bump: 120000, bumpDamp: 5500,
+    },
+    tyre: { muFront: 1.28, muRear: 1.25, B: 11.5, C: 1.25, slideMu: 0.92, loadSens: 0.05, rolling: 0.015 },
+    engine: { peakTorque: 102 },
+    brakeG: 1.30,
+    brakeBias: 0.60,
+    wallBounce: 0.30,
+    aero: { drag: 0.40, down: 0.16 },
+    steer: { max: 0.62, rate: 5.6, returnRate: 7.8 },
+    body: { width: 1.46, length: 3.05, bottom: -0.30, shoulder: 0.26, roof: 1.02, roofWidth: 1.24, roofLength: 1.70 },
+    mpDamageMul: 1.10,
+  },
+
   'lotus-cortina': {
     rollGuard: 0.33,
     reference: '1964 Team Lotus Cortina-style lightweight touring-car racer',

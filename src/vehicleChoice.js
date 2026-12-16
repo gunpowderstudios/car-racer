@@ -127,6 +127,18 @@ export const VEHICLES = [
     physicsProfile: 'police',
   },
   {
+    id: 'mini-cooper',
+    name: 'Mini Cooper',
+    description: 'The giant-killer of 1960s touring cars! Tiny, tuned and cheeky round the corners.',
+    url: 'cars/mini-cooper-SHRINK.glb',
+    fit: 'auto',
+    targetLength: 3.05,
+    damageMul: 1.2,                  // pocket-sized: not much metal to crumple
+    physicsProfile: 'mini-cooper',
+    neutralBody: true,
+    classic: true,                   // one of the period racing cars
+  },
+  {
     id: 'lotus-cortina',
     name: 'Lotus Cortina',
     description: 'Team Lotus, 1964! Light, white and sideways round every corner. The first of the classic racers.',
