@@ -2,6 +2,10 @@
 
 This file records notable user-facing changes. New entries go at the top.
 
+## v17.780 — Lotus Cortina from Shrink
+
+- The Lotus Cortina now uses Tim's own Shrink version (0.79 MB, 1024 px textures, wheels already separate and named), and its menu picture was remade from it.
+
 ## v17.779 — Lotus wheels cleaned up
 
 - The Lotus Cortina wheels had bits of white wing and arch stuck to them (they spun and steered with the wheel). Those pieces are now part of the body, so each wheel is just tyre, rim and hub.
