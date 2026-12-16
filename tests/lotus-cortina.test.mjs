@@ -92,3 +92,10 @@ test('Palace circuit: banner posts are solid, it starts on 2 laps, and picking R
   assert.ok(!main.includes("pickVehicle('lotus-cortina')"));
   assert.ok(main.includes("pickVehicle('mini-cooper')"));
 });
+
+test('the Palace circuit is for the classic racers only: gallery filter from the track list too, and a guard when the race starts', () => {
+  const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
+  assert.match(main, /toggle\('palace-mode', d\.name === 'Crystal Palace Circuit'/);
+  assert.match(main, /function startDriving\(newDef\) \{\n  sound\.init\(\); pickStartCamera\(\);\n  if \(newDef && newDef\.scenery === 'palacecircuit' && !net && !selectedVehicle\(\)\.classic\) pickVehicle\('mini-cooper'\)/);
+  assert.match(readFileSync(new URL('../css/style.css', import.meta.url), 'utf8'), /body\.palace-mode #menu-vehicle-choice \.vcard:not\(\[data-classic\]\) \{ display: none; \}/);
+});

@@ -2,6 +2,9 @@
 
 This file records notable user-facing changes. New entries go at the top.
 
+## v17.791
+- The Crystal Palace Circuit is for the six classic racers only. The car gallery now shows just the classics when the circuit is picked from the track list too (before it did that only from the Racing at the Palace button), and starting the circuit any other way switches a non-classic car to the Mini Cooper first.
+
 ## v17.790
 - The three overhead banner posts on the Palace circuit are now solid: cars hit them instead of driving through (their positions are shared between the scenery and the collision code).
 - The circuit starts on 2 laps (was 5, which the game was limiting to 3 anyway).

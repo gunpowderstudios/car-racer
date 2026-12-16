@@ -1747,6 +1747,7 @@ function pollWait(now) {
 }
 function startDriving(newDef) {
   sound.init(); pickStartCamera();
+  if (newDef && newDef.scenery === 'palacecircuit' && !net && !selectedVehicle().classic) pickVehicle('mini-cooper');      // however the circuit is reached (menu, address, replay), only a classic racer drives it
   car.mpEqual = true;                                                     // (all vehicles share one speed now)
   if (pendingStart) return;
   if (newDef) loadTrack(newDef);
@@ -1832,8 +1833,9 @@ function homePick(btnId, title, make, go) {
   $('home-play-what').textContent = d.name === title ? title : `${title}: ${d.name}`; $('home-play').hidden = !homeSel;
   hideTrackPreview();
 }
-function hideTrackPreview() { chosenDef = null; document.body.classList.remove('track-chosen'); $('menu-track-preview').hidden = true; document.body.classList.remove('live-track'); trackPreview?.stop(); }
+function hideTrackPreview() { if (!$('btn-palace')?.classList.contains('btn-sel')) document.body.classList.remove('palace-mode'); chosenDef = null; document.body.classList.remove('track-chosen'); $('menu-track-preview').hidden = true; document.body.classList.remove('live-track'); trackPreview?.stop(); }
 function chooseTrack(d, blurb) {
+  document.body.classList.toggle('palace-mode', d.name === 'Crystal Palace Circuit' && !net);          // the circuit is for the classic racers only: the car gallery shows just those
   chosenDef = d; { const k = [...TEMPLATE_KEYS, 'apple', 'crystalpalace', 'palacecircuit'].find((x) => x !== 'random' && makeTemplate(x).name === d.name); if (k) setTrackAddress(k); else if (d.name === 'Got the hump' || /hump/i.test(d.name)) setHash('got-the-hump'); } window.__raceLaps?.syncFor?.(d);
   if (d.name === 'Crystal Palace Circuit' && !net) {                      // the 1960s circuit starts with a classic racer (the Lotus Cortina) and clones of it (you can change either afterwards)
     if (opts.mode !== 'jamboree') { opts.mode = 'jamboree'; store.set('cr.opts', opts); const md = $('opt-mode'); if (md) md.value = 'jamboree'; }      // (a Jamboree race: the rivals are a mixed field, here picked from the classic racers)
