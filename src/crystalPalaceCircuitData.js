@@ -2404,8 +2404,8 @@ export const CRYSTAL_PALACE_CIRCUIT = {
    "kind": "lodge",
    "x": 70,
    "z": 40,
-   "side": 14,
-   "h": 39,
+   "side": 8,
+   "h": 42,
    "name": "The Lodge"
   },
   {

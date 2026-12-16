@@ -2,6 +2,10 @@
 
 This file records notable user-facing changes. New entries go at the top.
 
+## v17.785 — The Lodge from the photo
+
+- The Lodge is rebuilt to look like Tim's photo: a slimmer 13-storey tower (about 16 m across, 42 m tall) in dark reddish-brown timber, with six tall fins at the corners stepping down in height, a column of white-framed windows over orange-brown panels on each face, and a tall glazed strip under the roof. Still solid.
+
 ## v17.784 — Palace button address
 
 - Picking Racing at the Palace now puts bangersandsmash.co.uk/crystal-palace-circuit/ in the address bar, the same link as the circuit's own page, ready to copy and share.

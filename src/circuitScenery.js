@@ -105,14 +105,25 @@ export function buildCircuitScenery(track) {
         S.box(px, y0, pz, 0.7, 30, 0.7, 0, 0xa9adb0); S.box(px, y0 + 30, pz, 6, 2.6, 0.8, rot, 0xf4f0d0);
       }
     } else if (B.kind === 'lodge') {                                                                          // The Lodge (1964): the 13-storey hexagonal tower of cedar-clad rooms where the athletes stayed
-      const y0 = gy(B.x, B.z) - 0.5, sd = B.side;
-      for (let f = 0; f < 6; f++) {                                                                       // six flat faces round a hexagon
-        const th = f * Math.PI / 3, ap = sd * 0.866 - 0.9, px = B.x + Math.cos(th) * ap, pz = B.z - Math.sin(th) * ap, ry = th + Math.PI / 2;
-        S.box(px, y0, pz, sd * 1.02, B.h, 1.8, ry, 0x8a5a35);
-        for (let k = 0; k < 13; k++) S.box(px + Math.cos(th) * 0.95, y0 + 1.3 + k * 3, pz - Math.sin(th) * 0.95, sd * 0.9, 1.1, 0.12, ry, 0x2b3438);
+      const y0 = gy(B.x, B.z) - 0.5, sd = B.side, TIM = 0x7a4936, TIM2 = 0x6b3e2e, SPAN = 0x9a5a30, FRAME = 0xe8e4da, GLASS = 0x3b4852;      // dark reddish-brown timber cladding, orange-brown panels, white-framed windows
+      const rad = (th, r) => [B.x + Math.cos(th) * r, B.z - Math.sin(th) * r];
+      for (let f = 0; f < 6; f++) {                                                                       // six faces round a hexagon: a core of timber with a narrow column of windows on each
+        const th = f * Math.PI / 3, ap = sd * 0.866, [px, pz] = rad(th, ap - 0.9), ry = th + Math.PI / 2;
+        S.box(px, y0, pz, sd * 1.02, B.h, 1.8, ry, TIM);
+        for (let k = 0; k < 13; k++) {                                                                    // thirteen storeys: a brown panel below each white-framed window
+          const [wx, wz] = rad(th, ap + 0.08), y = y0 + 1.6 + k * 3.05;
+          S.box(wx, y, wz, 1.7, 1.3, 0.25, ry, SPAN); const [fx, fz] = rad(th, ap + 0.2);
+          S.box(fx, y + 1.3, fz, 1.7, 1.55, 0.2, ry, FRAME); const [gx, gz] = rad(th, ap + 0.32);
+          S.box(gx, y + 1.42, gz, 1.35, 1.3, 0.1, ry, GLASS);
+        }
+        const [tx, tz] = rad(th, ap + 0.3); S.box(tx, y0 + B.h - 7, tz, 1.5, 6, 0.2, ry, GLASS);           // the tall glazed strip under the roof
       }
-      S.box(B.x, y0, B.z, sd * 1.35, B.h, sd * 1.35, 0.3, 0x7a4e2c); S.box(B.x, y0 + B.h - 0.5, B.z, sd * 1.7, 0.5, sd * 1.7, 0.3, 0x8a5a35);
-      S.box(B.x, y0 + B.h, B.z, sd * 1.2, 3, sd * 1.0, 0.4, 0x6f7479);
+      const FINS = [B.h, B.h, B.h - 3, B.h, B.h - 5, B.h - 2];                                           // six tall timber fins at the corners, stepping down in height: the Lodge's famous ragged top
+      for (let f = 0; f < 6; f++) {
+        const th = f * Math.PI / 3 + Math.PI / 6, [px, pz] = rad(th, sd * 0.99 + 0.2), ry = th + Math.PI / 2;
+        S.box(px, y0, pz, sd * 0.3, FINS[f], sd * 0.22, ry, TIM2); S.box(px, y0 + FINS[f], pz, sd * 0.32, 0.35, sd * 0.24, ry, 0x4a4a48);
+      }
+      S.box(B.x, y0, B.z, sd * 1.35, B.h + 0.5, sd * 1.35, 0.3, TIM); S.box(B.x, y0 + B.h, B.z, sd * 1.2, 3, sd * 1.0, 0.4, 0x6f7479);
     } else if (B.kind === 'terrace') {                                                                        // the Crystal Palace's own terraces, all that is left of its base: a long raised platform with an arcaded front wall, a balustrade with piers and urns, a flight of steps and a statue
       const rot = B.rot * Math.PI / 180, cr = Math.cos(rot), sr = Math.sin(rot), W = B.w, Dp = B.d, H = B.h || 7;
       const P = (u, v) => [B.x + u * cr + v * sr, B.z - u * sr + v * cr];                                      // (u along the terrace, v across it: +v is the face that looks at the track)
