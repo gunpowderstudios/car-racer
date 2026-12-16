@@ -192,7 +192,7 @@ export function buildTrackGeometry(track) {
       const shade = 0.85 + 0.15 * Math.sin(i * 0.37);
       const c = [C_GRASS[0] * shade, C_GRASS[1] * shade, C_GRASS[2] * shade];
       return [{ p: e, n: nn, c }, { p: [q[0], 0, q[2]], n: nn, c }];
-    }, 2, sv, (i) => noBank[sg][i] || (track.junc[i] & (sg > 0 ? 1 : 2)));
+    }, 2, sv, (i) => track.terrain || noBank[sg][i] || (track.junc[i] & (sg > 0 ? 1 : 2)));
   }
 
   // ---- walls (barrier blocks, red and white)

@@ -15,6 +15,7 @@ import { buildTowers } from './towerView.js';
 import { buildTrees } from './treeView.js';
 import { GetawayView } from './getawayView.js';
 import { buildCrystalPalaceView } from './crystalPalaceView.js';
+import { buildCircuitView } from './circuitView.js';
 import { hillHeight, nearScenery, sideRoadsOf } from './crystalPalaceScenery.js';
 
 // Golden-hour look: a low sun (about 17 degrees up) from the side and a little behind, strong warm light, dark cool shadows, a hazy warm distance.
@@ -334,6 +335,7 @@ export class Stage {
 
     g.add(this._startLine(geo.start));
     if (track.def.scenery === 'crystalpalace') { const cp = buildCrystalPalaceView(track, this.ground.material.map, this.textures.road); g.add(cp.group); this.groundLevel = cp.groundLevel; }      // the town on its hill, with roads leading down it
+    if (track.def.scenery === 'palacecircuit') { const cv = buildCircuitView(track, this.ground.material.map); g.add(cv.group); this.groundLevel = cv.groundLevel; }      // the Crystal Palace Circuit's real hillside
     g.add(this._scenery(track, geo));
     if (track.def.weeval || hasStuntProps(track.def)) this.weevalView = new WeevalView(track, g);          // Weeval Knievel: the buses, the bullseye and the barrier
     this.buildingsGroup = null;
@@ -429,7 +431,7 @@ export class Stage {
       const x = cx + (rnd() * 2 - 1) * (half + 260), z = cz + (rnd() * 2 - 1) * (half + 260);
       if (nearRoad(x, z, near)) continue;
       if (hill && nearScenery(x, z, 8, sideRoadsOf(track.def))) continue;
-      trees.push([x, z, 0.8 + rnd() * 1.1, hill ? hillHeight(x, z) + 0.35 - 0.5 : 0]);
+      trees.push([x, z, 0.8 + rnd() * 1.1, hill ? hillHeight(x, z) + 0.35 - 0.5 : track.terrain ? track.terrain(x, z) - 0.3 : 0]);
     }
     // Bluebell Woods: a dozen trees right out on the road to steer round. Never at the start, on a bend, or anywhere near a jump; well spaced, and none across the whole width.
     track.roadTrees = null;

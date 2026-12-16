@@ -2,6 +2,11 @@
 
 This file records notable user-facing changes. New entries go at the top.
 
+## v17.763 — Crystal Palace Circuit on its real hill
+
+- The Crystal Palace Circuit now follows the real ground: Environment Agency LiDAR heights (2018 bare-earth DTM, 1 m cells, Open Government Licence) are sampled for the road and for the hillside around it, so the road climbs and falls about 31 m over the lap, as the park does. The 219 m Crystal Palace TV tower stands on the ridge behind.
+- Layout is still approximate (traced from a photo, about 20 to 30 m out in places); heights are measured, camber and banking are not.
+
 ## v17.762 — The real Crystal Palace Circuit
 
 - New Driving Test track: Crystal Palace Circuit, the park motor-racing circuit (raced 1953 to 1972), traced from Tim's aerial photo and scaled to its true 1.39 mile length (about 2.24 km). Raced clockwise from the Terrace Straight start, five laps, no barriers, with the park's trees and the stadium and sports halls beside the Stadium Straight.

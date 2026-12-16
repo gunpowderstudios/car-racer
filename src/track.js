@@ -10,6 +10,7 @@
 
 import { clamp, lerp, smoothstep, wrapPi } from './math.js';
 import { normalizeSideRoads } from './crystalPalaceScenery.js';
+import { terrainY } from './circuitGround.js';
 import { townKerb } from './getaway.js';
 import { buildingLayout, buildingBlocks, BUILDING } from './buildings.js';
 
@@ -36,6 +37,7 @@ const CROSS_BLEND = 40;       // metres over which the flat, straight junction e
 const STRAIGHT_EXTRA = 8;     // metres of dead-straight road past the flat stretch on each side of a crossroad
 const CROSS_LIFT = 0.05;       // the second road sits this much higher through a junction, so the two surfaces do not z-fight
 const QUERY_MARGIN = 4.5;
+const TERRAIN_BLEND = 16;           // on a hillside the road verge eases into the real ground over this width
 const BERM_MARGIN = 14;             // a dirt-banked stage's embankments reach this far past the road edge
 const TAKEOFF_LEN = 12, TAKEOFF_RISE = 0.5;   // ramp up to a gap (the default, flat-lipped ramp)
 export const LIP = { minH: 0.3, maxH: 3, maxDeg: 30, minLen: 5, maxLen: 30 };
@@ -382,6 +384,7 @@ export function normalizeTrack(input) {
   if (src.assault) { const as = normalizeAssault(src.assault); if (as) out.assault = as; }       // Apple Crumple: a solo timed obstacle course
   if (src.mapFit && [src.mapFit.x, src.mapFit.z, src.mapFit.w].every(Number.isFinite)) out.mapFit = { x: src.mapFit.x, z: src.mapFit.z, w: clamp(src.mapFit.w, 10, 20000), rot: Number(src.mapFit.rot) || 0 };     // where the editor's Map backdrop picture goes for this track (metres), so a built-in tracing track can line it up
   if (src.sky === 'day') out.sky = 'day';                       // a bright sunny day with a blue sky (the default is the golden-hour dusk)
+  if (src.scenery === 'palacecircuit') out.scenery = 'palacecircuit';       // the Crystal Palace Circuit stands on its real hillside (see circuitGround.js)
   if (src.scenery === 'crystalpalace') out.scenery = 'crystalpalace';       // Crystal Palace's hill and the roads leading off it (see crystalPalaceScenery.js)
   { const sr = src.scenery === 'crystalpalace' ? normalizeSideRoads(src.sideRoads) : null; if (sr) out.sideRoads = sr; }      // the roads leading off (the editor shows them lighter and lets you move their points)
   if (['town', 'country', 'woods'].includes(src.setting)) out.setting = src.setting;      // what kind of place it is (the editor shows the tools and options that fit)
@@ -543,7 +546,8 @@ export class Track {
     this.bumps = this.def.bumps || null;
     { const rl = rampList(this.def.props); this.ramps = rl.length ? rl : null; }      // (ramps dropped on the road in the editor)
     this.kerbs = !!this.def.getaway;                                          // (The Getaway: the town's pavements stand a little above the road, see townKerb)
-    this.berm = !!this.def.berm; this.margin = this.berm ? BERM_MARGIN : QUERY_MARGIN;
+    this.terrain = this.def.scenery === 'palacecircuit' ? terrainY : null;       // real ground height under the road (a hillside), or null for the usual flat ground
+    this.berm = !!this.def.berm; this.margin = this.berm ? BERM_MARGIN : this.terrain ? TERRAIN_BLEND + 2 : QUERY_MARGIN;
     this.puddles = this.def.puddles || null;
     this.blocks = null;                                                       // (set below, once the floor height is known)
     if (this.def.handles.length < 4) throw new Error('A track needs at least 4 handles');
@@ -895,6 +899,7 @@ export class Track {
   query(x, y, z, out = Track.newQuery(), tol = 0.6) {
     out.surface = SURF.BASE; out.y = GROUND_Y; out.nx = 0; out.ny = 1; out.nz = 0;
     out.idx = -1; out.dist = Infinity; out.d = 0; out.hw = 0; out.edgeY = 0;
+    if (this.terrain) this._ground(x, z, out);
     const list = this.cells.get(this._key(Math.floor(x / CELL), Math.floor(z / CELL)));
     if (!list) return out;
     const n = this.n, { px, pz, gap } = this, hint = this._hint ?? null;
@@ -933,6 +938,12 @@ export class Track {
     return out;
   }
 
+  /** Hillside ground (a track with real terrain): fills `out` with the bare ground height and slope at (x, z). */
+  _ground(x, z, out) {
+    const t = this.terrain, y = t(x, z), e = 0.75, gx = (t(x + e, z) - t(x - e, z)) / (2 * e), gz = (t(x, z + e) - t(x, z - e)) / (2 * e), l = Math.hypot(gx, 1, gz);
+    out.y = y; out.nx = -gx / l; out.ny = 1 / l; out.nz = -gz / l;
+  }
+
   /** Ground height on segment i->j for point (x,z); optionally fills `out` with the full result. */
   _eval(i, j, t, x, z, cx, cz, out) {
     const { py, lx, lz, nx, ny, nz, hw: HW } = this;
@@ -953,6 +964,16 @@ export class Track {
     } else {
       const sg = d < 0 ? -1 : 1;
       yEdge = Cy - (Nx * Lx * hw * sg + Nz * Lz * hw * sg) / Ny;
+      if (this.terrain) {                              // a hillside: the verge eases from the road edge into the real ground, cutting into the slope or built up on it
+        const wgt = clamp((ad - hw - this.apron) / TERRAIN_BLEND, 0, 1), sm = wgt * wgt * (3 - 2 * wgt), gy = this.terrain(x, z);
+        yc = yEdge + (gy - yEdge) * sm;
+        if (out) {
+          const e = 0.75, h2 = (xx, zz) => { const a2 = clamp((Math.abs((xx - cx) * Lx + (zz - cz) * Lz) - hw - this.apron) / TERRAIN_BLEND, 0, 1), s2 = a2 * a2 * (3 - 2 * a2); return yEdge + (this.terrain(xx, zz) - yEdge) * s2; };
+          const gx = (h2(x + e, z) - h2(x - e, z)) / (2 * e), gz = (h2(x, z + e) - h2(x, z - e)) / (2 * e), l2 = Math.hypot(gx, 1, gz);
+          out.d = d; out.hw = hw; out.lx = Lx; out.lz = Lz; out.edgeY = yEdge; out.y = yc; out.surface = SURF.VERGE; out.nx = -gx / l2; out.ny = 1 / l2; out.nz = -gz / l2;
+        }
+        return yc;
+      }
       yc = this.berm ? Math.max(GROUND_Y, yEdge + bermProfile(ad - hw, _berm).h) : Math.max(GROUND_Y, yEdge - Math.max(0, ad - hw - this.apron) * EMBANKMENT);
       if (this.def.pavements && !this.def.walls && !this.berm && ad - hw > PAVE_START && ad - hw <= this.apron) yc += PAVE_H;      // (a pavement without barriers is a low step you can drive up onto)
     }
