@@ -202,8 +202,12 @@ export class WeevalView {
     g.fillStyle = '#b98a54'; g.fillRect(0, 0, w, h); for (let i = 0; i < 320; i++) { g.fillStyle = `rgba(${90 + (i * 7) % 40},${60 + (i * 5) % 30},30,0.12)`; g.fillRect((i * 37) % w, (i * 53) % h, 36, 4); }
     g.strokeStyle = '#7a5a30'; g.lineWidth = 6; g.strokeRect(3, 3, w - 6, h - 6);      // (the front has no packing tape: just the logo)
     const im = this._logoImg; if (!im) return;
-    const lw = w * 0.8, lh = lw * im.naturalHeight / im.naturalWidth;
-    g.globalAlpha = 0.88; g.globalCompositeOperation = 'multiply'; g.drawImage(im, (w - lw) / 2, (h - lh) / 2, lw, lh); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
+    const lw = w * 0.8, lh = lw * im.naturalHeight / im.naturalWidth, gap = h * 0.04, fs = h * 0.15, top = (h - (lh + gap + fs)) / 2;      // (the logo, then the word GAMES under it, the pair centred on the box)
+    g.globalAlpha = 0.88; g.globalCompositeOperation = 'multiply'; g.drawImage(im, (w - lw) / 2, top, lw, lh);
+    g.fillStyle = '#2b1d10'; g.textAlign = 'center'; g.textBaseline = 'top'; g.font = `900 ${fs}px Impact, "Arial Black", sans-serif`;
+    if ('letterSpacing' in g) g.letterSpacing = `${(w * 0.025).toFixed(1)}px`;
+    g.fillText('GAMES', w / 2, top + lh + gap); if ('letterSpacing' in g) g.letterSpacing = '0px';
+    g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
   }
 
   /** Big stacks of cardboard boxes, tallest at the back: the official one down the landing ramp, or each 'boxes' prop of a stunt track. Drive into them and the boxes fly, tumble, knock each other about and crumple. */

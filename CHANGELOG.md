@@ -2,6 +2,11 @@
 
 This file records notable user-facing changes. New entries go at the top.
 
+## v17.773 — GAMES under the logo on the boxes
+
+- The cardboard boxes now say GAMES under the Gunpowder Studios logo, everywhere they appear (Weeval Knievel, stunt tracks and the Crystal Palace Circuit).
+- Crystal Palace Circuit: Tim's stack of boxes (from his edited track file) is in.
+
 ## v17.772 — New picture for the Crystal Palace Circuit page
 
 - The circuit's page picture and social card now show the finished track: stadium, Recreation Centre, Lodge, lake with the dinosaurs, the TV tower and the skyline. (Facebook and X keep old previews for a while; they can be refreshed with each site's sharing debugger.)
