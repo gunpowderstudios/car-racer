@@ -185,7 +185,7 @@ body:not(.mode-menu) #menu { display: none; }
   }
   #menu .menu-inner > h1 { order: 1; }
   #btn-play-now { order: 2; }
-  #btn-story { order: 2; }
+  #btn-palace { order: 2; }
   #btn-demo { order: 2; }
   #btn-weeval { order: 2; }
   #btn-multiplayer-top { order: 2; }
@@ -629,8 +629,8 @@ html.chat-quick-only .chat-row { display: none; }
 }
 
 /* the chequered flag fades in on the right of the four main buttons, behind their writing (as on the track list headings) */
-#btn-play-now, #btn-story, #btn-demo, #btn-multiplayer-top, #btn-new-top { position: relative; isolation: isolate; }
-#btn-play-now::before, #btn-story::before, #btn-demo::before, #btn-multiplayer-top::before, #btn-new-top::before { content: ""; position: absolute; z-index: -1; top: 0; bottom: 0; right: 0; width: 34%; pointer-events: none;
+#btn-play-now, #btn-palace, #btn-demo, #btn-multiplayer-top, #btn-new-top { position: relative; isolation: isolate; }
+#btn-play-now::before, #btn-palace::before, #btn-demo::before, #btn-multiplayer-top::before, #btn-new-top::before { content: ""; position: absolute; z-index: -1; top: 0; bottom: 0; right: 0; width: 34%; pointer-events: none;
   background: repeating-conic-gradient(#000 0 25%, transparent 0 50%) 0 0 / 26px 26px;
   -webkit-mask-image: linear-gradient(to right, transparent, #000 90%); mask-image: linear-gradient(to right, transparent, #000 90%); }
 
@@ -641,13 +641,13 @@ html.chat-quick-only .chat-row { display: none; }
 #menu .btn.ghost:hover, #menu .btn.ghost:focus-visible { background: #786496; }
 #menu #btn-multiplayer-top { background: #8a42e0; color: #fff; box-shadow: none; }
 #menu #btn-multiplayer-top:hover, #menu #btn-multiplayer-top:focus-visible { background: #8a42e0; }
-#menu #btn-story { background: #1e93db; color: #fff; box-shadow: none; }
-#menu #btn-story:hover, #menu #btn-story:focus-visible { background: #1e93db; }
+#menu #btn-palace { background: #1e93db; color: #fff; box-shadow: none; }
+#menu #btn-palace:hover, #menu #btn-palace:focus-visible { background: #1e93db; }
 #menu #btn-demo { background: #9f5212; color: #fff; box-shadow: none; }
 #menu #btn-demo:hover, #menu #btn-demo:focus-visible { background: #9f5212; }
 #menu #btn-new-top { background: #26aa56; color: #fff; box-shadow: none; }
 #menu #btn-new-top:hover, #menu #btn-new-top:focus-visible { background: #26aa56; }
-@media (hover: none) { #menu .btn:active { background: #e08f00; } #menu #btn-multiplayer-top:active { background: #8a42e0; } #menu #btn-story:active { background: #1e93db; } #menu #btn-demo:active { background: #9f5212; } #menu #btn-new-top:active { background: #26aa56; } }
+@media (hover: none) { #menu .btn:active { background: #e08f00; } #menu #btn-multiplayer-top:active { background: #8a42e0; } #menu #btn-palace:active { background: #1e93db; } #menu #btn-demo:active { background: #9f5212; } #menu #btn-new-top:active { background: #26aa56; } }
 
 /* A track a friend sent as a link */
 #shared-track { position: fixed; inset: 0; z-index: 90; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(10,6,24,.82); }
@@ -1129,7 +1129,7 @@ body.home2 #menu .menu-inner { display: flex; flex-direction: column; padding-to
 body.home2 #menu .menu-inner > h1 { order: 1; font-size: clamp(48px, 6.4vw, 84px); margin-bottom: 10px; }
 body.home2 #menu-vehicle-choice { order: 2; margin: 0 0 4px; }
 body.home2 #home-game-label { display: block; order: 3; margin: 10px 0 0; font-family: var(--cond); font-weight: 600; font-size: 18px; color: var(--peach); }
-body.home2 :is(#btn-play-now, #btn-story, #btn-demo, #btn-weeval, #btn-multiplayer-top, #btn-new-top, #btn-install) { order: 4; }
+body.home2 :is(#btn-play-now, #btn-palace, #btn-demo, #btn-weeval, #btn-multiplayer-top, #btn-new-top, #btn-install) { order: 4; }
 body.home2 #track-list { order: 6; margin-top: 14px; }
 body.home2 #menu .menu-track-actions { order: 7; }
 body.home2 #menu .lede { order: 8; margin-top: 18px; }
@@ -1158,7 +1158,7 @@ body.home2 #menu #home-play-go { display: block; width: auto; min-width: 240px; 
   body.home2 #menu-vehicle-preview .menu-vehicle-stage { aspect-ratio: 2.2 / 1; }
   body.home2 #menu-vehicle-choice { order: 3; }
   body.home2 #home-game-label { order: 4; }
-  body.home2 :is(#btn-play-now, #btn-story, #btn-demo, #btn-weeval, #btn-multiplayer-top, #btn-new-top, #btn-install) { order: 5; }
+  body.home2 :is(#btn-play-now, #btn-palace, #btn-demo, #btn-weeval, #btn-multiplayer-top, #btn-new-top, #btn-install) { order: 5; }
   body.home2 #track-list { order: 7; }
   body.home2 #menu .menu-track-actions { order: 8; }
   body.home2 #menu .lede { order: 9; }
@@ -1206,3 +1206,8 @@ body.home2 #menu #home-play-go { display: block; width: auto; min-width: 240px; 
 #ed-icons button[aria-pressed="true"] { background: var(--amber); color: #2a1a00; }
 #ed-build .field input[type=text] { grid-column: 2 / 4; min-width: 0; width: 100%; }
 #share-btn[hidden] { display: none; }
+
+/* Racing at the Palace: a little Crystal Palace tower on the right of the button; the car gallery shows only the classic racers while it is picked */
+#btn-palace .palace-tower { position: absolute; right: 12px; top: 50%; height: 88%; width: 40px; display: block; transform: translateY(-50%); color: #fff; opacity: .92; pointer-events: none; filter: drop-shadow(0 1px 2px rgba(0,0,0,.5)); }
+#btn-palace { padding-right: 52px; }
+body.palace-mode #menu-vehicle-choice .vcard:not([data-classic]) { display: none; }

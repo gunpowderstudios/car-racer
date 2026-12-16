@@ -136,6 +136,7 @@ export const VEHICLES = [
     damageMul: 1.05,                 // a thin-skinned 1960s racer
     physicsProfile: 'lotus-cortina',
     neutralBody: true,               // white paint: rivals recolour the body panels rather than turning the hue
+    classic: true,                   // one of the period racing cars (the set Racing at the Palace offers)
   },
   {
     id: 'motor-home', name: 'The Marriage Wrecker', url: 'cars/motorhome-SHRINK.glb',
@@ -315,6 +316,7 @@ function buildVehicleGallery(onPick, extraClass = '') {
     card.type = 'button';
     card.className = 'vcard';
     card.dataset.id = vehicle.id;
+    if (vehicle.classic) card.dataset.classic = '1';
     card.setAttribute('role', 'radio');
     card.setAttribute('aria-checked', String(vehicle.id === current));
     card.title = vehicle.description ? `${vehicle.name} - ${vehicle.description}` : vehicle.name;

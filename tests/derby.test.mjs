@@ -799,7 +799,7 @@ test('Demolition Day: a home button starts the Bed Pan with 8 rivals, each a dif
   const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
   const css = readFileSync(new URL('../css/style.css', import.meta.url), 'utf8');
   assert.match(html, /<button id="btn-demo"[^>]*>Demolition Day <small>Crash, bang, wallop what a picture!<\/small>/);
-  assert.ok(html.indexOf('id="btn-story"') < html.indexOf('id="btn-demo"') && html.indexOf('id="btn-demo"') < html.indexOf('id="btn-multiplayer-top"'), 'below Race Day');
+  assert.ok(html.indexOf('id="btn-palace"') < html.indexOf('id="btn-demo"') && html.indexOf('id="btn-demo"') < html.indexOf('id="btn-multiplayer-top"'), 'below Racing at the Palace');
   assert.match(css, /#menu #btn-demo \{ background: #9f5212/);
   assert.match(main, /const demoDef = \(\) => \{ const d = makeTemplate\('oval'\); d\.demoDay = true; return d; \}/);
   assert.match(main, /\$\('btn-demo'\)\.onclick = \(\) => homePick\('btn-demo', 'Demolition Day', demoDef, startDriving\)/);

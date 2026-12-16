@@ -2,6 +2,13 @@
 
 This file records notable user-facing changes. New entries go at the top.
 
+## v17.777 — Racing at the Palace
+
+- The Race Day button on the home screen is now Racing at the Palace, with a little Crystal Palace tower on the right. Picking it loads the 1960s circuit behind the cars; PLAY goes straight into the race (Send in the clones, Lotus Cortina).
+- While it is picked, the car gallery shows only the classic racers (just the Lotus Cortina for now; the other five will join when the models arrive, and their clones will fill the grid).
+- The Crystal Palace Circuit now starts with the Lotus Cortina instead of the Mini when chosen from the track list.
+- The old Race Day championship screen is no longer reachable from the home screen (its code is still there).
+
 ## v17.776 — New car: Lotus Cortina (first of the classic racers)
 
 - Added the 1964 Team Lotus Cortina (#57) from Tim's model, as a selectable car with its own handling (light, 840 kg, quick steering) and menu picture.
