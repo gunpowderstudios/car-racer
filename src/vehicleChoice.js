@@ -127,6 +127,17 @@ export const VEHICLES = [
     physicsProfile: 'police',
   },
   {
+    id: 'lotus-cortina',
+    name: 'Lotus Cortina',
+    description: 'Team Lotus, 1964! Light, white and sideways round every corner. The first of the classic racers.',
+    url: 'cars/lotus-cortina-SHRINK.glb',
+    fit: 'auto',
+    targetLength: 4.19,
+    damageMul: 1.05,                 // a thin-skinned 1960s racer
+    physicsProfile: 'lotus-cortina',
+    neutralBody: true,               // white paint: rivals recolour the body panels rather than turning the hue
+  },
+  {
     id: 'motor-home', name: 'The Marriage Wrecker', url: 'cars/motorhome-SHRINK.glb',
     fit: 'auto', targetLength: 4.85, damageMul: 0.8, physicsProfile: 'motor-home',
   },

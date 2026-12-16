@@ -1,0 +1,21 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, existsSync } from 'node:fs';
+import { vehiclePhysicsProfile } from '../src/vehiclePhysicsProfiles.js';
+
+test('Lotus Cortina: listed, small, with four separate named wheels', () => {
+  const src = readFileSync(new URL('../src/vehicleChoice.js', import.meta.url), 'utf8');
+  assert.match(src, /id: 'lotus-cortina',\s*name: 'Lotus Cortina'/);
+  assert.match(src, /physicsProfile: 'lotus-cortina'/);
+  const v = { url: 'cars/lotus-cortina-SHRINK.glb' };
+  assert.ok(existsSync(new URL('../cars/thumbs/lotus-cortina.webp', import.meta.url)));
+  const buf = readFileSync(new URL('../' + v.url, import.meta.url));
+  assert.ok(buf.length < 1.5e6, 'file is small: ' + buf.length);
+  const len = buf.readUInt32LE(12);
+  const j = JSON.parse(buf.slice(20, 20 + len).toString());
+  const names = j.nodes.map((n) => n.name);
+  for (const n of ['Wheel_FL', 'Wheel_FR', 'Wheel_RL', 'Wheel_RR']) assert.ok(names.includes(n), n);
+  assert.ok(j.nodes.filter((n) => /^Wheel_/.test(n.name)).every((n) => n.extras && n.extras.wheel));
+  const b = vehiclePhysicsProfile('lotus-cortina').body;
+  assert.ok(b.width > 1.3 && b.width / b.length > 0.34 && b.width / b.length < 0.6);
+});

@@ -2,6 +2,12 @@
 
 This file records notable user-facing changes. New entries go at the top.
 
+## v17.776 — New car: Lotus Cortina (first of the classic racers)
+
+- Added the 1964 Team Lotus Cortina (#57) from Tim's model, as a selectable car with its own handling (light, 840 kg, quick steering) and menu picture.
+- The 38 MB model was one solid lump with the wheels fused to the body. The wheels are now four separate, spinning and steering wheels (Wheel_FL/FR/RL/RR) centred on their axles, and the file is about 1 MB (body 50,000 triangles, wheels 6,000 each, 1024 px textures) like the other cars.
+- Not yet driven in a real race; handling numbers are a first guess based on the Escort.
+
 ## v17.775 — Crystal Palace Circuit: terraces, banners, adverts
 
 - The old Crystal Palace terraces (all that is left of its base) stand where Tim marked them behind the start: a long arcaded wall with balustrade, piers and urns, broad steps and a statue. Solid.

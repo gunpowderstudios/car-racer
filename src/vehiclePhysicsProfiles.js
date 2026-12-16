@@ -63,6 +63,32 @@ export const VEHICLE_PHYSICS_PROFILES = {
     mpDamageMul: 1.08,
   },
 
+  'lotus-cortina': {
+    rollGuard: 0.33,
+    reference: '1964 Team Lotus Cortina-style lightweight touring-car racer',
+    mass: 840,
+    frontWeight: 0.54,
+    wheelbase: 2.44,
+    track: 1.22,
+    wheelRadius: 0.33,
+    mountY: 0.12,
+    inertia: { x: 1650, y: 1600, z: 760 },
+    susp: {
+      free: 0.42, travel: 0.22,
+      kFront: 26000, kRear: 24000,
+      cCompFront: 2000, cCompRear: 1850, cRebFront: 2900, cRebRear: 2700,
+      arbFront: 14500, arbRear: 10000, bump: 180000, bumpDamp: 8000,
+    },
+    engine: { peakTorque: 150 },
+    brakeG: 1.38,
+    brakeBias: 0.60,
+    wallBounce: 0.28,
+    aero: { drag: 0.40, down: 0.26 },
+    steer: { max: 0.57, rate: 4.8, returnRate: 7.0 },
+    body: { width: 1.60, length: 4.19, bottom: -0.40, shoulder: 0.32, roof: 0.96, roofWidth: 1.38, roofLength: 2.40 },
+    mpDamageMul: 1.05,
+  },
+
   bmw: {
     rollGuard: 0.24,       // how hard this vehicle is to roll over (anti-roll assist, see Vehicle._rollGuard), tuned so the sideways-kick test flips it at the number the game's owner chose
     reference: 'late-1980s German compact RWD saloon',
