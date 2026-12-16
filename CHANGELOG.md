@@ -2,9 +2,15 @@
 
 This file records notable user-facing changes. New entries go at the top.
 
-## v17.769 — Dinosaurs taken out again
+## v17.770 — Circuit lake and dinosaurs clear of the road, plus the Recreation Centre and Lodge
 
-- Crystal Palace Circuit is back to how it was in v17.766: the dinosaur sculptures are removed (they stood too close to the road).
+- Crystal Palace Circuit: the lake and the Victorian dinosaur sculptures now sit well clear of the road (at least 30 m), in the hollow north of the track as on Tim's plan. No trees grow in the lake.
+- The Grade II* listed National Recreation Centre and the 13-storey hexagonal cedar-clad Lodge are added, both solid.
+
+## v17.767 — Victorian dinosaurs at the Crystal Palace Circuit
+
+- Stone-green Victorian dinosaur sculptures (after Benjamin Waterhouse Hawkins, 1854) ring the lake on the Crystal Palace Circuit: Iguanodon with its nose horn, four-legged Megalosaurus, spiky Hylaeosaurus, ichthyosaurs, plesiosaurs, pterodactyls and Irish elk. They are solid.
+- Trees no longer grow in the lake.
 
 ## v17.766 — Crystal Palace Circuit: barriers, solid buildings, lake
 

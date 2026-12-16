@@ -42,7 +42,7 @@ export const CRYSTAL_PALACE_CIRCUIT = {
   {
    "x": -174.5,
    "y": 19.61,
-   "z": -158.0,
+   "z": -158,
    "w": 0,
    "bank": 0,
    "gap": 0,
@@ -122,7 +122,7 @@ export const CRYSTAL_PALACE_CIRCUIT = {
   {
    "x": -93.5,
    "y": 27.7,
-   "z": -463.0,
+   "z": -463,
    "w": 0,
    "bank": 0,
    "gap": 0,
@@ -292,7 +292,7 @@ export const CRYSTAL_PALACE_CIRCUIT = {
   {
    "x": 232.5,
    "y": 2.01,
-   "z": -32.0,
+   "z": -32,
    "w": 0,
    "bank": 0,
    "gap": 0,
@@ -342,7 +342,7 @@ export const CRYSTAL_PALACE_CIRCUIT = {
   {
    "x": 162.4,
    "y": 0.57,
-   "z": 155.0,
+   "z": 155,
    "w": 0,
    "bank": 0,
    "gap": 0,
@@ -352,7 +352,7 @@ export const CRYSTAL_PALACE_CIRCUIT = {
   {
    "x": 145.6,
    "y": 0.26,
-   "z": 191.0,
+   "z": 191,
    "w": 0,
    "bank": 0,
    "gap": 0,
@@ -442,7 +442,7 @@ export const CRYSTAL_PALACE_CIRCUIT = {
   {
    "x": -107.6,
    "y": 10.93,
-   "z": 296.0,
+   "z": 296,
    "w": 0,
    "bank": 0,
    "gap": 0,
@@ -491,7 +491,7 @@ export const CRYSTAL_PALACE_CIRCUIT = {
   },
   {
    "x": -296.8,
-   "y": 18.0,
+   "y": 18,
    "z": 240.2,
    "w": 0,
    "bank": 0,
@@ -576,7 +576,7 @@ export const CRYSTAL_PALACE_CIRCUIT = {
    "x": -167.3,
    "z": 321.5,
    "y": 12.91,
-   "h": 9.0
+   "h": 9
   },
   {
    "type": "tree",
@@ -602,7 +602,7 @@ export const CRYSTAL_PALACE_CIRCUIT = {
   {
    "type": "tree",
    "x": -119.3,
-   "z": 12.0,
+   "z": 12,
    "y": 16.03,
    "h": 12.5
   },
@@ -679,7 +679,7 @@ export const CRYSTAL_PALACE_CIRCUIT = {
   {
    "type": "tree",
    "x": -413.1,
-   "z": 207.0,
+   "z": 207,
    "y": 30.03,
    "h": 12.8
   },
@@ -715,7 +715,7 @@ export const CRYSTAL_PALACE_CIRCUIT = {
    "type": "tree",
    "x": 156.3,
    "z": 265.6,
-   "y": 4.0,
+   "y": 4,
    "h": 10.7
   },
   {
@@ -735,13 +735,13 @@ export const CRYSTAL_PALACE_CIRCUIT = {
   {
    "type": "tree",
    "x": 216.8,
-   "z": 119.0,
+   "z": 119,
    "y": -0.85,
    "h": 11.8
   },
   {
    "type": "tree",
-   "x": -4.0,
+   "x": -4,
    "z": 98.6,
    "y": 7.96,
    "h": 10.8
@@ -751,18 +751,18 @@ export const CRYSTAL_PALACE_CIRCUIT = {
    "x": 14.7,
    "z": 72.6,
    "y": 7.03,
-   "h": 13.0
+   "h": 13
   },
   {
    "type": "tree",
    "x": 310.6,
-   "z": -205.0,
+   "z": -205,
    "y": 7.88,
    "h": 12.5
   },
   {
    "type": "tree",
-   "x": -132.0,
+   "x": -132,
    "z": -441.9,
    "y": 25.55,
    "h": 11.6
@@ -770,7 +770,7 @@ export const CRYSTAL_PALACE_CIRCUIT = {
   {
    "type": "tree",
    "x": 294.4,
-   "z": -224.0,
+   "z": -224,
    "y": 10.69,
    "h": 11.4
   },
@@ -818,7 +818,7 @@ export const CRYSTAL_PALACE_CIRCUIT = {
   },
   {
    "type": "tree",
-   "x": 45.0,
+   "x": 45,
    "z": -430.8,
    "y": 26.32,
    "h": 10.9
@@ -835,12 +835,12 @@ export const CRYSTAL_PALACE_CIRCUIT = {
    "x": -192.3,
    "z": -319.1,
    "y": 28.67,
-   "h": 11.0
+   "h": 11
   },
   {
    "type": "tree",
    "x": -15.2,
-   "z": -183.0,
+   "z": -183,
    "y": 12.41,
    "h": 11.8
   },
@@ -854,7 +854,7 @@ export const CRYSTAL_PALACE_CIRCUIT = {
   {
    "type": "tree",
    "x": 165.1,
-   "z": 258.0,
+   "z": 258,
    "y": 4.36,
    "h": 10.4
   },
@@ -863,21 +863,14 @@ export const CRYSTAL_PALACE_CIRCUIT = {
    "x": 131.2,
    "z": 309.9,
    "y": 4.75,
-   "h": 13.0
+   "h": 13
   },
   {
    "type": "tree",
    "x": 186.7,
-   "z": 227.0,
+   "z": 227,
    "y": 2.16,
    "h": 8.1
-  },
-  {
-   "type": "tree",
-   "x": 80.5,
-   "z": -236.1,
-   "y": 11.85,
-   "h": 11.3
   },
   {
    "type": "tree",
@@ -888,7 +881,7 @@ export const CRYSTAL_PALACE_CIRCUIT = {
   },
   {
    "type": "tree",
-   "x": -40.0,
+   "x": -40,
    "z": 355.2,
    "y": 5.33,
    "h": 10.8
@@ -896,7 +889,7 @@ export const CRYSTAL_PALACE_CIRCUIT = {
   {
    "type": "tree",
    "x": 64.7,
-   "z": 416.0,
+   "z": 416,
    "y": 1.97,
    "h": 11.5
   },
@@ -924,16 +917,16 @@ export const CRYSTAL_PALACE_CIRCUIT = {
   {
    "type": "tree",
    "x": -40.5,
-   "z": 429.0,
+   "z": 429,
    "y": 8.14,
    "h": 8.4
   },
   {
    "type": "tree",
    "x": 276.4,
-   "z": -73.0,
+   "z": -73,
    "y": 1.47,
-   "h": 9.0
+   "h": 9
   },
   {
    "type": "tree",
@@ -958,7 +951,7 @@ export const CRYSTAL_PALACE_CIRCUIT = {
   },
   {
    "type": "tree",
-   "x": -307.0,
+   "x": -307,
    "z": 209.6,
    "y": 18.41,
    "h": 10.6
@@ -1015,9 +1008,9 @@ export const CRYSTAL_PALACE_CIRCUIT = {
   {
    "type": "tree",
    "x": 8.1,
-   "z": 87.0,
+   "z": 87,
    "y": 7.37,
-   "h": 9.0
+   "h": 9
   },
   {
    "type": "tree",
@@ -1035,7 +1028,7 @@ export const CRYSTAL_PALACE_CIRCUIT = {
   },
   {
    "type": "tree",
-   "x": 35.0,
+   "x": 35,
    "z": -448.2,
    "y": 26.87,
    "h": 10.3
@@ -1056,13 +1049,6 @@ export const CRYSTAL_PALACE_CIRCUIT = {
   },
   {
    "type": "tree",
-   "x": 210.6,
-   "z": -252.6,
-   "y": 11.1,
-   "h": 9.0
-  },
-  {
-   "type": "tree",
    "x": -218.1,
    "z": 306.1,
    "y": 13.85,
@@ -1070,7 +1056,7 @@ export const CRYSTAL_PALACE_CIRCUIT = {
   },
   {
    "type": "tree",
-   "x": -314.0,
+   "x": -314,
    "z": 306.5,
    "y": 17.38,
    "h": 9.8
@@ -1098,7 +1084,7 @@ export const CRYSTAL_PALACE_CIRCUIT = {
   },
   {
    "type": "tree",
-   "x": -410.0,
+   "x": -410,
    "z": 197.3,
    "y": 29.6,
    "h": 8.5
@@ -1106,7 +1092,7 @@ export const CRYSTAL_PALACE_CIRCUIT = {
   {
    "type": "tree",
    "x": -115.8,
-   "z": -221.0,
+   "z": -221,
    "y": 19.37,
    "h": 9.7
   },
@@ -1119,24 +1105,10 @@ export const CRYSTAL_PALACE_CIRCUIT = {
   },
   {
    "type": "tree",
-   "x": -3.0,
+   "x": -3,
    "z": -231.8,
    "y": 14.81,
    "h": 9.3
-  },
-  {
-   "type": "tree",
-   "x": 85.3,
-   "z": -261.7,
-   "y": 11.7,
-   "h": 10.4
-  },
-  {
-   "type": "tree",
-   "x": 92.0,
-   "z": -251.2,
-   "y": 11.7,
-   "h": 8.8
   },
   {
    "type": "tree",
@@ -1231,8 +1203,8 @@ export const CRYSTAL_PALACE_CIRCUIT = {
   },
   {
    "type": "tree",
-   "x": -73.0,
-   "z": 356.0,
+   "x": -73,
+   "z": 356,
    "y": 12.44,
    "h": 9.7
   },
@@ -1281,7 +1253,7 @@ export const CRYSTAL_PALACE_CIRCUIT = {
   {
    "type": "tree",
    "x": -302.4,
-   "z": 268.0,
+   "z": 268,
    "y": 17.92,
    "h": 8.8
   },
@@ -1295,16 +1267,16 @@ export const CRYSTAL_PALACE_CIRCUIT = {
   {
    "type": "tree",
    "x": 191.2,
-   "z": -199.0,
+   "z": -199,
    "y": 4.55,
    "h": 10.6
   },
   {
    "type": "tree",
-   "x": 278.0,
+   "x": 278,
    "z": -246.5,
    "y": 12.88,
-   "h": 10.0
+   "h": 10
   },
   {
    "type": "tree",
@@ -1323,7 +1295,7 @@ export const CRYSTAL_PALACE_CIRCUIT = {
   {
    "type": "tree",
    "x": -341.6,
-   "z": 250.0,
+   "z": 250,
    "y": 20.18,
    "h": 11.9
   },
@@ -1346,7 +1318,7 @@ export const CRYSTAL_PALACE_CIRCUIT = {
    "x": 90.7,
    "z": -212.6,
    "y": 12.15,
-   "h": 11.0
+   "h": 11
   },
   {
    "type": "tree",
@@ -1372,14 +1344,14 @@ export const CRYSTAL_PALACE_CIRCUIT = {
   {
    "type": "tree",
    "x": -76.6,
-   "z": -212.0,
+   "z": -212,
    "y": 15.87,
    "h": 11.6
   },
   {
    "type": "tree",
    "x": -64.3,
-   "z": 408.0,
+   "z": 408,
    "y": 10.39,
    "h": 10.6
   },
@@ -1407,7 +1379,7 @@ export const CRYSTAL_PALACE_CIRCUIT = {
   {
    "type": "tree",
    "x": 229.8,
-   "z": -357.0,
+   "z": -357,
    "y": 14.09,
    "h": 10.1
   },
@@ -1442,13 +1414,13 @@ export const CRYSTAL_PALACE_CIRCUIT = {
   {
    "type": "tree",
    "x": 126.1,
-   "z": -189.0,
+   "z": -189,
    "y": 10.01,
    "h": 12.2
   },
   {
    "type": "tree",
-   "x": -104.0,
+   "x": -104,
    "z": 317.9,
    "y": 10.78,
    "h": 8.8
@@ -1456,7 +1428,7 @@ export const CRYSTAL_PALACE_CIRCUIT = {
   {
    "type": "tree",
    "x": -124.5,
-   "z": 337.0,
+   "z": 337,
    "y": 11.85,
    "h": 9.1
   },
@@ -1470,7 +1442,7 @@ export const CRYSTAL_PALACE_CIRCUIT = {
   {
    "type": "tree",
    "x": -266.2,
-   "z": 289.0,
+   "z": 289,
    "y": 16.42,
    "h": 11.3
   },
@@ -1493,7 +1465,7 @@ export const CRYSTAL_PALACE_CIRCUIT = {
    "x": -198.2,
    "z": 330.5,
    "y": 13.06,
-   "h": 8.0
+   "h": 8
   },
   {
    "type": "tree",
@@ -1505,7 +1477,7 @@ export const CRYSTAL_PALACE_CIRCUIT = {
   {
    "type": "tree",
    "x": 108.7,
-   "z": 468.0,
+   "z": 468,
    "y": -1.13,
    "h": 9.9
   },
@@ -1518,8 +1490,8 @@ export const CRYSTAL_PALACE_CIRCUIT = {
   },
   {
    "type": "tree",
-   "x": 122.0,
-   "z": -405.0,
+   "x": 122,
+   "z": -405,
    "y": 21.53,
    "h": 9.4
   },
@@ -1528,7 +1500,7 @@ export const CRYSTAL_PALACE_CIRCUIT = {
    "x": 1.7,
    "z": -401.9,
    "y": 23.7,
-   "h": 8.0
+   "h": 8
   },
   {
    "type": "tree",
@@ -1560,13 +1532,6 @@ export const CRYSTAL_PALACE_CIRCUIT = {
   },
   {
    "type": "tree",
-   "x": 179.8,
-   "z": -250.0,
-   "y": 11.73,
-   "h": 10.9
-  },
-  {
-   "type": "tree",
    "x": -172.9,
    "z": -368.7,
    "y": 25.95,
@@ -1581,14 +1546,14 @@ export const CRYSTAL_PALACE_CIRCUIT = {
   },
   {
    "type": "tree",
-   "x": -251.0,
+   "x": -251,
    "z": 196.2,
    "y": 16.73,
    "h": 8.2
   },
   {
    "type": "tree",
-   "x": -103.0,
+   "x": -103,
    "z": -15.7,
    "y": 15.05,
    "h": 10.3
@@ -1666,7 +1631,7 @@ export const CRYSTAL_PALACE_CIRCUIT = {
   {
    "type": "tree",
    "x": -284.5,
-   "z": 281.0,
+   "z": 281,
    "y": 17.3,
    "h": 9.6
   },
@@ -1752,14 +1717,7 @@ export const CRYSTAL_PALACE_CIRCUIT = {
    "x": 172.5,
    "z": -306.6,
    "y": 12.59,
-   "h": 11.0
-  },
-  {
-   "type": "tree",
-   "x": 226.1,
-   "z": -262.8,
-   "y": 11.48,
-   "h": 12.1
+   "h": 11
   },
   {
    "type": "tree",
@@ -1780,14 +1738,14 @@ export const CRYSTAL_PALACE_CIRCUIT = {
    "x": -138.9,
    "z": 361.2,
    "y": 10.94,
-   "h": 11.0
+   "h": 11
   },
   {
    "type": "tree",
    "x": 108.2,
    "z": -228.5,
    "y": 11.7,
-   "h": 8.0
+   "h": 8
   },
   {
    "type": "tree",
@@ -1899,7 +1857,7 @@ export const CRYSTAL_PALACE_CIRCUIT = {
    "x": -11.2,
    "z": 374.5,
    "y": 4.29,
-   "h": 12.0
+   "h": 12
   },
   {
    "type": "tree",
@@ -1927,12 +1885,12 @@ export const CRYSTAL_PALACE_CIRCUIT = {
    "x": 22.4,
    "z": -479.3,
    "y": 27.89,
-   "h": 10.0
+   "h": 10
   },
   {
    "type": "tree",
    "x": -169.4,
-   "z": -329.0,
+   "z": -329,
    "y": 26.34,
    "h": 8.5
   },
@@ -1955,12 +1913,12 @@ export const CRYSTAL_PALACE_CIRCUIT = {
    "x": -394.2,
    "z": 197.5,
    "y": 27.58,
-   "h": 13.0
+   "h": 13
   },
   {
    "type": "tree",
-   "x": 141.0,
-   "z": -329.0,
+   "x": 141,
+   "z": -329,
    "y": 14.48,
    "h": 12.6
   },
@@ -2001,10 +1959,10 @@ export const CRYSTAL_PALACE_CIRCUIT = {
   },
   {
    "type": "tree",
-   "x": -78.0,
+   "x": -78,
    "z": 288.4,
    "y": 7.24,
-   "h": 11.0
+   "h": 11
   },
   {
    "type": "tree",
@@ -2018,14 +1976,14 @@ export const CRYSTAL_PALACE_CIRCUIT = {
    "x": 182.2,
    "z": -429.1,
    "y": 19.02,
-   "h": 11.0
+   "h": 11
   },
   {
    "type": "tree",
    "x": 101.6,
    "z": -163.7,
    "y": 9.03,
-   "h": 10.0
+   "h": 10
   },
   {
    "type": "tree",
@@ -2044,23 +2002,23 @@ export const CRYSTAL_PALACE_CIRCUIT = {
   {
    "type": "tree",
    "x": -66.1,
-   "z": -148.0,
+   "z": -148,
    "y": 13.71,
    "h": 12.3
   },
   {
    "type": "tree",
-   "x": 167.0,
+   "x": 167,
    "z": 308.1,
    "y": 2.75,
    "h": 12.5
   },
   {
    "type": "tree",
-   "x": -144.0,
+   "x": -144,
    "z": -265.6,
    "y": 21.44,
-   "h": 9.0
+   "h": 9
   },
   {
    "type": "tree",
@@ -2072,7 +2030,7 @@ export const CRYSTAL_PALACE_CIRCUIT = {
   {
    "type": "tree",
    "x": 78.1,
-   "z": 457.0,
+   "z": 457,
    "y": -2.21,
    "h": 8.3
   },
@@ -2085,14 +2043,14 @@ export const CRYSTAL_PALACE_CIRCUIT = {
   },
   {
    "type": "tree",
-   "x": -170.0,
+   "x": -170,
    "z": 111.1,
    "y": 14.52,
    "h": 10.5
   },
   {
    "type": "tree",
-   "x": -145.0,
+   "x": -145,
    "z": 53.3,
    "y": 15.79,
    "h": 8.6
@@ -2106,7 +2064,7 @@ export const CRYSTAL_PALACE_CIRCUIT = {
   },
   {
    "type": "tree",
-   "x": -338.0,
+   "x": -338,
    "z": 263.9,
    "y": 20.6,
    "h": 12.2
@@ -2116,7 +2074,7 @@ export const CRYSTAL_PALACE_CIRCUIT = {
    "x": 297.2,
    "z": -90.9,
    "y": 1.6,
-   "h": 12.0
+   "h": 12
   },
   {
    "type": "tree",
@@ -2144,7 +2102,7 @@ export const CRYSTAL_PALACE_CIRCUIT = {
    "x": 354.9,
    "z": -142.5,
    "y": 0.81,
-   "h": 12.0
+   "h": 12
   },
   {
    "type": "tree",
@@ -2158,7 +2116,7 @@ export const CRYSTAL_PALACE_CIRCUIT = {
    "x": -206.1,
    "z": 169.6,
    "y": 13.95,
-   "h": 10.0
+   "h": 10
   },
   {
    "type": "tree",
@@ -2190,21 +2148,21 @@ export const CRYSTAL_PALACE_CIRCUIT = {
   },
   {
    "type": "tree",
-   "x": -357.0,
-   "z": 248.0,
+   "x": -357,
+   "z": 248,
    "y": 21.12,
    "h": 11.2
   },
   {
    "type": "tree",
    "x": 8.9,
-   "z": -232.0,
+   "z": -232,
    "y": 14.67,
    "h": 10.4
   },
   {
    "type": "tree",
-   "x": -65.0,
+   "x": -65,
    "z": -454.2,
    "y": 25.81,
    "h": 12.3
@@ -2274,10 +2232,10 @@ export const CRYSTAL_PALACE_CIRCUIT = {
   },
   {
    "type": "tree",
-   "x": -93.0,
-   "z": 322.0,
+   "x": -93,
+   "z": 322,
    "y": 10.35,
-   "h": 9.0
+   "h": 9
   },
   {
    "type": "tree",
@@ -2296,7 +2254,7 @@ export const CRYSTAL_PALACE_CIRCUIT = {
   {
    "type": "tree",
    "x": -164.4,
-   "z": 350.0,
+   "z": 350,
    "y": 11.42,
    "h": 10.9
   },
@@ -2323,7 +2281,7 @@ export const CRYSTAL_PALACE_CIRCUIT = {
   },
   {
    "type": "tree",
-   "x": 334.0,
+   "x": 334,
    "z": -129.7,
    "y": 0.64,
    "h": 8.8
@@ -2338,7 +2296,7 @@ export const CRYSTAL_PALACE_CIRCUIT = {
   {
    "type": "tree",
    "x": 82.7,
-   "z": -225.0,
+   "z": -225,
    "y": 12.35,
    "h": 9.8
   },
@@ -2375,7 +2333,7 @@ export const CRYSTAL_PALACE_CIRCUIT = {
    "x": 107.2,
    "z": -199.7,
    "y": 11.63,
-   "h": 9.0
+   "h": 9
   },
   {
    "type": "tree",
@@ -2393,8 +2351,8 @@ export const CRYSTAL_PALACE_CIRCUIT = {
   },
   {
    "type": "tower",
-   "x": -400.0,
-   "z": -350.0,
+   "x": -400,
+   "z": -350,
    "y": 42.9,
    "h": 219
   }
@@ -2407,7 +2365,7 @@ export const CRYSTAL_PALACE_CIRCUIT = {
  "circuitBuildings": [
   {
    "kind": "stadium",
-   "x": 17.0,
+   "x": 17,
    "z": 223.7,
    "rx": 62,
    "rz": 44,
@@ -2415,14 +2373,14 @@ export const CRYSTAL_PALACE_CIRCUIT = {
    "name": "National Sports Centre stadium"
   },
   {
-   "kind": "hall",
+   "kind": "nrc",
    "x": 123.7,
    "z": 14.4,
-   "w": 82,
-   "d": 110,
-   "h": 12,
+   "w": 100,
+   "d": 50,
+   "h": 14,
    "rot": 160,
-   "name": "Sports Hall"
+   "name": "National Recreation Centre"
   },
   {
    "kind": "hall",
@@ -2433,17 +2391,125 @@ export const CRYSTAL_PALACE_CIRCUIT = {
    "h": 10,
    "rot": 160,
    "name": "Indoor Courts"
+  },
+  {
+   "kind": "lodge",
+   "x": 70,
+   "z": 40,
+   "side": 14,
+   "h": 39,
+   "name": "The Lodge"
   }
  ],
  "lakes": [
   {
    "name": "Intermediate Lake",
-   "x": 160,
+   "x": 105,
    "z": -272,
-   "rx": 98,
-   "rz": 30,
+   "rx": 100,
+   "rz": 35,
    "rot": 0,
    "y": 11.9
+  }
+ ],
+ "dinosaurs": [
+  {
+   "t": "iguanodon",
+   "x": 212.7,
+   "z": -278.7,
+   "yaw": -3.579,
+   "s": 2.4
+  },
+  {
+   "t": "megalosaurus",
+   "x": 195,
+   "z": -296.7,
+   "yaw": -2.873,
+   "s": 2.72
+  },
+  {
+   "t": "hylaeosaurus",
+   "x": 158.4,
+   "z": -308.8,
+   "yaw": -2.039,
+   "s": 2.24
+  },
+  {
+   "t": "ichthyosaur",
+   "x": 112.4,
+   "z": -315.8,
+   "yaw": -2.238,
+   "s": 2.4
+  },
+  {
+   "t": "plesiosaur",
+   "x": 64.8,
+   "z": -311,
+   "yaw": -0.771,
+   "s": 2.4
+  },
+  {
+   "t": "pterodactyl",
+   "x": 23.9,
+   "z": -301.5,
+   "yaw": 0.151,
+   "s": 1.92
+  },
+  {
+   "t": "megaloceros",
+   "x": 1.1,
+   "z": -284.2,
+   "yaw": -0.617,
+   "s": 2.24
+  },
+  {
+   "t": "iguanodon",
+   "x": -2.7,
+   "z": -265.3,
+   "yaw": 0.062,
+   "s": 2.56
+  },
+  {
+   "t": "plesiosaur",
+   "x": 15.1,
+   "z": -247.3,
+   "yaw": 0.768,
+   "s": 2.24
+  },
+  {
+   "t": "ichthyosaur",
+   "x": 51.6,
+   "z": -235.2,
+   "yaw": 0.103,
+   "s": 2.4
+  },
+  {
+   "t": "megalosaurus",
+   "x": 97.6,
+   "z": -228.2,
+   "yaw": 1.403,
+   "s": 2.56
+  },
+  {
+   "t": "megaloceros",
+   "x": 145.2,
+   "z": -233,
+   "yaw": 2.871,
+   "s": 2.24
+  },
+  {
+   "t": "hylaeosaurus",
+   "x": 186.1,
+   "z": -242.4,
+   "yaw": 2.292,
+   "s": 2.4
+  },
+  {
+   "t": "pterodactyl",
+   "x": 208.9,
+   "z": -259.8,
+   "yaw": 3.024,
+   "s": 1.92
   }
  ]
 };

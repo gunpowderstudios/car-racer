@@ -432,6 +432,7 @@ export class Stage {
       const x = cx + (rnd() * 2 - 1) * (half + 260), z = cz + (rnd() * 2 - 1) * (half + 260);
       if (nearRoad(x, z, near)) continue;
       if (hill && nearScenery(x, z, 8, sideRoadsOf(track.def))) continue;
+      if ((track.def.lakes || []).some((K) => ((x - K.x) / (K.rx + 4)) ** 2 + ((z - K.z) / (K.rz + 4)) ** 2 < 1)) continue;      // (no trees standing in a lake)
       trees.push([x, z, 0.8 + rnd() * 1.1, hill ? hillHeight(x, z) + 0.35 - 0.5 : track.terrain ? track.terrain(x, z) - 0.3 : 0]);
     }
     // Bluebell Woods: a dozen trees right out on the road to steer round. Never at the start, on a bend, or anywhere near a jump; well spaced, and none across the whole width.

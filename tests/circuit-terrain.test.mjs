@@ -33,3 +33,22 @@ test('Crystal Palace Circuit: barriers on, stadium and halls are solid, lake and
   const st = t.def.circuitBuildings.find((b) => b.kind === 'stadium'), r = st.rot * Math.PI / 180;
   assert.ok(hit(st.x + (st.rx + 14) * Math.cos(r), st.z - (st.rx + 14) * Math.sin(r)), 'stadium stands are solid');
 });
+
+test('Crystal Palace Circuit: Victorian dinosaurs ring the lake and are solid', async () => {
+  const { dinoLayout } = await import('../src/circuitBlocks.js');
+  const t = new Track(makeTemplate('palacecircuit')), K = t.def.lakes[0], list = dinoLayout(K);
+  assert.ok(list.length >= 10);
+  const d = list[0];
+  assert.ok(t.blocks.some((b) => d.x > b.x0 && d.x < b.x1 && d.z > b.z0 && d.z < b.z1), 'a dinosaur is solid');
+});
+
+test('Crystal Palace Circuit: the lake and the dinosaurs keep well clear of the road; Recreation Centre and Lodge are solid', () => {
+  const t = new Track(makeTemplate('palacecircuit')), F = {}, P = [];
+  for (let s = 0; s < t.length; s += 3) { const f = t.frameAt(s, F); P.push([f.x, f.z]); }
+  const dist = (x, z) => Math.min(...P.map(([a, b]) => Math.hypot(a - x, b - z)));
+  const K = t.def.lakes[0];
+  for (let a = 0; a < 360; a += 10) { const r = a * Math.PI / 180; assert.ok(dist(K.x + K.rx * Math.cos(r), K.z + K.rz * Math.sin(r)) > 25, 'lake edge near road'); }
+  assert.ok(t.def.dinosaurs.length >= 10);
+  for (const d of t.def.dinosaurs) assert.ok(dist(d.x, d.z) > 25, 'dinosaur near road');
+  for (const kind of ['nrc', 'lodge']) { const b = t.def.circuitBuildings.find((x) => x.kind === kind); assert.ok(b, kind); assert.ok(t.blocks.some((k) => b.x > k.x0 && b.x < k.x1 && b.z > k.z0 && b.z < k.z1), kind + ' solid'); }
+});
