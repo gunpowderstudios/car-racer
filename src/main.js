@@ -1027,7 +1027,7 @@ function derbyStart() {
   const mixedKinds = derby.enabled && !solo && !designRace && (demoDay || opts.mode === 'jamboree' || opts.mode === 'demolition') && !(menuBackdrop && device.touch); jamBuilt = mixedKinds;
   const jamboree = mixedKinds && opts.mode === 'jamboree';                              // (the rules of a Jamboree: a race. Demolition keeps its own rules)
   derby.pool = mixedKinds ? jamboreePoolForRace() : null;                               // Wacky Racing and Demolition: every rival is a different vehicle
-  derby.towing = derby.enabled && !solo && !designRace && caravanWanted();                                      // Jamboree: only some rivals tow, and never the buses (see Derby.add)
+  derby.towing = derby.enabled && !solo && !designRace && !palaceRace() && caravanWanted();                                      // Jamboree: only some rivals tow, and never the buses (see Derby.add)
   const field = solo ? 0 : designRace ? raceCars.length : Math.min(arena ? Math.min(tier.arenaField, demoDay ? 8 : opts.rivals * 2) : opts.rivals, derby.towing && !mixedKinds ? 4 : 99);
   // Damage is always on when there are rivals. Race: wrecked means a respawn. Demolition: wrecked means out, last one standing wins.
   derby.damageEnabled = derby.enabled;
@@ -1145,7 +1145,7 @@ function kindSource(vid) {
 }
 /** Give a rival's view its model (a clone of the player's, or of its own kind in Jamboree). False until the model has loaded. */
 function adoptView(v, hue, vid) {
-  if (!vid || vid === selectedVehicle().id) return visual.loaded && v.adopt(visual, RIVAL_LOOKS[hue]);
+  if (!vid || vid === selectedVehicle().id) return visual.loaded && v.adopt(visual, palaceRace() ? null : RIVAL_LOOKS[hue]);      // (the Palace field keeps each car's own paint)
   const src = kindSource(vid);
   if (!src.loaded) return false;
   return v.adopt(src, null);                                      // Jamboree rivals keep each vehicle's original colours
@@ -1156,8 +1156,9 @@ function trafficPool() {                                          // the ordinar
   list = list.slice(0, device.touch ? 3 : 7);                  // (a different handful each round: every model is a download, so not all of them at once)
   return list.map((v) => ({ id: v.id, spec: specForVehicle(v), damageMul: v.damageMul, hitch: HITCH[v.id] || null }));
 }
+const palaceRace = () => !!(def && def.scenery === 'palacecircuit');                // Racing at the Palace: the field is picked at random from the classic racers
 function jamboreePoolForRace() {                                  // (a phone or tablet gets four kinds only, so it never holds a dozen models)
-  let list = jamboreePool().filter((v) => v.id !== selectedVehicle().id);
+  let list = palaceRace() ? VEHICLES.filter((v) => v.classic) : jamboreePool().filter((v) => v.id !== selectedVehicle().id);
   if (device.touch) { for (let i = list.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [list[i], list[j]] = [list[j], list[i]]; } list = list.slice(0, 4); }
   return list.map((v) => ({ id: v.id, spec: specForVehicle(v), damageMul: v.damageMul, hitch: HITCH[v.id] || null }));
 }
@@ -1835,7 +1836,7 @@ function hideTrackPreview() { chosenDef = null; document.body.classList.remove('
 function chooseTrack(d, blurb) {
   chosenDef = d; { const k = [...TEMPLATE_KEYS, 'apple', 'crystalpalace', 'palacecircuit'].find((x) => x !== 'random' && makeTemplate(x).name === d.name); if (k) setTrackAddress(k); else if (d.name === 'Got the hump' || /hump/i.test(d.name)) setHash('got-the-hump'); } window.__raceLaps?.syncFor?.(d);
   if (d.name === 'Crystal Palace Circuit' && !net) {                      // the 1960s circuit starts with a classic racer (the Lotus Cortina) and clones of it (you can change either afterwards)
-    if (opts.mode !== 'race') { opts.mode = 'race'; store.set('cr.opts', opts); const md = $('opt-mode'); if (md) md.value = 'race'; }
+    if (opts.mode !== 'jamboree') { opts.mode = 'jamboree'; store.set('cr.opts', opts); const md = $('opt-mode'); if (md) md.value = 'jamboree'; }      // (a Jamboree race: the rivals are a mixed field, here picked from the classic racers)
     if (!selectedVehicle().classic) pickVehicle('lotus-cortina');
   }
   let t; try { t = new Track(d); } catch { toast('That track could not be read.'); return; }
@@ -1998,11 +1999,11 @@ function bindMenu() {
     const d = makeTemplate('speedway'); d.name = 'My track'; openEditor(d); };
   const quickDef = () => { const d = makeRandomTrack(); d.quickRace = true; if (opts.mode !== 'race') opts.mode = 'jamboree'; return d; };
   const weevalGo = (d) => { weevalRun = newRun(); startDriving(d); };                      // Weeval Knievel: the bus jump, from stage 1
-  const palaceDef = () => { if (opts.mode !== 'race') { opts.mode = 'race'; store.set('cr.opts', opts); const md = $('opt-mode'); if (md) md.value = 'race'; } return makeTemplate('palacecircuit'); };      // Racing at the Palace: the 1960s circuit, a classic racer, clones of it
+  const palaceDef = () => { if (opts.mode !== 'jamboree') { opts.mode = 'jamboree'; store.set('cr.opts', opts); const md = $('opt-mode'); if (md) md.value = 'jamboree'; } return makeTemplate('palacecircuit'); };      // Racing at the Palace: the 1960s circuit, a classic racer, a field picked from the classic racers
   const demoDef = () => { const d = makeTemplate('oval'); d.demoDay = true; return d; };   // Demolition Day: always Deep Pan Pizza, Last One Standing
   if (home2) {                                                                              // the new home screen: a big button picks the game and shows its track behind the vehicle; PLAY starts it
     $('btn-play-now').onclick = () => homePick('btn-play-now', 'Quick Race', quickDef, startDriving);
-    $('btn-palace').onclick = () => { const cl = selectedVehicle().classic; homePick('btn-palace', 'Racing at the Palace', palaceDef, startDriving); if (!cl) pickVehicle('lotus-cortina'); };
+    $('btn-palace').onclick = () => { const cl = selectedVehicle().classic; homePick('btn-palace', 'Racing at the Palace', palaceDef, startDriving); setTrackAddress('palacecircuit'); if (!cl) pickVehicle('lotus-cortina'); };
     $('btn-weeval').onclick = () => homePick('btn-weeval', 'Weeval Knievel', () => weevalDef(1), weevalGo);
     $('btn-demo').onclick = () => homePick('btn-demo', 'Demolition Day', demoDef, startDriving);
     $('home-play-go').onclick = () => { if (homeSel) { const { d, go } = homeSel; go(d); } };

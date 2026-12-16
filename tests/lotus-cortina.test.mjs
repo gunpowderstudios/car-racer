@@ -32,3 +32,16 @@ test('Mini Cooper: listed as a classic racer with four separate named wheels and
   for (const n of ['Wheel_FL', 'Wheel_FR', 'Wheel_RL', 'Wheel_RR']) assert.ok(names.includes(n), n);
   assert.match(readFileSync(new URL('../src/vehiclePhysicsProfiles.js', import.meta.url), 'utf8'), /'mini-cooper': \{/);
 });
+
+test('Ford Anglia: listed as a classic racer with separate named wheels and a picture; the Palace field is drawn from the classics', () => {
+  const src = readFileSync(new URL('../src/vehicleChoice.js', import.meta.url), 'utf8');
+  assert.match(src, /id: 'ford-anglia',\s*name: 'Ford Anglia'/);
+  assert.match(src, /physicsProfile: 'ford-anglia',[\s\S]*?classic: true/);
+  assert.ok(existsSync(new URL('../cars/thumbs/ford-anglia.webp', import.meta.url)));
+  const buf = readFileSync(new URL('../cars/ford-anglia-SHRINK.glb', import.meta.url));
+  const j = JSON.parse(buf.slice(20, 20 + buf.readUInt32LE(12)).toString());
+  const names = j.nodes.map((n) => n.name);
+  for (const n of ['Wheel_FL', 'Wheel_FR', 'Wheel_RL', 'Wheel_RR']) assert.ok(names.includes(n), n);
+  const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
+  assert.match(main, /palaceRace\(\) \? VEHICLES\.filter\(\(v\) => v\.classic\)/);
+});

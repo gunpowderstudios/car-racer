@@ -139,6 +139,18 @@ export const VEHICLES = [
     classic: true,                   // one of the period racing cars
   },
   {
+    id: 'ford-anglia',
+    name: 'Ford Anglia',
+    description: 'The Anglia 105E! Backwards-sloping rear window, forwards-sloping attitude.',
+    url: 'cars/ford-anglia-SHRINK.glb',
+    fit: 'auto',
+    targetLength: 3.98,
+    damageMul: 1.1,                  // a light 1960s saloon
+    physicsProfile: 'ford-anglia',
+    neutralBody: true,
+    classic: true,                   // one of the period racing cars
+  },
+  {
     id: 'lotus-cortina',
     name: 'Lotus Cortina',
     description: 'Team Lotus, 1964! Light, white and sideways round every corner. The first of the classic racers.',

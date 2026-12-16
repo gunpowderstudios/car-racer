@@ -190,9 +190,8 @@ export function buildCircuitScenery(track) {
       megaloceros: (P) => { P(0, 1.5, 0, 2.6, 1.2, 0.9, 0x8d6a48); P(1.6, 2.3, 0, 0.9, 0.8, 0.5, 0x8d6a48, 0, 0.4); P(2.3, 3.0, 0, 0.6, 0.5, 0.4, 0x8d6a48); for (const [x, z] of [[0.9, 0.3], [0.9, -0.3], [-0.9, 0.3], [-0.9, -0.3]]) P(x, 0, z, 0.25, 1.6, 0.25, 0x6f5238); P(2.2, 3.5, 0, 0.2, 0.2, 2.6, 0xc8bda2); P(2.0, 3.9, 1.3, 0.2, 0.5, 0.2, 0xc8bda2); P(2.0, 3.9, -1.3, 0.2, 0.5, 0.2, 0xc8bda2); } };
     for (const d of track.def.dinosaurs || []) {
       const y0 = gy(d.x, d.z) - 0.1, c = Math.cos(d.yaw), sn = Math.sin(d.yaw);
-      D.cyl(d.x, y0 - 0.3, d.z, 6.4 * d.s, 0.5 * d.s + 0.3, 4.0 * d.s, d.yaw, 0x8a8678);            // a round rough stone base
-      SK[d.t]((lx, ly, lz, sx, sy, sz, hex, _u, tilt = 0) => { const thin = Math.min(sx, sy, sz) < 0.36, f = thin ? D.box : D.ball, k = thin ? 1 : 1.18;      // (chunky parts are rounded off; thin spines, horns, antlers and wings stay flat)
-        f.call(D, d.x + (lx * c + lz * sn) * d.s, y0 + 0.4 * d.s + ly * d.s - (thin ? 0 : sy * (k - 1) / 2 * d.s), d.z + (-lx * sn + lz * c) * d.s, sx * d.s * (thin ? 1 : k), sy * d.s * (thin ? 1 : k), sz * d.s * (thin ? 1 : k), d.yaw, hex, tilt); });
+      D.box(d.x, y0 - 0.3, d.z, 6.2 * d.s, 0.5 * d.s + 0.3, 3.4 * d.s, d.yaw, 0x8a8678);            // a rough stone base
+      SK[d.t]((lx, ly, lz, sx, sy, sz, hex, _u, tilt = 0) => D.box(d.x + (lx * c + lz * sn) * d.s, y0 + 0.4 * d.s + ly * d.s, d.z + (-lx * sn + lz * c) * d.s, sx * d.s, sy * d.s, sz * d.s, d.yaw, hex, tilt));      // (blocky, as Hawkins' sculptures read in a low-poly world)
     }
     group.add(D.mesh()); }
 

@@ -2,6 +2,17 @@
 
 This file records notable user-facing changes. New entries go at the top.
 
+## v17.784 — Palace button address
+
+- Picking Racing at the Palace now puts bangersandsmash.co.uk/crystal-palace-circuit/ in the address bar, the same link as the circuit's own page, ready to copy and share.
+
+## v17.783 — Ford Anglia, a classic field, blocky dinosaurs
+
+- New classic racer: the Ford Anglia (Tim's Shrink model, wheels separate), with its own handling and menu picture. Three classic racers now: Lotus Cortina, Mini Cooper, Ford Anglia.
+- Racing at the Palace: the rivals are now a random mix picked from the classic racers (your own car type included), each in its own paint (no recolouring), and none of them tow a caravan. It uses the Jamboree rules, a race.
+- The Victorian dinosaurs are blocky again (the rounded ones are gone) and at 70% of their first size.
+- Not done: the Lodge look. The picture for it did not arrive.
+
 ## v17.782 — Mini Cooper
 
 - New classic racer: the Mini Cooper (Tim's Shrink model, 0.78 MB, wheels separate), with its own handling (a touch lighter and gripper than the Mini Roundabout, a bit more power) and menu picture.
