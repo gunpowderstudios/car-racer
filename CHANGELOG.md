@@ -2,6 +2,10 @@
 
 This file records notable user-facing changes. New entries go at the top.
 
+## v17.774 — Circuit: background buildings off
+
+- Crystal Palace Circuit: the distant skyline of tall buildings is switched off for now.
+
 ## v17.773 — GAMES under the logo on the boxes
 
 - The cardboard boxes now say GAMES under the Gunpowder Studios logo, everywhere they appear (Weeval Knievel, stunt tracks and the Crystal Palace Circuit).

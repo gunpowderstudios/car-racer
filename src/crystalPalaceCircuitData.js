@@ -2367,7 +2367,7 @@ export const CRYSTAL_PALACE_CIRCUIT = {
  "structures": [],
  "junctions": [],
  "sky": "day",
- "city": true,
+ "city": false,
  "defaultLaps": 5,
  "circuitBuildings": [
   {
