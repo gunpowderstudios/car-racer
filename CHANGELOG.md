@@ -2,6 +2,10 @@
 
 This file records notable user-facing changes. New entries go at the top.
 
+## v17.779 — Lotus wheels cleaned up
+
+- The Lotus Cortina wheels had bits of white wing and arch stuck to them (they spun and steered with the wheel). Those pieces are now part of the body, so each wheel is just tyre, rim and hub.
+
 ## v17.778 — Palace button stripes
 
 - Racing at the Palace gets two slanted stripes on the left, blue and red, in the club colours.
