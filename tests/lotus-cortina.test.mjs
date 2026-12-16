@@ -57,3 +57,27 @@ test('Austin A40: listed as a classic racer with separate named wheels, a profil
   const names = j.nodes.map((n) => n.name);
   for (const n of ['Wheel_FL', 'Wheel_FR', 'Wheel_RL', 'Wheel_RR']) assert.ok(names.includes(n), n);
 });
+
+test('Hillman Imp: listed as a classic racer with separate named wheels, a profile and a picture', () => {
+  const src = readFileSync(new URL('../src/vehicleChoice.js', import.meta.url), 'utf8');
+  assert.match(src, /id: 'hillman-imp',\s*name: 'Hillman Imp'/);
+  assert.match(src, /physicsProfile: 'hillman-imp',[\s\S]*?classic: true/);
+  assert.match(readFileSync(new URL('../src/vehiclePhysicsProfiles.js', import.meta.url), 'utf8'), /'hillman-imp': \{/);
+  assert.ok(existsSync(new URL('../cars/thumbs/hillman-imp.webp', import.meta.url)));
+  const buf = readFileSync(new URL('../cars/hillman-imp-SHRINK.glb', import.meta.url));
+  const j = JSON.parse(buf.slice(20, 20 + buf.readUInt32LE(12)).toString());
+  const names = j.nodes.map((n) => n.name);
+  for (const n of ['Wheel_FL', 'Wheel_FR', 'Wheel_RL', 'Wheel_RR']) assert.ok(names.includes(n), n);
+});
+
+test('Jaguar MK2: listed as a classic racer with separate named wheels, a profile and a picture', () => {
+  const src = readFileSync(new URL('../src/vehicleChoice.js', import.meta.url), 'utf8');
+  assert.match(src, /id: 'jaguar-mk2',\s*name: 'Jaguar MK2'/);
+  assert.match(src, /physicsProfile: 'jaguar-mk2',[\s\S]*?classic: true/);
+  assert.match(readFileSync(new URL('../src/vehiclePhysicsProfiles.js', import.meta.url), 'utf8'), /'jaguar-mk2': \{/);
+  assert.ok(existsSync(new URL('../cars/thumbs/jaguar-mk2.webp', import.meta.url)));
+  const buf = readFileSync(new URL('../cars/jaguar-mk2-SHRINK.glb', import.meta.url));
+  const j = JSON.parse(buf.slice(20, 20 + buf.readUInt32LE(12)).toString());
+  const names = j.nodes.map((n) => n.name);
+  for (const n of ['Wheel_FL', 'Wheel_FR', 'Wheel_RL', 'Wheel_RR']) assert.ok(names.includes(n), n);
+});

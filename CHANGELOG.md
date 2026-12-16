@@ -2,6 +2,9 @@
 
 This file records notable user-facing changes. New entries go at the top.
 
+## v17.788
+- Hillman Imp and Jaguar MK2 added as the fifth and sixth classic racers for Racing at the Palace (Tim's Shrink files). Both join the random Palace field. Handling numbers are estimates (the Imp is rear-engined and light, the Jaguar big, heavy and powerful), not driven or tuned.
+
 ## v17.787
 - Austin A40 (Farina) added as the fourth classic racer for Racing at the Palace, from Tim's Shrink file. It joins the random Palace field. Handling numbers are estimates, not driven or tuned.
 

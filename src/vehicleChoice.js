@@ -151,6 +151,30 @@ export const VEHICLES = [
     classic: true,                   // one of the period racing cars
   },
   {
+    id: 'hillman-imp',
+    name: 'Hillman Imp',
+    description: 'The Imp! Rear engine, flickable, and a giant-killer in the touring car races.',
+    url: 'cars/hillman-imp-SHRINK.glb',
+    fit: 'auto',
+    targetLength: 3.43,
+    damageMul: 1.1,
+    physicsProfile: 'hillman-imp',
+    neutralBody: true,
+    classic: true,                   // one of the period racing cars
+  },
+  {
+    id: 'jaguar-mk2',
+    name: 'Jaguar MK2',
+    description: 'The Mk2 Jaguar! Big, fast, and the touring car champion that every other saloon wanted to beat.',
+    url: 'cars/jaguar-mk2-SHRINK.glb',
+    fit: 'auto',
+    targetLength: 4.58,
+    damageMul: 1.0,
+    physicsProfile: 'jaguar-mk2',
+    neutralBody: true,
+    classic: true,                   // one of the period racing cars
+  },
+  {
     id: 'ford-anglia',
     name: 'Ford Anglia',
     description: 'The Anglia 105E! Backwards-sloping rear window, forwards-sloping attitude.',
