@@ -2,6 +2,11 @@
 
 This file records notable user-facing changes. New entries go at the top.
 
+## v17.771 — Circuit: tidier stadium, Mini and clones by default
+
+- Crystal Palace Circuit: the stadium pitch now sits neatly inside the stands (grass no longer pokes out at the corners).
+- Choosing the circuit now starts you in the Mini Roundabout with clones of it as rivals. You can still change the car or switch to mixed vehicles afterwards.
+
 ## v17.770 — Circuit lake and dinosaurs clear of the road, plus the Recreation Centre and Lodge
 
 - Crystal Palace Circuit: the lake and the Victorian dinosaur sculptures now sit well clear of the road (at least 30 m), in the hollow north of the track as on Tim's plan. No trees grow in the lake.

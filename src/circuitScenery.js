@@ -89,7 +89,7 @@ export function buildCircuitScenery(track) {
         const seg = Math.hypot(ax * Math.sin(t), bz * Math.cos(t)) * (tn - t) + 0.8;
         { const gb = Math.min(gy(px, pz) - 2, y0 - 1), top = y0 + tier * 0.55 + 0.6; S.box(px, gb, pz, seg, top - gb, 1.9, ang + Math.PI, tier % 2 ? 0x8a9aa8 : (i % 8 < 4 ? 0xc8574a : 0xb4b8bc)); }
       }
-      S.box(B.x, y0 - 3, B.z, a0 * 1.9, 3, b0 * 1.9, rot, 0x5f8a45);                                    // the pitch
+      S.box(B.x, y0 - 3, B.z, a0 * 1.5, 3, b0 * 1.5, rot, 0x5f8a45);                                    // the pitch
       const ox = B.x + (-b0 - 13) * -sr, oz = B.z - (-b0 - 13) * cr;                                         // the roofed main stand on one long side
       S.box(ox, y0 + 7.5, oz, a0 * 1.7, 0.4, 11, rot, WHITE);
       for (let k = -3; k <= 3; k++) { const px = ox + k * a0 * 0.26 * cr, pz = oz - k * a0 * 0.26 * -sr * 0; S.box(B.x + k * a0 * 0.26 * cr - (-b0 - 18) * -sr, y0, B.z - k * a0 * 0.26 * sr - (-b0 - 18) * cr, 0.5, 5.4, 0.5, 0, DARK); void px; void pz; }

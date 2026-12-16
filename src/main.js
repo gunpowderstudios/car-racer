@@ -48,7 +48,7 @@ import { openHardwareTest } from './hardwareTest.js';
 import { TIERS, TIER_NAMES, detectTier, probeDevice, AdaptiveRes, PowerSaveHint } from './quality.js';
 import { createChatUI } from './mpChat.js';
 import { VERSION } from './version.js';
-import { selectedVehicle, multiplayerVehicleSpec, vehicleById, VEHICLES, specForVehicle, jamboreePool, applySelectedProfile, onVehicleSwap, forceVehicle, forcedVehicle } from './vehicleChoice.js';
+import { selectedVehicle, multiplayerVehicleSpec, vehicleById, VEHICLES, specForVehicle, jamboreePool, applySelectedProfile, onVehicleSwap, forceVehicle, forcedVehicle, pickVehicle } from './vehicleChoice.js';
 import { obbOverlap } from './obbOverlap.js';
 import { Caravan, HITCH, TOW_CARS, CARAVAN_INFO } from './caravan.js';
 import { remoteCarHitsVan, carHitsRemoteVan } from './mpVanContacts.js';
@@ -1833,6 +1833,10 @@ function homePick(btnId, title, make, go) {
 function hideTrackPreview() { chosenDef = null; document.body.classList.remove('track-chosen'); $('menu-track-preview').hidden = true; document.body.classList.remove('live-track'); trackPreview?.stop(); }
 function chooseTrack(d, blurb) {
   chosenDef = d; { const k = [...TEMPLATE_KEYS, 'apple', 'crystalpalace', 'palacecircuit'].find((x) => x !== 'random' && makeTemplate(x).name === d.name); if (k) setTrackAddress(k); else if (d.name === 'Got the hump' || /hump/i.test(d.name)) setHash('got-the-hump'); } window.__raceLaps?.syncFor?.(d);
+  if (d.name === 'Crystal Palace Circuit' && !net) {                      // the 1960s circuit starts with a Mini and clones of it (you can change either afterwards)
+    if (opts.mode !== 'race') { opts.mode = 'race'; store.set('cr.opts', opts); const md = $('opt-mode'); if (md) md.value = 'race'; }
+    if (selectedVehicle().id !== 'mini') pickVehicle('mini');
+  }
   let t; try { t = new Track(d); } catch { toast('That track could not be read.'); return; }
   if (!trackPreview) { try { trackPreview = new EditorPreview($('menu-track-canvas')); } catch { startDriving(d); return; } }
   $('menu-track-name').textContent = d.name; $('menu-track-blurb').textContent = blurb;
