@@ -56,6 +56,8 @@ export class Stage {
   constructor(renderer, q = {}) {
     this.renderer = renderer;
     this.scene = new THREE.Scene();
+    // Graphics experiment, deliberately opt-in; never change the ordinary game's look.
+    this.scene.userData.realismTrial = new URLSearchParams(location.search).get('visual') === '1';
     this.scene.fog = new THREE.Fog(FOG, 240, 2200);
     const aniso = Math.min(q.aniso ?? 8, renderer.capabilities.getMaxAnisotropy());
     this.aniso = aniso;
@@ -126,6 +128,7 @@ export class Stage {
   /** Follow the camera/car so the sky, ground and shadow box never run out. */
   update(focus, camPos) {
     this.signalView?.update();
+    if (this.trialTrack) this._contactShadows(camPos);
     this.sun.position.copy(focus).add(this.sunOffset);
     this.sun.target.position.copy(focus);
     this.sky.position.copy(camPos);
@@ -199,6 +202,8 @@ export class Stage {
   }
 
   clearTrack() {
+    this.trialTrack = null;
+    if (this.contactMesh) { this.contactMesh.count = 0; this.contactMesh.visible = false; }
     this.fish = null; this.assaultView = null; this.weevalView = null; this.getawayView = null;
     if (!this.trackGroup) return;
     this.scene.remove(this.trackGroup);
@@ -211,6 +216,7 @@ export class Stage {
 
   setTrack(track) {
     this.clearTrack(); this._look(track);
+    if (this.scene.userData.realismTrial && track.def.scenery === 'crystalpalace') this._realismLook(track);
     this.groundLevel = -0.35;
     if (track.def.mode === 'lastStanding') return this._setArena(track);
     const geo = buildTrackGeometry(track);
@@ -230,6 +236,7 @@ export class Stage {
     };
     const dirty = !!track.def.dirt, roadMat = new THREE.MeshStandardMaterial({ map: dirty ? dirtRoadTexture(this.aniso || 8) : this.textures.road, roughness: 0.93, metalness: 0, side: THREE.DoubleSide });
     const vcMat = (rough = 0.9) => new THREE.MeshStandardMaterial({ vertexColors: true, roughness: rough, metalness: 0, side: THREE.DoubleSide });
+    if (this.trialTrack) roadMat.color.set(0xd7d3ca);
     mesh(geo.road, roadMat);
     if (geo.junction.index.length) { const jm = roadMat.clone(); jm.polygonOffset = true; jm.polygonOffsetFactor = -2; jm.polygonOffsetUnits = -2; mesh(geo.junction, jm, { receive: false }); }          // the junction: the road's own surface over the crossing, so the painted lines of the two roads stop at its edge
     if (geo.marks.index.length) { const mm = vcMat(0.9); mm.polygonOffset = true; mm.polygonOffsetFactor = -4; mm.polygonOffsetUnits = -4; mesh(geo.marks, mm); }       // the dashed give-way lines
@@ -352,6 +359,13 @@ export class Stage {
     if (track.def.weeval || hasStuntProps(track.def)) this.weevalView = new WeevalView(track, g);          // Weeval Knievel: the buses, the bullseye and the barrier
     this.buildingsGroup = null; this.circuitBlockers = null;
     if ((track.buildings && track.buildings.length) || track.ramps) g.add(this.buildingsGroup = buildBuildings(track));          // buildings and tunnels from the editor
+    // Existing facade materials: daylight windows should not glow like lamps.
+    if (this.trialTrack && this.buildingsGroup) this.buildingsGroup.traverse(o => {
+      if (!o.isMesh) return;
+      for (const m of Array.isArray(o.material) ? o.material : [o.material]) {
+        if (m?.emissiveMap) { m.emissiveIntensity *= 0.32; m.roughness = 0.86; }
+      }
+    });
     { const tr = buildTrees(track); if (tr) g.add(tr); }                                                      // trees from the editor's Tree tool
     { const tw = buildTowers(track); if (tw) g.add(tw); }                                                   // the transmitter tower in the distance
     this.signalView = buildSignals(track); if (this.signalView) g.add(this.signalView.group);               // traffic lights and crossings from the editor
@@ -389,6 +403,61 @@ export class Stage {
     this.hemi.color.set(day ? 0xb6d4ff : 0x6a80c4); this.hemi.groundColor.set(day ? 0x7d8a5a : 0x3c2a24);
     this.hemi.intensity = day ? 0.7 : retro ? 0.8 : 0.18;      // (the town in shadow was too dark: a stronger cool fill lifts the shadows and keeps their direction)
     this.scene.environmentIntensity = day ? 0.42 : 0.26;
+    if (this.scene.userData.realismTrial) {
+      this.scene.fog.near = 240;
+      this.sun.shadow.bias = -0.0005; this.sun.shadow.normalBias = 0.5;
+      this.ground.material.color.set(0xffffff);
+    }
+  }
+
+  // Crystal Palace Triangle only. Same sun, same shadow-map size and existing environment;
+  // a slightly lower sun, more natural fill and haze, plus a single instanced contact-shadow draw.
+  _realismLook(track) {
+    this.trialTrack = track;
+    const u = this.skyU;
+    this.sunOffset.set(-150, 105, -90); u.sunDir.value.copy(this.sunOffset).normalize();
+    u.top.value.set(0x729bc7); u.mid.value.set(0xb2cee0); u.low.value.set(0xe2e0d2);
+    u.glow.value.set(0xffe5bb); u.glowK.value = 0.28;
+    this.scene.fog.color.set(0xc5cdd1); this.scene.fog.near = 110; this.scene.fog.far = 1150;
+    this.sun.color.set(0xffe1b5); this.sun.intensity = 3.2;
+    this.hemi.color.set(0xd2dce8); this.hemi.groundColor.set(0x958878); this.hemi.intensity = 0.95;
+    this.scene.environmentIntensity = 0.52;
+    this.sun.shadow.normalBias = 0.18;
+    this.ground.material.color.set(0xccc9b2);
+    if (this.contactMesh) { this.contactMesh.visible = true; return; }
+    const c = document.createElement('canvas'); c.width = c.height = 64;
+    const ctx = c.getContext('2d'), gr = ctx.createRadialGradient(32,32,0,32,32,32);
+    gr.addColorStop(0,'rgba(0,0,0,0.85)'); gr.addColorStop(0.48,'rgba(0,0,0,0.62)'); gr.addColorStop(1,'rgba(0,0,0,0)');
+    ctx.fillStyle = gr; ctx.fillRect(0,0,64,64);
+    const map = new THREE.CanvasTexture(c);
+    const mat = new THREE.MeshBasicMaterial({ map, color: 0x302923, transparent: true, opacity: 0.8, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, toneMapped: false });
+    const mesh = new THREE.InstancedMesh(new THREE.PlaneGeometry(1,1).rotateX(-Math.PI/2), mat, 24);
+    mesh.count = 0; mesh.frustumCulled = false; mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    this.scene.add(mesh); this.contactMesh = mesh;
+    this.contactQuery = Track.newQuery();
+    this.contactNormal = new THREE.Vector3(); this.contactForward = new THREE.Vector3(); this.contactRight = new THREE.Vector3();
+    this.contactMatrix = new THREE.Matrix4(); this.contactScale = new THREE.Vector3();
+  }
+
+  _contactShadows(camera) {
+    const mesh = this.contactMesh, q = this.contactQuery;
+    if (!mesh) return;
+    const n = this.contactNormal, f = this.contactForward, r = this.contactRight, m = this.contactMatrix;
+    let count = 0;
+    for (const root of this.scene.children) {
+      const rest = root.userData.contactRest;
+      if (!Number.isFinite(rest) || !root.visible || root.position.distanceToSquared(camera) > 150 * 150 || count === 24) continue;
+      const p = root.position;
+      this.trialTrack.query(p.x, p.y, p.z, q, 0.6);
+      if (q.idx < 0 || Math.abs(p.y - rest - q.y) > 0.85) continue; // do not stick blobs to airborne cars
+      n.set(q.nx,q.ny,q.nz).normalize(); f.set(0,0,1).applyQuaternion(root.quaternion).addScaledVector(n,-f.dot(n));
+      if (f.lengthSq() < 0.01) continue;
+      f.normalize(); r.crossVectors(n,f).normalize();
+      m.makeBasis(r,n,f).scale(this.contactScale.set(2.5,1,5.3));
+      m.setPosition(p.x + n.x * 0.035,q.y + n.y * 0.035,p.z + n.z * 0.035);
+      mesh.setMatrixAt(count++,m);
+    }
+    mesh.count = count; mesh.instanceMatrix.needsUpdate = true;
   }
 
   /** An open arena (see arena.js) has no road to draw: a dirt floor, a wall and stands instead. */
