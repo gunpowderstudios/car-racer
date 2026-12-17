@@ -28,7 +28,7 @@ export class ReplayRecorder {
 
   /** Note the cars at game time `t` (seconds). Returns false when it is too soon after the last note. `ents` is a list of
    *  { id, hue, isPlayer, x, y, z, qx, qy, qz, qw, steer, spin: [4], health, wrecked, van: [9] | null }. */
-  record(t, ents, hazard, alarm, rolls) {
+  record(t, ents, hazard, alarm, rolls, barrels, pitClock) {
     if (t < this.lastT) { this.reset(); }                                    // the clock went backwards: a new race
     if (t - this.lastT < 1 / this.hz - 1e-6) return false;
     this.lastT = t;
@@ -46,6 +46,8 @@ export class ReplayRecorder {
     }
     const fr = hazard === undefined ? { t, a } : { t, a, h: hazard };             // (h: the clock of the track's moving hazards, Apple Crumple)
     if (rolls) fr.r = rolls;                                                        // (r: where the rolling boulders were)
+    if (barrels) fr.b = barrels;                                                     // (b: every barrel's state, 9 numbers each; an unchanged set is the same array as the note before, so a quiet race costs nothing)
+    if (pitClock !== undefined) fr.fp = pitClock;                                   // (fp: the fire pits' clock, so the flames burst as they did)
     if (alarm) fr.al = 1;                                                           // (al: The Getaway's alarm was on: sirens and flashing lights)
     this.frames.push(fr);
     // keep a rolling window: forget what is older than maxSeconds
@@ -93,6 +95,26 @@ export class ReplayPlayer {
     const rec = this.rec;
     if (rec.empty) return null;
     return rec.frames[this._find(t)].r || null;
+  }
+
+  /** Where the barrels were at replay time t: { A, B, k } (the notes either side and how far between them), or null when none were recorded. 9 numbers per barrel: standing (1) or gone (0), fuse left (-1 = none), x y z, quaternion. */
+  barrelsAt(t) {
+    const rec = this.rec, F = rec.frames;
+    if (rec.empty) return null;
+    const i = this._find(t), A = F[i], B = F[Math.min(F.length - 1, i + 1)];
+    if (!A.b) return null;
+    const k = B.t > A.t && B.b && B.b.length === A.b.length ? clamp((t - A.t) / (B.t - A.t), 0, 1) : 0;
+    return { A: A.b, B: B.b && B.b.length === A.b.length ? B.b : A.b, k };
+  }
+
+  /** The fire pits' clock at replay time t, or null if none was recorded. */
+  pitClockAt(t) {
+    const rec = this.rec, F = rec.frames;
+    if (rec.empty) return null;
+    const i = this._find(t), A = F[i], B = F[Math.min(F.length - 1, i + 1)];
+    if (A.fp === undefined) return null;
+    if (B.fp === undefined || B.t <= A.t) return A.fp;
+    return A.fp + (B.fp - A.fp) * clamp((t - A.t) / (B.t - A.t), 0, 1);
   }
 
   /** The clock of the track's moving hazards (Apple Crumple's hammers, spinners, rocks and presses) at replay time t, or null if none was recorded. */

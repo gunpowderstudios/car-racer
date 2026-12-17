@@ -2,6 +2,10 @@
 
 This file records notable user-facing changes. New entries go at the top.
 
+## v17.793
+- Replay: the barrels and fire pits are now recorded with the cars, so the replay shows them as they were at that moment: standing, flashing their fuse, blowing up, rolling away. Before, the replay drew them as the race left them, so every barrel that had gone off was missing from the whole replay, and the fire pits stood frozen. The real barrels are put back when the replay ends. A quiet race costs no extra memory (an unchanged set of barrels is stored once).
+- Checked what else on a track moves: cars and caravans, hammers, spinners, rocks, presses and rolling boulders, and the cardboard boxes were already in the replay. Not in it yet: the scrap flying off a blown barrel (the blast flash, smoke and sound are) and skid and scorch marks, which show as they ended up.
+
 ## v17.792
 - Replay: a building that stands between the TV camera and the car now turns see-through (about 22% solid) instead of vanishing, and fades back in once the view is clear. It works for the town's buildings as before and now also for the Palace circuit's buildings (Lodge, stadium, sports hall, terrace and the rest), which used to stay solid and block the camera because they were drawn as one lump. Each circuit building is now its own mesh.
 - Not checked in a real replay (only the maths, the fade and the tests).

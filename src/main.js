@@ -1370,8 +1370,15 @@ function recordReplay() {
   if (derby.enabled) for (const f of derby.fighters) { if (f.isPlayer || f.gone) continue; const fe = rpEnt(n++); rpFill(fe, f.id, f.hue, false, f.car, f.health.worst, !!f.wrecked); fe.cop = !!(getaway && f.cop); }
   rpEnts.length = n;
   let rolls; if (track.rollers && track.rollers.length) { rolls = new Float32Array(track.rollers.length * 5); track.rollers.forEach((b, i) => { rolls.set([b.x, b.y, b.z, b.ang || 0, b.state === 'roll' ? 1 : b.state === 'wait' ? 0 : 2], i * 5); }); }
-  replayRec.record(simTime, rpEnts, assault ? assault.t : undefined, !!(getaway && getaway.game.alarm && !getaway.game.over), rolls);          // (Apple Crumple: and where its hammers and spinners were)
+  let bars; if (props.barrels.length) {                                                    // every barrel (standing or gone, where, turned how, fuse): the replay puts them back as they were, blasts and all
+    const nb = props.barrels.length, a = rpBarNow.length === nb * 9 ? rpBarNow : (rpBarNow = new Float32Array(nb * 9));
+    for (let i = 0; i < nb; i++) { const b = props.barrels[i], o = i * 9; a[o] = b.alive ? 1 : 0; a[o + 1] = b.alive && b.fuse >= 0 ? b.fuse : -1; a[o + 2] = b.pos.x; a[o + 3] = b.pos.y; a[o + 4] = b.pos.z; a[o + 5] = b.q.x; a[o + 6] = b.q.y; a[o + 7] = b.q.z; a[o + 8] = b.q.w; }
+    let same = rpBarLast && rpBarLast.length === a.length; if (same) for (let i = 0; i < a.length; i++) if (a[i] !== rpBarLast[i]) { same = false; break; }
+    bars = same ? rpBarLast : (rpBarLast = a.slice());
+  }
+  replayRec.record(simTime, rpEnts, assault ? assault.t : undefined, !!(getaway && getaway.game.alarm && !getaway.game.over), rolls, bars, firePits.pits.length ? firePits.t : undefined);          // (Apple Crumple: and where its hammers and spinners were)
 }
+let rpBarNow = new Float32Array(0), rpBarLast = null;          // (the barrels as last noted: a note that has not changed reuses it)
 const replayDof = new ReplayDof(renderer);
 // Sounds in the replay: knocks and landings, the van's knocks, barrels, honks. A knock the live game reports twice (derby and car) is logged once.
 let rpHitT = -9, rpHitX = 0, rpHitZ = 0;
@@ -1420,11 +1427,38 @@ const replay = () => replayMode || (replayMode = createReplayMode({
     },
   },
   resyncLive() {                                                    // back to the real race: the pictures jump straight to where the cars really are
+    replayPropsDone();
     if (car.tow) { caravanView.visible = true; caravanView.snap(car.tow); } else { caravanView.visible = false; caravanView.capture(null); }
     for (const f of derby.fighters) { if (f.isPlayer || !f.car.tow) continue; towViews.get(f.id)?.snap(f.car.tow); }
     chase.snap();
   },
 }));
+// The barrels and fire pits in a replay: where they were at that moment of the race (they are noted with the cars). The real ones are put back when the replay ends.
+let rpSaved = null;
+function replayTrackProps(R) {
+  if (!R.player) return;
+  if (!rpSaved) rpSaved = { t: firePits.t, barrels: props.barrels.map((b) => ({ alive: b.alive, asleep: b.asleep, fuse: b.fuse, px: b.pos.x, py: b.pos.y, pz: b.pos.z, qx: b.q.x, qy: b.q.y, qz: b.q.z, qw: b.q.w })) };
+  const pc = R.player.pitClockAt(R.t); if (pc != null) firePits.t = pc;
+  const bs = R.player.barrelsAt(R.t); if (!bs) return;
+  const { A, B, k } = bs, n = Math.min(props.barrels.length, A.length / 9);
+  for (let i = 0; i < n; i++) {
+    const b = props.barrels[i], o = i * 9, alive = A[o] === 1;
+    b.alive = alive; b.asleep = false; b.fuse = alive ? A[o + 1] : -1;
+    if (!alive) continue;
+    const bo = B[o] === 1 ? B : A, kk = bo === B ? k : 0, m = (j) => A[o + j] + (bo[o + j] - A[o + j]) * kk;
+    b.pos.x = m(2); b.pos.y = m(3); b.pos.z = m(4);
+    let qx = A[o + 5], qy = A[o + 6], qz = A[o + 7], qw = A[o + 8], bx = bo[o + 5], by = bo[o + 6], bz = bo[o + 7], bw = bo[o + 8];
+    if (qx * bx + qy * by + qz * bz + qw * bw < 0) { bx = -bx; by = -by; bz = -bz; bw = -bw; }
+    qx += (bx - qx) * kk; qy += (by - qy) * kk; qz += (bz - qz) * kk; qw += (bw - qw) * kk;
+    const l = Math.hypot(qx, qy, qz, qw) || 1; b.q.x = qx / l; b.q.y = qy / l; b.q.z = qz / l; b.q.w = qw / l;
+  }
+}
+function replayPropsDone() {                                     // the replay is over: the barrels and pits go back to how the race left them
+  if (!rpSaved) return;
+  firePits.t = rpSaved.t;
+  rpSaved.barrels.forEach((s, i) => { const b = props.barrels[i]; if (!b) return; b.alive = s.alive; b.asleep = s.asleep; b.fuse = s.fuse; b.pos.x = s.px; b.pos.y = s.py; b.pos.z = s.pz; b.q.x = s.qx; b.q.y = s.qy; b.q.z = s.qz; b.q.w = s.qw; });
+  rpSaved = null; propsView.update(props, true);
+}
 function startReplay() {
   if (mode !== 'drive') return false;
   if (net && !podiumReplay) return false;                                   // (in a multiplayer room the replay is only offered from the podium)
@@ -1457,7 +1491,8 @@ function frame(now) {
     const drawReplayFrame = (dtStep) => {
       const f = replay().frame(dtStep);
       if (replay().state.skip && replay().state.realtime) return;          // a film with sound is made at real speed: a screen frame that is not a film frame is not drawn at all, which leaves the page free to keep the sound unbroken
-      propsView.update(props); firePitView.update(firePits);
+      replayTrackProps(replay().state);
+      propsView.update(props, true); firePitView.update(firePits);
       if (f) drawPos.set(f.x, f.y, f.z);
       stage.update(drawPos, camera.position); stage.updateRollers(replay().state.player?.rollersAt(replay().state.t));
       if (weeval || stage.weevalView) weevalReplayBoxes(replay().state);

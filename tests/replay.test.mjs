@@ -256,7 +256,7 @@ test('The Getaway: the replay remembers when the alarm was on and which cars are
   const mode = readFileSync(new URL('../src/replayMode.js', import.meta.url), 'utf8');
   assert.match(mode, /d\.sound\.sirenLoop\?\.\(sd\)/); assert.match(mode, /d\.sound\.radioLoop\?\.\(alarm && R\.policeView\)/); assert.match(mode, /radioLoop\?\.\(false\); replayAlarmFlash\(false\)/); assert.match(mode, /sirenLoop\?\.\(null\); d\.sound\.radioLoop\?\.\(false\); replayAlarmFlash\(false\)/, 'silenced when the replay is closed');
   const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
-  assert.match(main, /getaway\.game\.alarm && !getaway\.game\.over\), rolls\);/);
+  assert.match(main, /getaway\.game\.alarm && !getaway\.game\.over\), rolls, bars,/);
 });
 
 test('the replay remembers where the rolling boulders were, and they are drawn from it', async () => {
