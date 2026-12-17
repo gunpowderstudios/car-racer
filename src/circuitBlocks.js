@@ -6,9 +6,10 @@ export function stadiumBase(B, gy) {
 }
 
 export const BANNER_S = [0.14, 0.47, 0.76];      // where the three overhead banners cross the track (share of the lap); circuitScenery.js draws them, the posts below are solid
-export function circuitBlocks(def, gy, track) {
+export function circuitBlocks(def, gy, track, per) {      // `per`: an optional array that receives { B, blocks } for each building (the replay camera hides a building that is in the way)
   const out = [];
   for (const B of def.circuitBuildings || []) {
+    const from = out.length;
     const rot = B.rot * Math.PI / 180, cr = Math.cos(rot), sr = Math.sin(rot), box = (x, z, hx, y, h) => out.push({ x0: x - hx, x1: x + hx, z0: z - hz(hx), z1: z + hz(hx), kind: 'wall', y, h });
     const hz = (h) => h;
     if (B.kind === 'stadium') {
@@ -34,6 +35,7 @@ export function circuitBlocks(def, gy, track) {
         out.push({ x0: x - hx, x1: x + hx, z0: z - hz2, z1: z + hz2, kind: 'wall', y: g - 1, h: B.h + 1 });
       }
     }
+    if (per) per.push({ B, blocks: out.slice(from) });
   }
   for (const d of def.dinosaurs || []) { const g = gy(d.x, d.z); out.push({ x0: d.x - 2.2 * d.s, x1: d.x + 2.2 * d.s, z0: d.z - 2.2 * d.s, z1: d.z + 2.2 * d.s, kind: 'wall', y: g - 1, h: 3.2 * d.s }); }      // (the sculptures are solid)
   if (track && track.frameAt && def.scenery === 'palacecircuit') {         // the banner posts are solid (the same places circuitScenery.js puts them)

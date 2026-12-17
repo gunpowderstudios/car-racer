@@ -17,6 +17,17 @@ import { GetawayView } from './getawayView.js';
 import { buildCrystalPalaceView } from './crystalPalaceView.js';
 import { buildCircuitView } from './circuitView.js';
 import { buildCircuitScenery } from './circuitScenery.js';
+import { circuitBlocks } from './circuitBlocks.js';
+
+const SEE_THROUGH = 0.22;      // how solid a building stays while it is between the replay camera and the car
+
+/** What the replay camera checks on the Palace circuit: each building's solid blocks (world axes), tied to its own mesh. */
+function circuitBlockers(track, scenery) {
+  const per = []; circuitBlocks(track.def, (x, z) => track.terrain(x, z), track, per);
+  const meshes = scenery.userData.buildingMeshes || [], out = [];
+  for (const { B, blocks } of per) { const m = meshes.find((q) => q.B === B); if (m && blocks.length) out.push({ holder: m.mesh, x: 0, z: 0, c: 1, s: 0, parts: blocks.map((b) => [b.x0, b.y, b.z0, b.x1, b.y + b.h, b.z1]) }); }
+  return out;
+}
 import { hillHeight, nearScenery, sideRoadsOf } from './crystalPalaceScenery.js';
 
 // Golden-hour look: a low sun (about 17 degrees up) from the side and a little behind, strong warm light, dark cool shadows, a hazy warm distance.
@@ -336,10 +347,10 @@ export class Stage {
 
     g.add(this._startLine(geo.start));
     if (track.def.scenery === 'crystalpalace') { const cp = buildCrystalPalaceView(track, this.ground.material.map, this.textures.road); g.add(cp.group); this.groundLevel = cp.groundLevel; }      // the town on its hill, with roads leading down it
-    if (track.def.scenery === 'palacecircuit') { const cv = buildCircuitView(track, this.ground.material.map); g.add(cv.group, buildCircuitScenery(track)); this.groundLevel = cv.groundLevel; }      // the Crystal Palace Circuit's real hillside
+    if (track.def.scenery === 'palacecircuit') { const cv = buildCircuitView(track, this.ground.material.map); const cs = buildCircuitScenery(track); g.add(cv.group, cs); this.groundLevel = cv.groundLevel; this.circuitBlockers = circuitBlockers(track, cs); }      // the Crystal Palace Circuit's real hillside
     g.add(this._scenery(track, geo));
     if (track.def.weeval || hasStuntProps(track.def)) this.weevalView = new WeevalView(track, g);          // Weeval Knievel: the buses, the bullseye and the barrier
-    this.buildingsGroup = null;
+    this.buildingsGroup = null; this.circuitBlockers = null;
     if ((track.buildings && track.buildings.length) || track.ramps) g.add(this.buildingsGroup = buildBuildings(track));          // buildings and tunnels from the editor
     { const tr = buildTrees(track); if (tr) g.add(tr); }                                                      // trees from the editor's Tree tool
     { const tw = buildTowers(track); if (tw) g.add(tw); }                                                   // the transmitter tower in the distance
@@ -353,11 +364,18 @@ export class Stage {
 
   /** Replay cameras: hide any building standing between the camera and the car it is watching (or round the camera), and show it again once it is clear. */
   clearView(cam, target) {
-    const list = this.buildingsGroup?.userData.blockers; if (!list) return;
+    const list = [...(this.buildingsGroup?.userData.blockers || []), ...(this.circuitBlockers || [])]; if (!list.length) return;
     const to = { x: target.x, y: target.y + 1, z: target.z };
-    for (const B of list) B.holder.visible = !lineHitsBuilding(B, cam, to);
+    for (const B of list) this._fade(B.holder, lineHitsBuilding(B, cam, to) ? SEE_THROUGH : 1);
   }
-  showAllBuildings() { for (const B of this.buildingsGroup?.userData.blockers || []) B.holder.visible = true; }
+  /** Eases a building's opacity towards `goal` (a building in the way turns see-through rather than vanishing). */
+  _fade(holder, goal, now = false) {
+    const u = holder.userData, cur = u.fade ?? 1, v = now ? goal : cur + (goal - cur) * 0.2, nv = Math.abs(v - goal) < 0.02 ? goal : v;
+    if (nv === cur && u.fade !== undefined) return;
+    u.fade = nv; holder.visible = true;
+    holder.traverse((o) => { if (!o.isMesh) return; for (const m of Array.isArray(o.material) ? o.material : [o.material]) { if (!m) continue; const d = m.userData; if (d.fadeBase === undefined) { d.fadeBase = m.opacity; d.fadeT = m.transparent; d.fadeW = m.depthWrite; } m.transparent = d.fadeT || nv < 0.999; m.opacity = d.fadeBase * nv; m.depthWrite = nv < 0.999 ? false : d.fadeW; } });
+  }
+  showAllBuildings() { for (const B of [...(this.buildingsGroup?.userData.blockers || []), ...(this.circuitBlockers || [])]) this._fade(B.holder, 1, true); }
 
   /** The light and sky for a track: the golden-hour dusk everywhere, a bright blue sunny day when the track says `sky: 'day'`, and The Getaway's lifted sun. */
   _look(track) {

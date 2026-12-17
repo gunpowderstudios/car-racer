@@ -2,6 +2,10 @@
 
 This file records notable user-facing changes. New entries go at the top.
 
+## v17.792
+- Replay: a building that stands between the TV camera and the car now turns see-through (about 22% solid) instead of vanishing, and fades back in once the view is clear. It works for the town's buildings as before and now also for the Palace circuit's buildings (Lodge, stadium, sports hall, terrace and the rest), which used to stay solid and block the camera because they were drawn as one lump. Each circuit building is now its own mesh.
+- Not checked in a real replay (only the maths, the fade and the tests).
+
 ## v17.791
 - The Crystal Palace Circuit is for the six classic racers only. The car gallery now shows just the classics when the circuit is picked from the track list too (before it did that only from the Racing at the Palace button), and starting the circuit any other way switches a non-classic car to the Mini Cooper first.
 

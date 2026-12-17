@@ -34,7 +34,7 @@ class Solids {                                   // many solids merged into one 
 
 export function buildCircuitScenery(track) {
   const group = new THREE.Group(); group.name = 'circuit-period-scenery';
-  const S = new Solids(), q = {}, F = {}, hw = track.def.width / 2, L = track.length;
+  let S = new Solids(); const q = {}, F = {}, hw = track.def.width / 2, L = track.length;
   const gy = (x, z) => { track.query(x, 1e4, z, q, 2); return q.y; };
   const at = (s, off) => { const f = track.frameAt(((s % L) + L) % L, F); const m = Math.hypot(f.fx, f.fz) || 1, fx = f.fx / m, fz = f.fz / m; return { x: f.x - fz * off, z: f.z + fx * off, fx, fz, y: f.y }; };   // off > 0 is to the right of travel
   const STONE = 0xcfc6ae, STONE2 = 0xb9b09a, CONC = 0xb4b6b3, BRICK = 0x9a5a44, WHITE = 0xeceae2, GREEN = 0x3f5b45, RED = 0xb3322b, DARK = 0x34373a, WOOD = 0x6b4f35;
@@ -86,6 +86,7 @@ export function buildCircuitScenery(track) {
 
   // ---- the National Sports Centre (opened 1964): an oval stadium with raked stands and a roof on the main stand, floodlights, and the sports hall beside it
   for (const B of track.def.circuitBuildings || []) {
+    const S0 = S; S = new Solids();                                                                          // (each building is its own mesh, so the replay camera can hide one that is in the way)
     if (B.kind === 'stadium') {
       const rot = B.rot * Math.PI / 180, cr = Math.cos(rot), sr = Math.sin(rot), a0 = B.rx, b0 = B.rz, y0 = stadiumBase(B, gy);
       const N = 56;
@@ -159,6 +160,7 @@ export function buildCircuitScenery(track) {
       S.box(B.x, y0 - 0.5, B.z, B.w, B.h + 0.5, B.d, rot, BRICK); S.box(B.x, y0 + B.h, B.z, B.w + 1, 0.4, B.d + 1, rot, 0x7c8588, 0);
       S.box(B.x, y0 + B.h + 0.5, B.z, B.w * 0.9, 1.8, B.d * 0.3, rot, 0xa7b4b8);                              // a long clerestory strip along the roof
     }
+    { const bm = S.mesh(); bm.name = 'circuit-building'; group.add(bm); (group.userData.buildingMeshes || (group.userData.buildingMeshes = [])).push({ B, mesh: bm }); S = S0; }
   }
 
   // ---- period advertising: Tim's real 1960s racing-programme boards (img/ads), along both sides of the track and as banners carried over it on posts
