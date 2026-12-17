@@ -431,6 +431,7 @@ export function createReplayMode(d) {
     else { for (const e of p.between(R.evT, R.t)) applyEvent(e, R.playing); if (R.t > R.evT) R.evT = R.t; }
     // cars that are not in this moment (not yet arrived, or gone) are hidden
     for (const [id, v] of d.views) if (!ents.some((e) => e.id === id)) v.root.visible = false;
+    if (R.playing && !R.held) d.fx.cars?.(ents, R, dt * SPEEDS[R.speed]);                      // (the fire, smoke, flames and sparks the cars gave off)
     d.particles.update(dt * SPEEDS[R.speed]); d.debris.update(dt * SPEEDS[R.speed], d.debrisGround); d.wheelFlyers.update(dt * SPEEDS[R.speed], d.debrisGround);
     if (!R.dragging) el.seek.value = String(Math.round((R.t - p.t0) / Math.max(0.001, p.duration) * 1000));
     el.time.textContent = `${fmt(R.t - p.t0)} / ${fmt(p.duration)}`;

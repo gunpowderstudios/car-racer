@@ -184,6 +184,7 @@ function crashDebris(x, y, z, speed, paint, bx = 0, bz = 0, scale = 1) {
 }
 const rivalPaint = () => RIVAL_LOOKS[(Math.random() * RIVAL_LOOKS.length) | 0].tint;
 const scorch = new Scorch(stage.scene);
+skid.clock = scorch.clock = () => simTime;          // (each mark notes when it was laid, for the replay)
 const props = new Props();
 const propsView = new PropsView(stage.scene);
 const firePits = new FirePits(), firePitView = new FirePitView(stage.scene);
@@ -1376,7 +1377,8 @@ function recordReplay() {
     let same = rpBarLast && rpBarLast.length === a.length; if (same) for (let i = 0; i < a.length; i++) if (a[i] !== rpBarLast[i]) { same = false; break; }
     bars = same ? rpBarLast : (rpBarLast = a.slice());
   }
-  replayRec.record(simTime, rpEnts, assault ? assault.t : undefined, !!(getaway && getaway.game.alarm && !getaway.game.over), rolls, bars, firePits.pits.length ? firePits.t : undefined);          // (Apple Crumple: and where its hammers and spinners were)
+  let scrap; { let n = 0; for (const p of props.bits) if (p.life > 0) n++; if (n) { scrap = new Float32Array(n * 12); let o = 0; props.bits.forEach((p, i) => { if (p.life <= 0) return; scrap.set([i, p.pos.x, p.pos.y, p.pos.z, p.q.x, p.q.y, p.q.z, p.q.w, p.life, p.sx, p.sy, p.sz], o); o += 12; }); } }
+  replayRec.record(simTime, rpEnts, assault ? assault.t : undefined, !!(getaway && getaway.game.alarm && !getaway.game.over), rolls, bars, firePits.pits.length ? firePits.t : undefined, scrap);          // (Apple Crumple: and where its hammers and spinners were)
 }
 let rpBarNow = new Float32Array(0), rpBarLast = null;          // (the barrels as last noted: a note that has not changed reuses it)
 const replayDof = new ReplayDof(renderer);
@@ -1409,6 +1411,7 @@ const replay = () => replayMode || (replayMode = createReplayMode({
       sound.hit(e.speed, e.kind === 'wall' ? 'wall' : e.kind === 'ground' ? 'ground' : 'car', dist);
       const n = Math.min(10, 2 + e.speed * 0.5);
       for (let i = 0; i < n; i++) particles.spark(e.x, e.y, e.z, (Math.random() - 0.5) * 6, 2 + Math.random() * 3, (Math.random() - 0.5) * 6);
+      if (e.speed > 4 && dist < 23) crashDebris(e.x, e.y, e.z, e.speed, rivalPaint());          // (the shards and glass of a knock, as in the race)
     },
     wreck(e) {
       const dist = 0.33 * Math.hypot(e.x - camera.position.x, e.y - camera.position.y, e.z - camera.position.z);
@@ -1416,6 +1419,7 @@ const replay = () => replayMode || (replayMode = createReplayMode({
       crashDebris(e.x, e.y + 0.4, e.z, 20, e.isPlayer ? PAINTS[opts.paint][1] : rivalPaint(), 0, 0, 2.6);
       sound.explode(dist);
     },
+    cars(ents, R, dt) { replayCarFx(ents, R, dt); },
     prop(e) {                                                       // barrels going off, drums clanging
       const dist = 0.33 * Math.hypot(e.x - camera.position.x, e.y - camera.position.y, e.z - camera.position.z);
       if (e.kind === 'blast') { particles.blast(e.x, e.y, e.z); sound.explode(dist); }
@@ -1437,7 +1441,9 @@ const replay = () => replayMode || (replayMode = createReplayMode({
 let rpSaved = null;
 function replayTrackProps(R) {
   if (!R.player) return;
-  if (!rpSaved) rpSaved = { t: firePits.t, barrels: props.barrels.map((b) => ({ alive: b.alive, asleep: b.asleep, fuse: b.fuse, px: b.pos.x, py: b.pos.y, pz: b.pos.z, qx: b.q.x, qy: b.q.y, qz: b.q.z, qw: b.q.w })) };
+  if (!rpSaved) { skid.replay.begin(); scorch.replay.begin(); rpSaved = { t: firePits.t, bits: props.bits.map((p) => ({ life: p.life, rest: p.rest, px: p.pos.x, py: p.pos.y, pz: p.pos.z, qx: p.q.x, qy: p.q.y, qz: p.q.z, qw: p.q.w, sx: p.sx, sy: p.sy, sz: p.sz })), barrels: props.barrels.map((b) => ({ alive: b.alive, asleep: b.asleep, fuse: b.fuse, px: b.pos.x, py: b.pos.y, pz: b.pos.z, qx: b.q.x, qy: b.q.y, qz: b.q.z, qw: b.q.w })) }; }
+  skid.replay.show(R.t); scorch.replay.show(R.t);
+  replayBits(R);
   const pc = R.player.pitClockAt(R.t); if (pc != null) firePits.t = pc;
   const bs = R.player.barrelsAt(R.t); if (!bs) return;
   const { A, B, k } = bs, n = Math.min(props.barrels.length, A.length / 9);
@@ -1453,11 +1459,53 @@ function replayTrackProps(R) {
     const l = Math.hypot(qx, qy, qz, qw) || 1; b.q.x = qx / l; b.q.y = qy / l; b.q.z = qz / l; b.q.w = qw / l;
   }
 }
+function replayBits(R) {                                         // the scrap that flew off blown barrels, as it flew
+  for (const p of props.bits) p.life = 0;
+  const bs = R.player.bitsAt(R.t); if (!bs) return;
+  const { A, B, k } = bs, at = new Map(); for (let o = 0; o < B.length; o += 12) at.set(B[o], o);
+  for (let o = 0; o < A.length; o += 12) {
+    const p = props.bits[A[o]], ob = at.get(A[o]), bo = ob !== undefined && k > 0 ? B : A, q = ob !== undefined && k > 0 ? ob : o, kk = bo === B ? k : 0, m = (j) => A[o + j] + (bo[q + j] - A[o + j]) * kk;
+    if (!p) continue;
+    p.pos.x = m(1); p.pos.y = m(2); p.pos.z = m(3); p.q.x = m(4); p.q.y = m(5); p.q.z = m(6); p.q.w = m(7); p.life = m(8); p.sx = A[o + 9]; p.sy = A[o + 10]; p.sz = A[o + 11];
+  }
+}
 function replayPropsDone() {                                     // the replay is over: the barrels and pits go back to how the race left them
   if (!rpSaved) return;
   firePits.t = rpSaved.t;
   rpSaved.barrels.forEach((s, i) => { const b = props.barrels[i]; if (!b) return; b.alive = s.alive; b.asleep = s.asleep; b.fuse = s.fuse; b.pos.x = s.px; b.pos.y = s.py; b.pos.z = s.pz; b.q.x = s.qx; b.q.y = s.qy; b.q.z = s.qz; b.q.w = s.qw; });
+  rpSaved.bits.forEach((s2, i) => { const p = props.bits[i]; p.life = s2.life; p.rest = s2.rest; p.pos.x = s2.px; p.pos.y = s2.py; p.pos.z = s2.pz; p.q.x = s2.qx; p.q.y = s2.qy; p.q.z = s2.qz; p.q.w = s2.qw; p.sx = s2.sx; p.sy = s2.sy; p.sz = s2.sz; });
+  skid.replay.end(); scorch.replay.end();
   rpSaved = null; propsView.update(props, true);
+}
+// What the cars give off in the race, played again from the notes of each car: fire and smoke from wrecks and hurt cars, tyre smoke, boost flames, sparks from a car scraping or running on a bare hub.
+const rpFxPrev = new Map(), rpFxQ = new THREE.Quaternion(), rpFxV = new THREE.Vector3();
+function replayCarFx(ents, R, dt) {
+  if (!(dt > 0)) return;
+  const at = (e, x, y, z) => { rpFxQ.set(e.qx, e.qy, e.qz, e.qw); return rpFxV.set(x, y, z).applyQuaternion(rpFxQ).add({ x: e.x, y: e.y, z: e.z }); };
+  for (const e of ents) {
+    const pv = rpFxPrev.get(e.id), span = pv ? R.t - pv.t : 0;
+    let vx = 0, vy = 0, vz = 0; if (pv && span > 0.001 && span < 0.5) { vx = (e.x - pv.x) / span; vy = (e.y - pv.y) / span; vz = (e.z - pv.z) / span; }
+    if (pv) { pv.x = e.x; pv.y = e.y; pv.z = e.z; pv.t = R.t; } else rpFxPrev.set(e.id, { x: e.x, y: e.y, z: e.z, t: R.t });
+    const cam = camera.position, dx = e.x - cam.x, dz = e.z - cam.z;
+    if (dx * dx + dz * dz > 160 * 160) continue;
+    const v = e.isPlayer ? visual : views.get(e.id), speed = Math.hypot(vx, vz), fwd = at(e, 0, 0, 1);
+    const fx0 = fwd.x - e.x, fy0 = fwd.y - e.y, fz0 = fwd.z - e.z;
+    if (e.wrecked) {
+      const age = v && v._rpWreckT != null ? R.t - v._rpWreckT : 0;
+      if (e.isPlayer || age < DERBY.wreckLife) particles.burn(e.x, e.y, e.z, vx, vz, dt, e.isPlayer ? 1 : Math.max(0.3, 1 - age / DERBY.wreckLife));
+      else if (Math.random() < 1.4 * dt) particles.puff(e.x + (Math.random() - 0.5), e.y + 0.5, e.z + (Math.random() - 0.5), 0, 0, 2.2 + Math.random() * 1.4, 3.4 + Math.random() * 2, 0x49454a);
+      continue;
+    }
+    if (e.health < 0.55) {                                                          // hurt: smoke (and flames when nearly dead) from the front
+      const p = at(e, 0, 0.55, 1.3), heavy = e.health < 0.25;
+      if (Math.random() < (heavy ? 18 : 8) * dt) particles.puff(p.x, p.y, p.z, vx, vz, heavy ? 1.9 : 1.4, 0.8 + Math.random() * 0.5, heavy ? 0x1d1b1d : 0x9d9893);
+      if (heavy && Math.random() < 6 * dt) particles.flame(p.x, p.y, p.z, vx * 0.5, 1.5, vz * 0.5);
+    }
+    if (e.skid > 0.55 && speed > 3) for (const sx of [-0.8, 0.8]) if (Math.random() < 14 * dt) { const p = at(e, sx, -0.25, -1.2); particles.puff(p.x, p.y, p.z, vx, vz, 1.2 + e.skid); }
+    if (e.boost) for (let i = 0, n = Math.random() < 0.5 ? 2 : 3; i < n; i++) { const p = at(e, i % 2 ? 0.45 : -0.45, -0.32, -2.5 - Math.random() * 0.15); particles.flame(p.x, p.y, p.z, vx - fx0 * 9, vy - fy0 * 9, vz - fz0 * 9); }
+    if (e.scrape && speed > 3 && Math.random() < 40 * dt) { const p = at(e, (Math.random() < 0.5 ? -1 : 1) * 0.9, -0.2, 0); particles.spark(p.x, p.y, p.z, vx * 0.2, 1.5, vz * 0.2); }
+    if (v && v._rpLost && speed > 1 && Math.random() < dt * Math.min(40, 8 + speed * 3)) { const p = at(e, 0.8, -0.4, 1.2); particles.spark(p.x, p.y + 0.05, p.z, vx * 0.3 + (Math.random() - 0.5) * 4, 1.5 + Math.random() * 3, vz * 0.3 + (Math.random() - 0.5) * 4); }
+  }
 }
 function startReplay() {
   if (mode !== 'drive') return false;

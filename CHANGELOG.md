@@ -2,6 +2,10 @@
 
 This file records notable user-facing changes. New entries go at the top.
 
+## v17.794
+- Replay now shows the rest of what the game shows, so it is the same show again: the scrap that flies off a blown barrel; skid marks and scorch marks, which now appear on the road at the moment they were laid (they used to be all there from the start); crash shards and glass from knocks; the fire and smoke of wrecks and the smouldering hulks left behind; smoke and flames from hurt cars; tyre smoke; boost flames from the exhausts; sparks from a car scraping a wall or running on a bare hub. The real marks and scrap are put back when the replay ends.
+- These effects are played from each car's recorded speed, damage, skid and boost, so they match the race in kind and place, not puff for puff (they are random in the game too). Spray from puddles is not in the replay yet. Not watched in a real replay.
+
 ## v17.793
 - Replay: the barrels and fire pits are now recorded with the cars, so the replay shows them as they were at that moment: standing, flashing their fuse, blowing up, rolling away. Before, the replay drew them as the race left them, so every barrel that had gone off was missing from the whole replay, and the fire pits stood frozen. The real barrels are put back when the replay ends. A quiet race costs no extra memory (an unchanged set of barrels is stored once).
 - Checked what else on a track moves: cars and caravans, hammers, spinners, rocks, presses and rolling boulders, and the cardboard boxes were already in the replay. Not in it yet: the scrap flying off a blown barrel (the blast flash, smoke and sound are) and skid and scorch marks, which show as they ended up.

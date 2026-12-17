@@ -29,7 +29,30 @@ test('a replay with no barrels asks for none, and an unchanged set is stored onc
 
 test('the game notes the barrels and fire pits while you drive, shows them in the replay and puts them back afterwards', () => {
   const m = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
-  assert.match(m, /rolls, bars, firePits\.pits\.length \? firePits\.t : undefined\)/);
+  assert.match(m, /rolls, bars, firePits\.pits\.length \? firePits\.t : undefined, scrap\)/);
   assert.match(m, /replayTrackProps\(replay\(\)\.state\);\n\s+propsView\.update\(props, true\)/);
   assert.match(m, /resyncLive\(\) \{[^\n]*\n\s+replayPropsDone\(\);/);
+});
+
+test('the replay remembers the scrap flying off blown barrels', () => {
+  const rec = new ReplayRecorder();
+  const bit = (x, life) => Float32Array.from([3, x, 1, 0, 0, 0, 0, 1, life, 0.3, 0.04, 0.2]);
+  rec.record(0, car(0)); rec.record(0.1, car(1), undefined, false, undefined, undefined, undefined, bit(5, 1)); rec.record(0.2, car(2), undefined, false, undefined, undefined, undefined, bit(7, 0.8));
+  const p = new ReplayPlayer(rec);
+  assert.equal(p.bitsAt(0.0), null, 'none before the blast');
+  const b = p.bitsAt(0.15); assert.equal(b.A[1], 5); assert.equal(b.B[1], 7); assert.ok(b.k > 0.4 && b.k < 0.6);
+});
+
+test('skid and scorch marks are logged with the time they were laid, and the replay shows them as they appeared; crash debris, fire, smoke, boost flames and sparks are played again', () => {
+  const fxs = readFileSync(new URL('../src/effects.js', import.meta.url), 'utf8');
+  assert.equal((fxs.match(/this\.log\.push\(\{ t: this\.clock\(\)/g) || []).length, 2);
+  assert.match(fxs, /show\(t\) \{/);
+  const m = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
+  assert.match(m, /skid\.clock = scorch\.clock = \(\) => simTime/);
+  assert.match(m, /skid\.replay\.show\(R\.t\); scorch\.replay\.show\(R\.t\);\n\s+replayBits\(R\);/);
+  assert.match(m, /skid\.replay\.end\(\); scorch\.replay\.end\(\);/);
+  assert.match(m, /cars\(ents, R, dt\) \{ replayCarFx\(ents, R, dt\); \}/);
+  for (const w of ['particles.burn(', 'particles.flame(', 'particles.spark(', 'particles.puff(']) assert.ok(m.slice(m.indexOf('function replayCarFx')).includes(w), w);
+  assert.match(m, /crashDebris\(e\.x, e\.y, e\.z, e\.speed, rivalPaint\(\)\);/);
+  assert.match(readFileSync(new URL('../src/replayMode.js', import.meta.url), 'utf8'), /d\.fx\.cars\?\.\(ents, R, dt \* SPEEDS\[R\.speed\]\)/);
 });

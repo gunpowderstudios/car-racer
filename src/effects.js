@@ -2,6 +2,29 @@
 import * as THREE from 'three';
 import { puffTexture } from './textures.js';
 
+
+/** Skid and scorch marks keep a log of when each was laid (`clock` gives the game time), so a replay can show them appearing again as the race went. */
+function markReplay(o) {
+  return {
+    begin() {                                                          // the replay opens: keep what is on the road, and load the log (all of it hidden until its time)
+      o._keep = { i: o.i, count: o.count, arr: o.mesh.instanceMatrix.array.slice() };
+      const log = o.log.length > o.cap ? o.log.slice(o.log.length - o.cap) : o.log, m = new THREE.Matrix4();
+      log.forEach((e, k) => { o.mesh.setMatrixAt(k, m.fromArray(e.m)); });
+      o._rp = log; o.mesh.count = 0; o.mesh.instanceMatrix.needsUpdate = true;
+    },
+    show(t) {                                                          // only the marks laid by game time t
+      const log = o._rp; if (!log) return;
+      let lo = 0, hi = log.length; while (lo < hi) { const mid = (lo + hi) >> 1; if (log[mid].t <= t) lo = mid + 1; else hi = mid; }
+      if (o.mesh.count !== lo) o.mesh.count = lo;
+    },
+    end() {                                                            // back to the real road
+      if (!o._keep) return;
+      o.mesh.instanceMatrix.array.set(o._keep.arr); o.i = o._keep.i; o.count = o._keep.count; o.mesh.count = o.count; o.mesh.instanceMatrix.needsUpdate = true; o._keep = null; o._rp = null;
+    },
+  };
+}
+const trimLog = (o) => { if (o.log.length > o.cap + 400) o.log.splice(0, o.log.length - o.cap); };
+
 export class SkidMarks {
   constructor(scene, capacity = 4500) {
     this.cap = capacity; this.i = 0; this.count = 0;
@@ -10,10 +33,10 @@ export class SkidMarks {
     this.mesh = new THREE.InstancedMesh(geo, mat, capacity);
     this.mesh.frustumCulled = false; this.mesh.count = 0;
     scene.add(this.mesh);
-    this.last = [null, null, null, null];
+    this.last = [null, null, null, null]; this.log = []; this.clock = null; this.replay = markReplay(this);
     this._m = new THREE.Matrix4(); this._r = new THREE.Vector3(); this._n = new THREE.Vector3(); this._f = new THREE.Vector3();
   }
-  clear() { this.i = 0; this.count = 0; this.mesh.count = 0; this.last.fill(null); }
+  clear() { this.i = 0; this.count = 0; this.mesh.count = 0; this.last.fill(null); this.log.length = 0; }
   /** Lay a mark for wheel w if it moved far enough since the last one. */
   add(w, pos, normal, vel) {
     const l = this.last[w];
@@ -26,6 +49,7 @@ export class SkidMarks {
     this._r.crossVectors(this._f, this._n).normalize();
     this._m.makeBasis(this._r, this._n, this._f).setPosition(pos.x + this._n.x * 0.03, pos.y + this._n.y * 0.03, pos.z + this._n.z * 0.03);
     this.mesh.setMatrixAt(this.i, this._m);
+    if (this.clock) { this.log.push({ t: this.clock(), m: this._m.toArray() }); trimLog(this); }
     this.i = (this.i + 1) % this.cap; this.count = Math.min(this.count + 1, this.cap);
     this.mesh.count = this.count; this.mesh.instanceMatrix.needsUpdate = true;
   }
@@ -193,9 +217,9 @@ export class Scorch {
     this.mesh.frustumCulled = false; this.mesh.count = 0;
     scene.add(this.mesh);
     this._m = new THREE.Matrix4(); this._q = new THREE.Quaternion(); this._p = new THREE.Vector3(); this._s = new THREE.Vector3(); this._n = new THREE.Vector3();
-    this._up = new THREE.Vector3(0, 1, 0);
+    this._up = new THREE.Vector3(0, 1, 0); this.log = []; this.clock = null; this.replay = markReplay(this);
   }
-  clear() { this.i = 0; this.count = 0; this.mesh.count = 0; }
+  clear() { this.i = 0; this.count = 0; this.mesh.count = 0; this.log.length = 0; }
   /** Lay a mark at ground point (x, y, z) lying flat on the surface with normal (nx, ny, nz). */
   add(x, y, z, nx, ny, nz, radius = 3) {
     this._q.setFromUnitVectors(this._up, this._n.set(nx, ny, nz).normalize());
@@ -203,6 +227,7 @@ export class Scorch {
     this._s.set(radius * 2, 1, radius * 2 * (0.85 + Math.random() * 0.3));
     this._m.compose(this._p, this._q, this._s);
     this.mesh.setMatrixAt(this.i, this._m);
+    if (this.clock) { this.log.push({ t: this.clock(), m: this._m.toArray() }); trimLog(this); }
     this.i = (this.i + 1) % this.cap; this.count = Math.min(this.count + 1, this.cap);
     this.mesh.count = this.count; this.mesh.instanceMatrix.needsUpdate = true;
   }
