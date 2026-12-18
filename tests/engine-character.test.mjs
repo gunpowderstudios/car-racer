@@ -47,3 +47,33 @@ test('the milk float keeps its own electric voice (unchanged pitch range)', () =
   const { read } = make('milk-float');
   assert.ok(read(900, 0).rate < 0.75 && read(6900, 19).rate > 1.2);
 });
+
+import { existsSync } from 'node:fs';
+const { ENGINE_LOOPS } = await import('../src/audio.js');
+
+function makeOwn(id) {
+  const m = make(id);
+  m.s.buf.engineOwn = { id, buffer: { n: 'own-' + id } };       // (as if _loadOwn had fetched it)
+  m.s.engine = m.s._engineLoop();
+  return m;
+}
+
+test('Mr Muscle (the Dodge) and the bus play their own recordings; every other car the shared one', () => {
+  for (const id of ['car', 'bus']) { const { s } = makeOwn(id); assert.equal(s.engine.src.buffer.n, 'own-' + id); assert.ok(s.engine.own); }
+  const { s } = make('escort'); assert.ok(!s.engine.own);
+  const o = make('mini'); o.s.buf.engineOwn = { id: 'car', buffer: { n: 'own-car' } }; o.s.engine = o.s._engineLoop(); assert.ok(!o.s.engine.own, 'a recording loaded for one car is never used by another');
+});
+
+test('an own recording plays slow at idle and faster as the revs climb, with its own pitch (not the shared-loop voice)', () => {
+  for (const id of ['car', 'bus']) {
+    const { read } = makeOwn(id), L = ENGINE_LOOPS[id];
+    assert.ok(Math.abs(read(900, 0).rate - L.idle) < 1e-9, id + ' idle');
+    assert.ok(Math.abs(read(6900, 30).rate - L.top) < 1e-9, id + ' top');
+    const mid = read(3900, 15).rate; assert.ok(mid > L.idle && mid < L.top);
+  }
+});
+
+test('the own-engine files ship as Ogg with an MP3 for older Safari, and the game loads them', () => {
+  for (const [id, L] of Object.entries(ENGINE_LOOPS)) for (const u of L.url) assert.ok(existsSync(new URL('../' + u, import.meta.url)), id + ' ' + u);
+  assert.deepEqual(Object.keys(ENGINE_LOOPS).filter((i) => !ENGINE_CHAR[i]), []);
+});

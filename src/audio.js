@@ -16,6 +16,7 @@ export class Sound {
     this.track = TRACKS.includes(localStorage.getItem('cr.musictrack')) ? localStorage.getItem('cr.musictrack') : 'lounge';
     this.buf = {};
     this.engineChar = { pitch: 1, gain: 1 };                                          // this car's voice (see ENGINE_CHAR)
+    this.engineId = null;
     this.engineKind = 'petrol';                                                       // 'electric' = the milk float's whine (set by setEngineKind before a drive)
   }
 
@@ -39,6 +40,7 @@ export class Sound {
       load('crusher', 'sounds/crusher.mp3'), load('flame', 'sounds/flame.mp3'), load('hammer', 'sounds/hammer.mp3'), load('fireworks', 'sounds/fireworks.mp3'), load('boulder', 'sounds/boulder.mp3'),      // (Apple Crumple's hazards and the finish; the game just goes without if a file is missing)
     ]);
     await this._loadMusicBuffer(this.track);
+    await this._loadOwn();                                                              // (the selected car's own engine recording, if it has one)
     this.engine = this._engineLoop();
     this.screech = this._loop('screech', this.sfx, 0);
     this.scrape = this._loop('scrape', this.sfx, 0);
@@ -50,21 +52,38 @@ export class Sound {
 
   /** The engine loop for the current kind: The Gold Top (milk float) hums and whines like an electric motor instead of growling. Falls back to the petrol loop if its file is missing. */
   _engineLoop() {
+    const own = ENGINE_LOOPS[this.engineId];
+    if (own && this.buf.engineOwn && this.buf.engineOwn.id === this.engineId) {       // this car's own recording
+      this.buf.ownLoop = this.buf.engineOwn.buffer;
+      const e = this._loop('ownLoop', this.sfx, 0); if (e) e.own = own; return e;
+    }
     const e = this.engineKind === 'electric' && this.buf.electric ? this._loop('electric', this.sfx, 0) : this._loop('engine', this.sfx, 0);
     if (e && this.engineKind === 'electric' && this.buf.electric) e.electric = true;
     return e;
+  }
+  /** Fetch the selected car's own engine recording, if it has one (it plays on the next _engineLoop). Resolves true when it is ready. */
+  async _loadOwn() {
+    const id = this.engineId, own = ENGINE_LOOPS[id];
+    if (!own || !this.ctx) return false;
+    if (this.buf.engineOwn && this.buf.engineOwn.id === id) return true;
+    for (const u of own.url) { try { const r = await fetch(u); const buffer = await this.ctx.decodeAudioData(await r.arrayBuffer()); this.buf.engineOwn = { id, buffer }; return true; } catch { /* try the next, or go without */ } }
+    return false;
   }
   /** Call with the player's vehicle id before a drive; the loop is swapped at once if the sound system is already running. */
   setEngineKind(vehicleId) {
     this.engineChar = ENGINE_CHAR[vehicleId] || { pitch: 1, gain: 1 };
     const kind = vehicleId === 'milk-float' ? 'electric' : 'petrol';
-    if (kind === this.engineKind) return;
-    this.engineKind = kind;
-    if (!this.ready || !this.ctx) return;
-    const old = this.engine;
-    if (old && !old.synth) { try { old.src.stop(); } catch { /* already stopped */ } try { old.gain.disconnect(); } catch { /* ignore */ } }
-    this.engine = this._engineLoop();
-    if (!this.engine) this._synth();
+    if (kind === this.engineKind && vehicleId === this.engineId) return;
+    this.engineKind = kind; this.engineId = vehicleId;
+    if (!this.ready || !this.ctx) return;                                    // (before init has finished: init picks the loop itself)
+    const swap = () => {
+      if (vehicleId !== this.engineId) return;
+      const old = this.engine;
+      if (old && !old.synth) { try { old.src.stop(); } catch { /* already stopped */ } try { old.gain.disconnect(); } catch { /* ignore */ } }
+      this.engine = this._engineLoop();
+      if (!this.engine) this._synth();
+    };
+    if (ENGINE_LOOPS[vehicleId] && !(this.buf.engineOwn && this.buf.engineOwn.id === vehicleId)) this._loadOwn().then(swap); else swap();
   }
 
   /** The music file for the chosen track (the loading screen plays it before the sound system exists). */
@@ -227,11 +246,11 @@ export class Sound {
     if (!this.ready) return;
     const t = this.ctx.currentTime, on = active ? level : 0;
     const rpm = car.rpm, e = this.engine;
-    pitch *= this.engineChar.pitch;
+    pitch *= e && e.own ? 1 : this.engineChar.pitch;
     if (e) {
       // louder with the revs and the throttle, and now also with road speed: flat out at 30 m/s (about 67 mph) it is clearly louder than pottering along; coasting stays quieter
       const spd = Math.min(1, Math.max(0, car.speed || 0) / 30);
-      const gain = Math.min(1, on * (0.18 + 0.5 * Math.max(throttle, 0.15) * (rpm / 7000) + 0.24 * spd * (0.4 + 0.6 * Math.min(1, Math.max(throttle, 0.15)))) * this.engineChar.gain);
+      const gain = Math.min(1, on * (0.18 + 0.5 * Math.max(throttle, 0.15) * (rpm / 7000) + 0.24 * spd * (0.4 + 0.6 * Math.min(1, Math.max(throttle, 0.15)))) * (e.own ? e.own.gain : this.engineChar.gain));
       if (e.synth) {
         const f = (28 + rpm / 60 * 2.1) * pitch;
         e.synth[0].frequency.setTargetAtTime(f, t, 0.03); e.synth[1].frequency.setTargetAtTime(f * 0.5, t, 0.03);
@@ -242,6 +261,11 @@ export class Sound {
           const w = Math.min(1, rpm / 6900);
           e.src.playbackRate.setTargetAtTime((0.5 + 0.85 * w) * pitch, t, 0.06);
           e.gain.gain.setTargetAtTime(on * (0.14 + 0.5 * (0.35 + 0.65 * Math.max(throttle, 0.1)) * (0.25 + 0.75 * w)), t, 0.06);
+        } else if (e.own) {
+          // this car's own recording: slow at idle, faster as the revs climb (idle and top are set per car)
+          const w = Math.min(1, Math.max(0, (rpm - 900) / 6000));
+          e.src.playbackRate.setTargetAtTime((e.own.idle + (e.own.top - e.own.idle) * w) * pitch, t, 0.04);
+          e.gain.gain.setTargetAtTime(gain, t, 0.05);
         } else {
           e.src.playbackRate.setTargetAtTime((0.45 + (rpm / 7000) * 1.55) * pitch, t, 0.04);
           e.gain.gain.setTargetAtTime(gain, t, 0.05);
@@ -403,6 +427,15 @@ export const ENGINE_CHAR = {
   car: { pitch: 0.7, gain: 1.15 }, police: { pitch: 0.9, gain: 1.05 }, 'morris-traveller': { pitch: 1.08, gain: 0.9 }, 'milk-float': { pitch: 1.0, gain: 1.0 },
   'mini-cooper': { pitch: 1.2, gain: 0.95 }, 'austin-a40': { pitch: 1.08, gain: 0.92 }, 'hillman-imp': { pitch: 1.2, gain: 0.92 }, 'jaguar-mk2': { pitch: 0.85, gain: 1.05 },
   'ford-anglia': { pitch: 1.08, gain: 0.95 }, 'lotus-cortina': { pitch: 1.05, gain: 1.05 }, 'motor-home': { pitch: 0.7, gain: 1.05 },
+};
+
+/**
+ * Cars with a real engine recording of their own (a seamless loop in sounds/). `idle` and `top` are the playback speeds at idle revs and at full revs:
+ * the loop is played faster as the revs climb. `gain` is its loudness. Cars not listed use the shared recording with their ENGINE_CHAR voice.
+ */
+export const ENGINE_LOOPS = {
+  car: { url: ['sounds/engine-dodge.ogg', 'sounds/engine-dodge.mp3'], idle: 0.9, top: 2.6, gain: 1.0 },       // Mr Muscle (the Dodge V8)
+  bus: { url: ['sounds/engine-bus.ogg', 'sounds/engine-bus.mp3'], idle: 0.55, top: 1.7, gain: 1.0 },          // the Rootmaster diesel
 };
 
 const TRIM = { milkBottles: 0.8, flame: 0.45, engineStart: 0.5, fireworks: 0.7, boulder: 0.8, barrel: 1.5 };
