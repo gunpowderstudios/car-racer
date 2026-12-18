@@ -15,6 +15,7 @@ export class Sound {
     this.musicVol = +(localStorage.getItem('cr.musicvol') ?? 0.5);                  // (in-game music at 50% unless the player changes it; the menu has its own volume)
     this.track = TRACKS.includes(localStorage.getItem('cr.musictrack')) ? localStorage.getItem('cr.musictrack') : 'lounge';
     this.buf = {};
+    this.engineChar = { pitch: 1, gain: 1 };                                          // this car's voice (see ENGINE_CHAR)
     this.engineKind = 'petrol';                                                       // 'electric' = the milk float's whine (set by setEngineKind before a drive)
   }
 
@@ -55,6 +56,7 @@ export class Sound {
   }
   /** Call with the player's vehicle id before a drive; the loop is swapped at once if the sound system is already running. */
   setEngineKind(vehicleId) {
+    this.engineChar = ENGINE_CHAR[vehicleId] || { pitch: 1, gain: 1 };
     const kind = vehicleId === 'milk-float' ? 'electric' : 'petrol';
     if (kind === this.engineKind) return;
     this.engineKind = kind;
@@ -225,8 +227,11 @@ export class Sound {
     if (!this.ready) return;
     const t = this.ctx.currentTime, on = active ? level : 0;
     const rpm = car.rpm, e = this.engine;
+    pitch *= this.engineChar.pitch;
     if (e) {
-      const gain = on * (0.18 + 0.5 * Math.max(throttle, 0.15) * (rpm / 7000));
+      // louder with the revs and the throttle, and now also with road speed: flat out at 30 m/s (about 67 mph) it is clearly louder than pottering along; coasting stays quieter
+      const spd = Math.min(1, Math.max(0, car.speed || 0) / 30);
+      const gain = Math.min(1, on * (0.18 + 0.5 * Math.max(throttle, 0.15) * (rpm / 7000) + 0.24 * spd * (0.4 + 0.6 * Math.min(1, Math.max(throttle, 0.15)))) * this.engineChar.gain);
       if (e.synth) {
         const f = (28 + rpm / 60 * 2.1) * pitch;
         e.synth[0].frequency.setTargetAtTime(f, t, 0.03); e.synth[1].frequency.setTargetAtTime(f * 0.5, t, 0.03);
@@ -387,6 +392,19 @@ export class Sound {
 }
 
 /** Per-sample volume trim, measured from the files so that they sit together (flame and engine start were far louder than a crash; the barrel clang far quieter). */
+/**
+ * Each car's engine voice. There is only one engine recording, so a car gets its own character by playing it higher or lower (`pitch`: small
+ * buzzy engines high, big V8s and diesels low) and a little quieter or louder (`gain`). Cars not listed sound like the plain recording.
+ */
+export const ENGINE_CHAR = {
+  escort: { pitch: 1.0, gain: 1.0 }, bmw: { pitch: 0.96, gain: 1.0 }, mini: { pitch: 1.18, gain: 0.95 }, 'french-cheese': { pitch: 1.15, gain: 0.9 },
+  panda: { pitch: 1.15, gain: 0.9 }, 'mobility-car': { pitch: 1.22, gain: 0.85 }, volvo: { pitch: 0.9, gain: 1.0 }, saab: { pitch: 1.02, gain: 1.0 },
+  'v8-pilot': { pitch: 0.72, gain: 1.1 }, campervan: { pitch: 0.88, gain: 1.0 }, bus: { pitch: 0.62, gain: 1.15 }, 'big-apple': { pitch: 0.82, gain: 1.05 },
+  car: { pitch: 0.7, gain: 1.15 }, police: { pitch: 0.9, gain: 1.05 }, 'morris-traveller': { pitch: 1.08, gain: 0.9 }, 'milk-float': { pitch: 1.0, gain: 1.0 },
+  'mini-cooper': { pitch: 1.2, gain: 0.95 }, 'austin-a40': { pitch: 1.08, gain: 0.92 }, 'hillman-imp': { pitch: 1.2, gain: 0.92 }, 'jaguar-mk2': { pitch: 0.85, gain: 1.05 },
+  'ford-anglia': { pitch: 1.08, gain: 0.95 }, 'lotus-cortina': { pitch: 1.05, gain: 1.05 }, 'motor-home': { pitch: 0.7, gain: 1.05 },
+};
+
 const TRIM = { milkBottles: 0.8, flame: 0.45, engineStart: 0.5, fireworks: 0.7, boulder: 0.8, barrel: 1.5 };
 
 const clamp01 = (x) => (x < 0 ? 0 : x > 1 ? 1 : x);

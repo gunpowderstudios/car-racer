@@ -2,6 +2,11 @@
 
 This file records notable user-facing changes. New entries go at the top.
 
+## v17.806 — Engines louder at speed, and each car its own voice
+- **Louder at speed:** the engine volume now also follows road speed, not just revs and throttle. Flat out at about 67 mph it is clearly louder than at a crawl (up to about 0.24 more on a 0 to 1 scale, never above full volume); coasting with the throttle off stays quieter.
+- **A voice for every car:** the game still has one engine recording, so each car now plays it at its own pitch and loudness (`ENGINE_CHAR` in `src/audio.js`): small buzzy engines higher (Mobility car, Mini, Mini Cooper, Imp, Panda, French Cheese), the family saloons near the plain sound, and the V8s, taxi, bus, police car and motor home lower and a touch louder (Bus lowest, Mr Muscle and V8 Pilot next). A test fails if a new car is added without one. The milk float keeps its electric whine. This is a cheap trick, not real engine recordings: Tim is going to find proper recordings (the Morris first), which can replace this per car.
+- Tested with a mocked sound system (pitch ordering, louder at speed, quieter coasting, never over full volume). Not listened to in a real browser, so every number is a first guess to tune by ear.
+
 ## v17.805 — Lighter French Cheese
 - The French Cheese model is Tim's new re-shrink: the body is 55,000 triangles instead of 104,000 and the whole car about 59,000 instead of 118,000, so it matches the other cars (about 60,000 each) instead of being twice as heavy. Same shape, same four separate wheels in the same places, same size on the road; the file is 1.10 MB instead of 1.59 MB. Menu picture redone from the new model. The picture tool can now take a `YAW=` angle (the French Cheese needs 1.2). Not driven or seen in a real race. (The tyre radius written in the new file is about 7% bigger than the old file's note, but the game does not read that number: the car's physics use their own wheel size.)
 
