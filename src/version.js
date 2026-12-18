@@ -3,5 +3,5 @@ import './bootstrap.js';
 // VERSION is edited by hand, every time a change lands - bump it and set NOTE to a short line describing
 // what changed, e.g. 'AI cars now line up on the grid'. NOTE isn't shown on screen any more (removed from
 // the menu), but keep filling it in anyway: it's a handy one-line changelog to glance back through.
-export const VERSION = '17.796';
-export const NOTE = 'Live A/B toggle for optional Crystal Palace graphics experiment';
+export const VERSION = '17.797';
+export const NOTE = 'Enhanced lightweight graphics now default across all tracks';
