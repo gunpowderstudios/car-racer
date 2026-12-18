@@ -71,14 +71,13 @@ test('bottles do not machine-gun: a second hit within 0.3 s is skipped', () => {
   s.ctx.currentTime = 0.5; s.hit(10, 'wall'); assert.equal(rattles(f), 2);
 });
 
-test('bottles rattle once when the float turns suddenly, not through a gentle bend or a long slide', () => {
+test('bottles do NOT rattle on a sudden turn or a skid, nor on a ground landing (Tim: too much)', () => {
   const { s, f } = make('electric');
-  const drive = (speed, yaw, skid) => s.update({ ...car(4000), speed, angVel: { y: yaw }, skidLevel: skid }, 1, true);
-  drive(18, 0.15, 0); assert.equal(rattles(f), 0, 'gentle bend: 2.7 m/s2');
-  drive(18, 0.6, 0); assert.equal(rattles(f), 1, 'sharp turn: 10.8 m/s2');
-  drive(18, 0.6, 0.6); drive(18, 0.7, 0.6); assert.equal(rattles(f), 1, 'still turning: no second rattle');
-  drive(18, 0.1, 0); s.ctx.currentTime = 2; drive(18, 0.1, 0.8); assert.equal(rattles(f), 2, 'a skid sets it off again');
-  const p = make('petrol'); p.s.update({ ...car(4000), speed: 18, angVel: { y: 0.8 }, skidLevel: 0.9 }, 1, true); assert.equal(rattles(p.f), 0);
+  s.update({ ...car(4000), speed: 18, angVel: { y: 0.8 }, skidLevel: 0.9 }, 1, true);
+  s.ctx.currentTime = 2; s.update({ ...car(4000), speed: 18, angVel: { y: 0.1 }, skidLevel: 0.9 }, 1, true);
+  s.hit(10, 'ground');
+  assert.equal(rattles(f), 0);
+  s.hit(10, 'car'); assert.equal(rattles(f), 1);
 });
 
 test('the bottles clip ships and loads', () => {

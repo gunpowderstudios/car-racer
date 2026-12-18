@@ -2,6 +2,9 @@
 
 This file records notable user-facing changes. New entries go at the top.
 
+## v17.804 — Milk bottles rattle only when hit
+- Tim: too much. The milk float's bottles now rattle only when it hits something (a car or a wall, harder knock = louder), no longer on sudden turns or skids, and no longer on ground landings. Same clip, same limit of one rattle per 0.3 s.
+
 ## v17.803 — Milk bottles rattle on The Gold Top
 - Tim's milk-bottles clip (2.4 s, 42 KB) now plays on top of the normal sound whenever the milk float is hit (cars, walls, landings; louder the harder the knock, nothing for a gentle tap under about 2.5 m/s) and when it turns suddenly (a hard sideways pull over about 0.7 g, or the tyres starting to slide, once per turn). Never more than one rattle every 0.3 s for hits and every 0.8 s for turns, with a slight pitch variation each time so it does not sound copied. Other cars are unchanged.
 - Tested with a mocked sound system (rattles only for the milk float, not for a tap or a gentle bend, no machine-gunning). Not listened to in a real browser, so the volume and how easily the turn rattle fires may want a tweak by ear. In a replay it rattles for hits and skids only when you were driving the milk float (a replay does not record turning force, so the turn rattle goes by the skid there).

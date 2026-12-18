@@ -243,13 +243,6 @@ export class Sound {
         }
       }
     }
-    if (this.engineKind === 'electric') {
-      // a sudden turn (a hard sideways pull, or the tyres letting go) sets the crates rattling; the replay has no yaw rate, so it goes by the skid there
-      const lat = on && car.onGround !== false && car.angVel ? Math.abs(car.speed * car.angVel.y) : 0;
-      const sharp = on && car.speed > 5 && (lat > 7 || car.skidLevel > 0.35);
-      if (sharp && !this._sharpTurn) this.bottles(Math.min(1, 0.35 + lat / 16 + car.skidLevel * 0.3), 0, 0.8);
-      this._sharpTurn = sharp;
-    }
     if (this.screech) {
       // Hard braking should make the tyres talk even before the physics reports a full slide.
       // This uses the same smoothed brake input for keyboard, touch and gamepad, across every car.
@@ -270,7 +263,7 @@ export class Sound {
   hit(speed, kind = 'wall', dist = 0) {
     if (!this.ready || !this.sfxOn) return;
     const near = clamp01(1 - dist / 90); if (near < 0.03) return;       // a crash across the track is quieter
-    if (speed > 2.5) this.bottles(Math.min(1, 0.4 + speed / 14), dist);      // the milk float's crates rattle on top of the crash
+    if (speed > 2.5 && kind !== 'ground') this.bottles(Math.min(1, 0.4 + speed / 14), dist);      // the milk float's crates rattle on top of a crash into a car or a wall (not for landings or scrapes along the ground)
     const b = this.buf[speed > 9 ? 'crash' : 'shunt'] || this.buf.crash; if (!b) return;
     const s = this.ctx.createBufferSource(), g = this.ctx.createGain();
     s.buffer = b; s.playbackRate.value = 0.9 + Math.random() * 0.2; g.gain.value = Math.min(1, 0.45 + speed / 18) * (kind === 'ground' ? 0.7 : 1) * near;
@@ -281,7 +274,7 @@ export class Sound {
   /** Starter motor + engine catching, played when the player restarts a stalled engine. */
   engineStart() { this._shot('engineStart', 1, 1, 0); }
 
-  /** The milk float's bottles clinking in their crates, laid over a hit or a sudden turn (only when the car being heard is The Gold Top). `gap` = the least time between two rattles. */
+  /** The milk float's bottles clinking in their crates, laid over a hit (only when the car being heard is The Gold Top). `gap` = the least time between two rattles. */
   bottles(gain = 1, dist = 0, gap = 0.3) {
     if (this.engineKind !== 'electric' || !this.ready || !this.ctx || !this.buf.milkBottles) return;
     const now = this.ctx.currentTime;
