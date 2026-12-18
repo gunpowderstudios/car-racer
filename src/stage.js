@@ -56,8 +56,10 @@ export class Stage {
   constructor(renderer, q = {}) {
     this.renderer = renderer;
     this.scene = new THREE.Scene();
-    // Graphics experiment, deliberately opt-in; never change the ordinary game's look.
-    this.scene.userData.realismTrial = new URLSearchParams(location.search).get('visual') === '1';
+    // Enhanced look is now the default. Keep the old comparison link for development only.
+    const visualMode = new URLSearchParams(location.search).get('visual');
+    this.scene.userData.realismTrial = visualMode !== '0';
+    this.realismCompare = visualMode === '1';
     this.scene.fog = new THREE.Fog(FOG, 240, 2200);
     const aniso = Math.min(q.aniso ?? 8, renderer.capabilities.getMaxAnisotropy());
     this.aniso = aniso;
@@ -218,8 +220,9 @@ export class Stage {
 
   setTrack(track) {
     this.clearTrack(); this._look(track);
-    if (this.scene.userData.realismTrial && track.def.scenery === 'crystalpalace') {
+    if (this.scene.userData.realismTrial) {
       this.trialCandidate = track;
+      this.trialRoadTint = track.def.dirt ? 0xeee3d6 : 0xd7d3ca;
       this._realismLook(track);
     }
     this.groundLevel = -0.35;
@@ -241,7 +244,7 @@ export class Stage {
     };
     const dirty = !!track.def.dirt, roadMat = new THREE.MeshStandardMaterial({ map: dirty ? dirtRoadTexture(this.aniso || 8) : this.textures.road, roughness: 0.93, metalness: 0, side: THREE.DoubleSide });
     const vcMat = (rough = 0.9) => new THREE.MeshStandardMaterial({ vertexColors: true, roughness: rough, metalness: 0, side: THREE.DoubleSide });
-    if (this.trialTrack) { this.trialRoadMaterials.push(roadMat); roadMat.color.set(0xd7d3ca); }
+    if (this.trialTrack) { this.trialRoadMaterials.push(roadMat); roadMat.color.set(this.trialRoadTint); }
     mesh(geo.road, roadMat);
     if (geo.junction.index.length) { const jm = roadMat.clone(); if (this.trialTrack) this.trialRoadMaterials.push(jm); jm.polygonOffset = true; jm.polygonOffsetFactor = -2; jm.polygonOffsetUnits = -2; mesh(geo.junction, jm, { receive: false }); }          // the junction: the road's own surface over the crossing, so the painted lines of the two roads stop at its edge
     if (geo.marks.index.length) { const mm = vcMat(0.9); mm.polygonOffset = true; mm.polygonOffsetFactor = -4; mm.polygonOffsetUnits = -4; mesh(geo.marks, mm); }       // the dashed give-way lines
@@ -370,7 +373,7 @@ export class Stage {
       for (const m of Array.isArray(o.material) ? o.material : [o.material]) {
         if (m?.emissiveMap && !this.trialFacadeMaterials.some(a => a.m === m)) {
           this.trialFacadeMaterials.push({ m, intensity: m.emissiveIntensity, roughness: m.roughness });
-          m.emissiveIntensity *= 0.24; m.roughness = 0.86;
+          m.emissiveIntensity *= track.def.sky === 'day' && !track.def.getaway ? 0.24 : 0.7; m.roughness = 0.86;
         }
       }
     });
@@ -381,7 +384,7 @@ export class Stage {
     if (track.def.assault) this.assaultView = new AssaultView(track, g);          // Apple Crumple: the hazards, signs and checkpoint gates
     this.scene.add(g);
     this.trackGroup = g;
-    if (this.trialCandidate) this._showTrialToggle();
+    if (this.realismCompare && this.trialCandidate) this._showTrialToggle();
     return geo;
   }
 
@@ -407,8 +410,8 @@ export class Stage {
       this.trialTrack = null; this._look(this.trialCandidate);
       if (this.contactMesh) { this.contactMesh.count = 0; this.contactMesh.visible = false; }
     }
-    for (const m of this.trialRoadMaterials) m.color.set(on ? 0xd7d3ca : 0xffffff);
-    for (const a of this.trialFacadeMaterials) { a.m.emissiveIntensity = on ? a.intensity * 0.24 : a.intensity; a.m.roughness = on ? 0.86 : a.roughness; }
+    for (const m of this.trialRoadMaterials) m.color.set(on ? this.trialRoadTint : 0xffffff);
+    for (const a of this.trialFacadeMaterials) { a.m.emissiveIntensity = on ? a.intensity * (this.trialCandidate.def.sky === 'day' && !this.trialCandidate.def.getaway ? 0.24 : 0.7) : a.intensity; a.m.roughness = on ? 0.86 : a.roughness; }
     this._trialLabel();
   }
 
@@ -439,26 +442,42 @@ export class Stage {
     this.hemi.color.set(day ? 0xb6d4ff : 0x6a80c4); this.hemi.groundColor.set(day ? 0x7d8a5a : 0x3c2a24);
     this.hemi.intensity = day ? 0.7 : retro ? 0.8 : 0.18;      // (the town in shadow was too dark: a stronger cool fill lifts the shadows and keeps their direction)
     this.scene.environmentIntensity = day ? 0.42 : 0.26;
-    if (this.scene.userData.realismTrial) {
-      this.scene.fog.near = 240;
-      this.sun.shadow.bias = -0.0005; this.sun.shadow.normalBias = 0.5;
-      this.ground.material.color.set(0xffffff);
-    }
+    this.scene.fog.near = 240;
+    this.sun.shadow.bias = -0.0005; this.sun.shadow.normalBias = 0.5;
+    this.ground.material.color.set(0xffffff);
   }
 
-  // Crystal Palace Triangle only. Same sun, same shadow-map size and existing environment;
-  // a slightly lower sun, more natural fill and haze, plus a single instanced contact-shadow draw.
+  // Shared lightweight graphics profile: preserve the original daytime/dusk identity,
+  // the same sun, shadow-map size, environment and quality tiers; one instanced shadow draw.
   _realismLook(track) {
     this.trialTrack = track;
     const u = this.skyU;
-    this.sunOffset.set(-170, 105, -90); u.sunDir.value.copy(this.sunOffset).normalize();
-    u.top.value.set(0x729bc7); u.mid.value.set(0xb2cee0); u.low.value.set(0xe2e0d2);
-    u.glow.value.set(0xffe5bb); u.glowK.value = 0.28;
-    this.scene.fog.color.set(0xc5cdd1); this.scene.fog.near = 110; this.scene.fog.far = 1150;
-    this.sun.color.set(0xffd4a0); this.sun.intensity = 3.7;
-    this.hemi.color.set(0xd2dce8); this.hemi.groundColor.set(0x958878); this.hemi.intensity = 0.8;
-    this.scene.environmentIntensity = 0.52;
-    this.sun.shadow.normalBias = 0.18;
+    const d = track.def, day = d.sky === 'day' && !d.getaway, retro = !!d.getaway;
+    if (day) {
+      // Tim approved this exact look on Crystal Palace Triangle.
+      this.sunOffset.set(-170, 105, -90); u.sunDir.value.copy(this.sunOffset).normalize();
+      u.top.value.set(0x729bc7); u.mid.value.set(0xb2cee0); u.low.value.set(0xe2e0d2);
+      u.glow.value.set(0xffe5bb); u.glowK.value = 0.28;
+      this.scene.fog.color.set(0xc5cdd1);
+      this.scene.fog.near = d.scenery === 'crystalpalace' ? 110 : 200;
+      this.scene.fog.far = d.scenery === 'crystalpalace' ? 1150 : 2300;
+      this.sun.color.set(0xffd4a0); this.sun.intensity = 3.7;
+      this.hemi.color.set(0xd2dce8); this.hemi.groundColor.set(0x958878); this.hemi.intensity = 0.8;
+      this.scene.environmentIntensity = 0.52;
+      this.sun.shadow.normalBias = 0.18;
+    } else {
+      // Keep the dusk tracks' warm horizon and The Getaway's raised sun; lift dark
+      // surfaces and polish reflections without turning them into a blue-sky track.
+      this.sunOffset.set(...(retro ? [-120,170,-80] : SUN_OFFSET)); u.sunDir.value.copy(this.sunOffset).normalize();
+      u.top.value.set(0x354a7a); u.mid.value.set(0xa46e83); u.low.value.set(0xf6b17a);
+      u.glow.value.set(0xffae72); u.glowK.value = 0.75;
+      this.scene.fog.color.set(0xe4ae98); this.scene.fog.near = retro ? 170 : 230; this.scene.fog.far = 2100;
+      this.sun.color.set(0xffc28b); this.sun.intensity = 4.15;
+      this.hemi.color.set(0xa5b7d5); this.hemi.groundColor.set(0x736252); this.hemi.intensity = retro ? 0.8 : 0.45;
+      this.scene.environmentIntensity = 0.42;
+      // Retain the safer low-sun bias wherever the original dusk shader needed it.
+      this.sun.shadow.normalBias = retro ? 0.22 : 0.5;
+    }
     this.ground.material.color.set(0xccc9b2);
     if (this.contactMesh) { this.contactMesh.visible = true; return; }
     const c = document.createElement('canvas'); c.width = c.height = 64;
@@ -504,6 +523,7 @@ export class Stage {
     if (track.def.getaway) this.getawayView = new GetawayView(track, g);          // The Getaway: the town, its bags and the safehouse (no scenery in the streets)
     else g.add(this._scenery(track, geo, arena.userData.clear));
     this.scene.add(g); this.trackGroup = g;
+    if (this.realismCompare && this.trialCandidate) this._showTrialToggle();
     return geo;
   }
 
