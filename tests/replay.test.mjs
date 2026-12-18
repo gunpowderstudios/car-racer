@@ -102,7 +102,7 @@ test('replay is wired into the game: a button, the T key, the game-over card, th
   const input = readFileSync(new URL('../src/input.js', import.meta.url), 'utf8'), css = readFileSync(new URL('../css/style.css', import.meta.url), 'utf8');
   assert.match(html, /data-act="replay"/); assert.match(html, /id="go-replay"/); assert.match(html, /id="replay-bar"/);
   for (const id of ['rp-play', 'rp-seek', 'rp-time', 'rp-speed', 'rp-view-btn', 'rp-next', 'rp-exit', 'rp-label']) assert.match(html, new RegExp(`id="${id}"`), id);
-  assert.match(input, /KeyT: onReplay/);
+  assert.match(input, /replay: onReplay/); assert.match(readFileSync(new URL('../src/keymap.js', import.meta.url), 'utf8'), /\['replay', 'Replay', \['KeyT'\]\]/);
   assert.match(main, /replayRec\.reset\(\)/);                          // a new race, a new replay
   assert.match(main, /if \(mode === 'replay'\)/);
   assert.match(main, /replay: \(\) => startReplay\(\)/);

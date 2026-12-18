@@ -2,6 +2,14 @@
 
 This file records notable user-facing changes. New entries go at the top.
 
+## v17.814 — Change your keyboard controls
+
+- Options > Keyboard controls: click an action (Gas, Brake, Steer, Boost, Drift, Horn, Back on the road, Restart, Camera, Mirror, Pause, Blow up, Rocket, Replay), press the key you want. Saved on this computer; "Reset keys to default" puts them all back.
+- Giving a key to an action that another action already uses swaps them, so nothing is left without a key (brake on Space makes Boost take the old brake keys).
+- Escape, F3, E, M, R, 0 and Tab keep their jobs and can't be given away. Gamepad buttons were already changeable.
+- A key you have given to an action no longer scrolls the page (Space as the brake, say), and typing in a text box no longer triggers game keys.
+- tests/keymap.test.mjs.
+
 ## v17.813 — Rockets: press L
 
 - L fires a rocket straight ahead from the nose of your car. Three a game (they come back when a race restarts). It flies about 220 m and blows up any vehicle it reaches, the same way as if that driver had pressed X. If nothing is in the way it bursts at the end of its range.

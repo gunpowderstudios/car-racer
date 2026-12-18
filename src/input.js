@@ -1,5 +1,6 @@
 // Keyboard, gamepad and on-screen touch controls -> one driver input object.
 import { clamp } from './math.js';
+import { KeyMap } from './keymap.js';
 
 // Remappable controller actions: [id, label, default button on a standard pad (null = stick / D-pad)]
 export const PAD_ACTIONS = [['left', 'Steer left', 'D-pad left'], ['right', 'Steer right', 'D-pad right'], ['gas', 'Gas', 'RT'], ['brake', 'Brake', 'LT'], ['boost', 'Boost', 'A'], ['drift', 'Drift', 'B'],
@@ -23,7 +24,7 @@ export function describeBinding(b, standard) {
 
 export class Input {
   constructor({ onReset, onRestart, onPadConnect, onCamera, onMenu, onEditor, onDebug, onMusic, onMirror, onPause, onBoom, onReplay, onRocket } = {}) {
-    this.keys = new Set();
+    this.keys = new Set(); this.keymap = new KeyMap(); this.keyLearn = null;
     this.touch = { left: false, right: false, gas: false, brake: false, hand: false, boost: false, horn: false };
     this.pad = { throttle: 0, brake: 0, steer: 0, hand: false, boost: false, horn: false };
     this._prevPad = {};
@@ -31,14 +32,24 @@ export class Input {
     try { this.padMap = JSON.parse(localStorage.getItem(MAP_KEY) || '{}') || {}; } catch { this.padMap = {}; }      // saved per controller name
     this.padInfo = { connected: false, id: '', standard: false, last: -1, down: [], axes: [] };      // what the Controller panel in the cog shows
     this.enabled = true;
-    // R (reset camera view) lives in cameraOrbit.js; B puts the car back on the road; Backspace / Delete restart the race.
-    const map = { KeyB: onReset, Backspace: onRestart, Delete: onRestart, KeyC: onCamera, Escape: onMenu, KeyE: onEditor, F3: onDebug, KeyM: onMusic, KeyV: onMirror, KeyP: onPause, KeyX: onBoom, KeyL: onRocket, KeyT: onReplay };
+    // R and 0 (reset camera view) live in cameraOrbit.js. Escape, F3, E and M keep their jobs (the fixed keys below). Everything else is an action the player can give another key (keymap.js).
+    const fixed = { Escape: onMenu, KeyE: onEditor, F3: onDebug, KeyM: onMusic };
+    const acts = { reset: onReset, restart: onRestart, camera: onCamera, mirror: onMirror, pause: onPause, boom: onBoom, rocket: onRocket, replay: onReplay };
+    const typing = (e) => /^(INPUT|TEXTAREA|SELECT)$/.test(e.target?.tagName || '') || e.target?.isContentEditable;
     addEventListener('keydown', (e) => {
+      if (this.keyLearn) {                                                           // Options > Keyboard controls is waiting for a key
+        const l = this.keyLearn; e.preventDefault(); e.stopPropagation();
+        if (e.code === 'Escape') { this.keyLearn = null; l.done?.(null); return; }
+        if (['ControlLeft', 'ControlRight', 'MetaLeft', 'MetaRight', 'AltLeft', 'AltRight'].includes(e.code)) return;
+        const r = this.keymap.set(l.action, e.code); this.keyLearn = null; l.done?.(r, e.code); return;
+      }
       if (!this.enabled) return;
       if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space', 'ShiftLeft', 'ShiftRight'].includes(e.code)) e.preventDefault();
-      if (!e.repeat && map[e.code]) { e.preventDefault(); map[e.code](); }
+      const act = this.keymap.actionOf(e.code), fn = fixed[e.code] || (act && acts[act]);
+      if (fn && (!typing(e) || e.code === 'Escape' || e.code === 'F3')) { if (!e.repeat) { e.preventDefault(); fn(); } }
+      else if (act && !typing(e)) e.preventDefault();                                // (a bound key never scrolls the page, Space as the brake for one)
       this.keys.add(e.code);
-    });
+    }, true);
     addEventListener('keyup', (e) => this.keys.delete(e.code));
     addEventListener('blur', () => this.keys.clear());
     this.callbacks = { onReset, onRestart, onCamera, onMenu };
@@ -124,16 +135,17 @@ export class Input {
   read() {
     this._poll();
     const k = this.keys, t = this.touch;
-    const key = (...c) => c.some((x) => k.has(x));
-    const steerKeys = (key('KeyA', 'ArrowLeft') || t.left ? 1 : 0) - (key('KeyD', 'ArrowRight') || t.right ? 1 : 0);
+    const key = (...c) => c.some((x) => k.has(x)), km = this.keymap;
+    const kk = (id) => key(...km.codes(id));
+    const steerKeys = (kk('left') || t.left ? 1 : 0) - (kk('right') || t.right ? 1 : 0);
     return {
       // Drift is a powered-slide control everywhere: Shift, touch Drift, or gamepad drift all include full throttle.
-      throttle: clamp(Math.max(key('KeyW', 'ArrowUp') || key('ShiftLeft', 'ShiftRight') || t.gas || t.hand || this.pad.hand ? 1 : 0, this.pad.throttle), 0, 1),
-      brake: clamp(Math.max(key('KeyS', 'ArrowDown') || t.brake ? 1 : 0, this.pad.brake), 0, 1),
+      throttle: clamp(Math.max(kk('gas') || kk('drift') || t.gas || t.hand || this.pad.hand ? 1 : 0, this.pad.throttle), 0, 1),
+      brake: clamp(Math.max(kk('brake') || t.brake ? 1 : 0, this.pad.brake), 0, 1),
       steer: clamp(steerKeys + this.pad.steer, -1, 1),
-      handbrake: key('ShiftLeft', 'ShiftRight') || t.hand || this.pad.hand,
-      boost: key('Space') || t.boost || this.pad.boost,
-      horn: key('KeyH') || t.horn || this.pad.horn,
+      handbrake: kk('drift') || t.hand || this.pad.hand,
+      boost: kk('boost') || t.boost || this.pad.boost,
+      horn: kk('horn') || t.horn || this.pad.horn,
     };
   }
 }

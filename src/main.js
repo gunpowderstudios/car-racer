@@ -37,6 +37,7 @@ import { PropsView } from './propsView.js';
 import { FirePits } from './firePits.js';
 import { FirePitView } from './firePitsView.js';
 import { Input, PAD_ACTIONS, describeBinding } from './input.js';
+import { KEY_ACTIONS, keyLabel } from './keymap.js';
 import { Sound, musicGain } from './audio.js';
 import { reshowPodium } from './podium.js';
 import { saveCustomMusic, getCustomMusic, clearCustomMusic } from './customMusic.js';
@@ -2065,6 +2066,26 @@ function bindMenu() {
   $('go-menu').onclick = () => showMenu();
   $('go-replay').onclick = () => startReplay();
   sound.hornOn = opts.horn !== false;
+  { const det = $('key-test'), mapEl = $('key-map'), km = input.keymap;           // Options > Keyboard controls: click an action, press its new key
+    const draw = () => {
+      mapEl.textContent = '';
+      for (const [id, label] of KEY_ACTIONS) {
+        const l = document.createElement('span'), b = document.createElement('button'); l.textContent = label; b.type = 'button';
+        b.textContent = km.codes(id).map(keyLabel).join(' / ') || 'Not set'; b.classList.toggle('custom', km.isCustom(id));
+        b.onclick = () => {
+          input.keyLearn = null; b.classList.add('waiting'); b.textContent = 'Press a key...';
+          input.keyLearn = { action: id, done: (r, code) => {
+            if (r && !r.ok) toast(r.reason === 'reserved' ? `${keyLabel(code)} is used by the game for something else` : 'That key cannot be used');
+            else if (r?.swapped) toast(`Swapped with ${KEY_ACTIONS.find((a) => a[0] === r.swapped)[1]}`);
+            draw();
+          } };
+        };
+        mapEl.append(l, b);
+      }
+    };
+    det.addEventListener('toggle', () => { if (det.open) draw(); else input.keyLearn = null; });
+    $('key-map-reset').onclick = () => { km.reset(); draw(); toast('Keyboard controls reset'); };
+  }
   { const det = $('pad-test'), idl = $('pad-id'), last = $('pad-last'), NAMES = ['A', 'B', 'X', 'Y', 'LB', 'RB', 'LT', 'RT', 'Select', 'Start', 'L3', 'R3', 'D-pad up', 'D-pad down', 'D-pad left', 'D-pad right'];
     const mapEl = $('pad-map'), defaults = Object.fromEntries(PAD_ACTIONS.map((a) => [a[0], a[2]]));
     const drawMap = () => {                                                  // one row per action: tap it, then press the button you want

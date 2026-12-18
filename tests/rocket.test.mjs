@@ -30,7 +30,7 @@ test('it can hit a car passing through a fast frame (no tunnelling)', () => {
   assert.equal(r[0]?.hit?.key, 'c');
 });
 test('wired up: L key, the recording, sound, ammo line, and the camera keeps R', () => {
-  assert.match(read('src/input.js'), /KeyL: onRocket/);
+  assert.match(read('src/input.js'), /rocket: onRocket/); assert.match(read('src/keymap.js'), /\['rocket', 'Fire a rocket', \['KeyL'\]\]/);
   assert.match(read('src/main.js'), /onRocket: \(\) => fireRocket\(\)/);
   assert.match(read('src/main.js'), /derby\.blowUp\(d\.hit\.key\)/);
   assert.match(read('src/main.js'), /rocketsReset\(\);/);

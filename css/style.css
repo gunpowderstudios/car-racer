@@ -849,6 +849,12 @@ body.waiting .menu-inner { pointer-events: none; opacity: .55; }
 body.has-pad #controls .pad-legend { display: inline-flex; }
 body.has-pad #controls .key-legend { display: none; }
 @media (max-width: 760px) { body.has-pad #controls .pad-legend { display: none; } }
+#key-test { margin: 6px 0; font-size: 13px; }
+#key-test summary { cursor: pointer; font-weight: 700; }
+#key-map { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; align-items: center; margin: 6px 0; }
+#key-map button { min-width: 120px; padding: 4px 10px; border-radius: 6px; border: 1px solid rgba(255,255,255,.35); background: rgba(0,0,0,.25); color: inherit; font: inherit; cursor: pointer; }
+#key-map button.waiting { background: var(--amber); color: #2a1a00; font-weight: 700; }
+#key-map button.custom { border-color: var(--amber); }
 #pad-test { margin: 6px 0; font-size: 13px; }
 #pad-test summary { cursor: pointer; font-weight: 700; }
 #pad-last { font-weight: 700; }

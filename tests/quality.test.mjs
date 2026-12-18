@@ -128,7 +128,7 @@ test('pause: P key, single player only, holds the physics; wheels are re-pivoted
   const inp = readFileSync(new URL('../src/input.js', import.meta.url), 'utf8');
   const cv = readFileSync(new URL('../src/carVisual.js', import.meta.url), 'utf8');
   const van = readFileSync(new URL('../src/caravanView.js', import.meta.url), 'utf8');
-  assert.match(inp, /KeyP: onPause/);
+  assert.match(inp, /pause: onPause/); assert.match(readFileSync(new URL('../src/keymap.js', import.meta.url), 'utf8'), /\['pause', 'Pause', \['KeyP'\]\]/);
   assert.match(js, /function togglePause\(\) \{ if \(mode === 'drive' && !net\)/);
   assert.match(js, /if \(frozen \|\| paused\) return;/);
   assert.match(cv, /if \(exact\) ax = ax\.r > 0/);
@@ -139,7 +139,7 @@ test('X blows up your own car in single player, through the normal wreck', async
   const { readFileSync } = await import('node:fs');
   const js = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
   const dj = readFileSync(new URL('../src/derby.js', import.meta.url), 'utf8');
-  assert.match(readFileSync(new URL('../src/input.js', import.meta.url), 'utf8'), /KeyX: onBoom/);
+  assert.match(readFileSync(new URL('../src/input.js', import.meta.url), 'utf8'), /boom: onBoom/); assert.match(readFileSync(new URL('../src/keymap.js', import.meta.url), 'utf8'), /\['boom', 'Blow up your car', \['KeyX'\]\]/);
   assert.match(js, /function selfDestruct\(\) \{\s*if \(mode !== 'drive' \|\| net \|\| paused\) return;/);
   assert.match(dj, /selfDestruct\(\) \{[\s\S]*?this\._wreck\(f, f\.health\.wrecked\)/);
 });

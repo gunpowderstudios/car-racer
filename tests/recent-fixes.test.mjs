@@ -212,8 +212,8 @@ test('assisted drift keeps throttle and acceleration', () => {
 
 
 test('Drift applies throttle on desktop mobile and gamepad', () => {
-  assert.match(inputFile, /key\('KeyW', 'ArrowUp'\) \|\| key\('ShiftLeft', 'ShiftRight'\) \|\| t\.gas \|\| t\.hand \|\| this\.pad\.hand \? 1 : 0/);
-  assert.match(inputFile, /handbrake: key\('ShiftLeft', 'ShiftRight'\) \|\| t\.hand \|\| this\.pad\.hand/);
+  assert.match(inputFile, /kk\('gas'\) \|\| kk\('drift'\) \|\| t\.gas \|\| t\.hand \|\| this\.pad\.hand \? 1 : 0/);
+  assert.match(inputFile, /handbrake: kk\('drift'\) \|\| t\.hand \|\| this\.pad\.hand/);
 });
 
 test('Drift deliberately initiates left or right powered slides', () => {
@@ -310,8 +310,9 @@ test('mobile menu orders vehicle preview, then the car grid, then race options, 
 
 test('keys: R resets the camera view, B is back on road, Backspace/Delete restart; gamepad has d-pad, reset view and connect notice', () => {
   const input = readFileSync(new URL('../src/input.js', import.meta.url), 'utf8');
-  assert.match(input, /KeyB: onReset/);
-  assert.match(input, /Backspace: onRestart, Delete: onRestart/);
+  const km = readFileSync(new URL('../src/keymap.js', import.meta.url), 'utf8');       // (the keys moved to the remappable key map)
+  assert.match(km, /\['reset', 'Back on the road', \['KeyB'\]\]/);
+  assert.match(km, /\['restart', 'Restart race', \['Backspace', 'Delete'\]\]/);
   assert.doesNotMatch(input, /KeyR: onReset/);
   assert.match(input, /buttons\[14\]/);
   assert.match(input, /edge\('view', 11/);
