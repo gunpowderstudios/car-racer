@@ -2,6 +2,11 @@
 
 This file records notable user-facing changes. New entries go at the top.
 
+## v17.811 — Quick Race picks one of the game's own tracks
+
+- Quick Race now chooses at random from the nine race tracks (Speedway Gonzales, Curly Wurly, The hills have highs, Bluebell Woods, The Twister, Big Dipper, Roll out the barrels, Sound Waves, Croydon Overpass) and shows its real name. No more generated tracks, so the name can be remembered. The pizza arena and Palace circuit have their own buttons and are not in the pick.
+- The made-up names from v17.809 are gone; the track name in the lap card stays.
+
 ## v17.810 — Other cars' engines are heard as they come near
 
 - The nearest three cars within 45 m each get a quiet engine voice: louder the closer they are, pitched by their own revs and the car's engine character, with a small pitch drop as one drives away. Silent when paused or the race is over; not used online.

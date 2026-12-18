@@ -473,10 +473,6 @@ function crumpleCourse(def) {
  *  corners, and a scatter of barrels. Fully random by default; pass a seed to reproduce one. Retries
  *  with a new seed (rare, checked against thousands of samples) if a layout would come out too tight or a jump
  *  too rough to clear cleanly. */
-/** A made-up name for a Quick Race track (so players can remember it): "Wobbly Hill Run", "Muddy Mile"... */
-const QR_A = ['Wobbly', 'Muddy', 'Bumpy', 'Dizzy', 'Rattling', 'Sunny', 'Windy', 'Cheeky', 'Rusty', 'Dusty', 'Soggy', 'Jolly', 'Breezy', 'Crooked', 'Daft', 'Merry', 'Speedy', 'Gravelly', 'Hairy', 'Lumpy'];
-const QR_B = ['Hill Run', 'Mile', 'Loop', 'Dash', 'Circuit', 'Scramble', 'Lane', 'Rally', 'Ramble', 'Gallop', 'Wiggle', 'Chase', 'Hop', 'Bend', 'Romp', 'Rumble'];
-export function quickRaceName(r = Math.random) { return `${QR_A[Math.floor(r() * QR_A.length)]} ${QR_B[Math.floor(r() * QR_B.length)]}`; }
 export function makeRandomTrack(seed = (Math.random() * 1e9) | 0) {
   for (let attempt = 0; attempt < 8; attempt++) {
     const def = buildRandomTrack(seed + attempt * 104729);
@@ -588,6 +584,8 @@ export function makeTemplate(key) {
 }
 
 export const TEMPLATE_KEYS = [...Object.keys(RAW), 'random'];
+/** The tracks Quick Race picks from: the game's own race tracks (not the pizza arena, and not the random one). */
+export const QUICK_RACE_KEYS = TEMPLATE_KEYS.filter((k) => k !== 'random' && k !== 'oval');
 export const EDITOR_TEMPLATE_KEYS = [...TEMPLATE_KEYS, 'crystalpalace', 'palacecircuit'];     // what the editor's template list offers: the race tracks plus the editor-only ones
 export const TEMPLATE_INFO = {
   getaway: 'Cops and robbers in a small town: rob the banks and get the cash to the safehouse - or catch the robbers and put it back. Two players, or one against the AI.',
