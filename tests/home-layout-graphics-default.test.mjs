@@ -4,11 +4,14 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 const read = (p) => readFileSync(new URL('../' + p, import.meta.url), 'utf8');
 
-test('Enhanced graphics are on unless the link says ?visual=0 (nothing else, no saved setting, turns them off)', () => {
+test('the Enhanced graphics are always on: no switch, no ?visual link flag, no saved setting, and every track gets the look', () => {
   const src = read('src/stage.js');
-  assert.match(src, /this\.realismEnabled = visualMode !== '0';/);
-  assert.ok(!/localStorage[^;]*(visual|realism|enhanced)/i.test(src), 'no stored setting may switch Enhanced off at start-up');
-  assert.match(src, /if \(this\.realismEnabled\) this\._realismLook\(track\);/);
+  assert.match(src, /this\.clearTrack\(\); this\._look\(track\);\n    this\._enhancedLook\(track\);/);
+  assert.ok(!/URLSearchParams|location\.search/.test(src), 'no link flag may switch the look');
+  assert.ok(!/localStorage/.test(src), 'no stored setting may switch the look');
+  assert.ok(!/graphics-look-toggle|_toggleTrial|_showTrialToggle|trialTrack|trialCandidate|realismEnabled|_realismLook/.test(src), 'the old Original/Enhanced switch is gone');
+  assert.ok(!/realismTrial/.test(read('src/carVisual.js')), 'every car is tagged for its blob shadow');
+  assert.match(read('src/carVisual.js'), /this\.root\.userData\.contactRest = restHeight;/);
 });
 
 test('home screen: the car preview and the chosen-track panel are limited by the window height as well as its width', () => {

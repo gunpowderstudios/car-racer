@@ -56,10 +56,6 @@ export class Stage {
   constructor(renderer, q = {}) {
     this.renderer = renderer;
     this.scene = new THREE.Scene();
-    // Enhanced is the default, Original can be selected without restarting a race.
-    const visualMode = new URLSearchParams(location.search).get('visual');
-    this.scene.userData.realismTrial = true; // tag all car roots so either look can be selected live
-    this.realismEnabled = visualMode !== '0';
     this.scene.fog = new THREE.Fog(FOG, 240, 2200);
     const aniso = Math.min(q.aniso ?? 8, renderer.capabilities.getMaxAnisotropy());
     this.aniso = aniso;
@@ -130,7 +126,7 @@ export class Stage {
   /** Follow the camera/car so the sky, ground and shadow box never run out. */
   update(focus, camPos) {
     this.signalView?.update();
-    if (this.trialTrack) this._contactShadows(camPos);
+    if (this.enhancedTrack) this._contactShadows(camPos);
     this.sun.position.copy(focus).add(this.sunOffset);
     this.sun.target.position.copy(focus);
     this.sky.position.copy(camPos);
@@ -204,9 +200,7 @@ export class Stage {
   }
 
   clearTrack() {
-    this.trialTrack = null;
-    this.trialCandidate = null; this.trialRoadMaterials = []; this.trialFacadeMaterials = [];
-    if (this.trialButton) this.trialButton.hidden = true;
+    this.enhancedTrack = null;
     if (this.contactMesh) { this.contactMesh.count = 0; this.contactMesh.visible = false; }
     this.fish = null; this.assaultView = null; this.weevalView = null; this.getawayView = null;
     if (!this.trackGroup) return;
@@ -220,9 +214,7 @@ export class Stage {
 
   setTrack(track) {
     this.clearTrack(); this._look(track);
-    this.trialCandidate = track;
-    this.trialRoadTint = track.def.dirt ? 0xeee3d6 : 0xd7d3ca;
-    if (this.realismEnabled) this._realismLook(track);
+    this._enhancedLook(track);
     this.groundLevel = -0.35;
     if (track.def.mode === 'lastStanding') return this._setArena(track);
     const geo = buildTrackGeometry(track);
@@ -242,9 +234,9 @@ export class Stage {
     };
     const dirty = !!track.def.dirt, roadMat = new THREE.MeshStandardMaterial({ map: dirty ? dirtRoadTexture(this.aniso || 8) : this.textures.road, roughness: 0.93, metalness: 0, side: THREE.DoubleSide });
     const vcMat = (rough = 0.9) => new THREE.MeshStandardMaterial({ vertexColors: true, roughness: rough, metalness: 0, side: THREE.DoubleSide });
-    this.trialRoadMaterials.push(roadMat); if (this.trialTrack) roadMat.color.set(this.trialRoadTint);
+    roadMat.color.set(dirty ? 0xeee3d6 : 0xd7d3ca);          // (a slightly warm grey road; dirt roads a little warmer)
     mesh(geo.road, roadMat);
-    if (geo.junction.index.length) { const jm = roadMat.clone(); this.trialRoadMaterials.push(jm); jm.polygonOffset = true; jm.polygonOffsetFactor = -2; jm.polygonOffsetUnits = -2; mesh(geo.junction, jm, { receive: false }); }          // the junction: the road's own surface over the crossing, so the painted lines of the two roads stop at its edge
+    if (geo.junction.index.length) { const jm = roadMat.clone(); jm.polygonOffset = true; jm.polygonOffsetFactor = -2; jm.polygonOffsetUnits = -2; mesh(geo.junction, jm, { receive: false }); }          // the junction: the road's own surface over the crossing, so the painted lines of the two roads stop at its edge
     if (geo.marks.index.length) { const mm = vcMat(0.9); mm.polygonOffset = true; mm.polygonOffsetFactor = -4; mm.polygonOffsetUnits = -4; mesh(geo.marks, mm); }       // the dashed give-way lines
     if (geo.signs.index.length) mesh(geo.signs, vcMat(0.6), { cast: true });
     if (!dirty) mesh(geo.kerb, vcMat(0.8));
@@ -365,16 +357,16 @@ export class Stage {
     if (track.def.weeval || hasStuntProps(track.def)) this.weevalView = new WeevalView(track, g);          // Weeval Knievel: the buses, the bullseye and the barrier
     this.buildingsGroup = null; this.circuitBlockers = null;
     if ((track.buildings && track.buildings.length) || track.ramps) g.add(this.buildingsGroup = buildBuildings(track));          // buildings and tunnels from the editor
-    // Existing facade materials: daylight windows should not glow like lamps.
-    if (this.buildingsGroup) this.buildingsGroup.traverse(o => {
-      if (!o.isMesh) return;
-      for (const m of Array.isArray(o.material) ? o.material : [o.material]) {
-        if (m?.emissiveMap && !this.trialFacadeMaterials.some(a => a.m === m)) {
-          this.trialFacadeMaterials.push({ m, intensity: m.emissiveIntensity, roughness: m.roughness });
-          if (this.trialTrack) { m.emissiveIntensity *= track.def.sky === 'day' && !track.def.getaway ? 0.24 : 0.7; m.roughness = 0.86; }
+    // Facade materials: daylight windows should not glow like lamps (a material shared by several meshes is dimmed once).
+    if (this.buildingsGroup) {
+      const dimmed = new Set(), k = track.def.sky === 'day' && !track.def.getaway ? 0.24 : 0.7;
+      this.buildingsGroup.traverse(o => {
+        if (!o.isMesh) return;
+        for (const m of Array.isArray(o.material) ? o.material : [o.material]) {
+          if (m?.emissiveMap && !dimmed.has(m)) { dimmed.add(m); m.emissiveIntensity *= k; m.roughness = 0.86; }
         }
-      }
-    });
+      });
+    }
     { const tr = buildTrees(track); if (tr) g.add(tr); }                                                      // trees from the editor's Tree tool
     { const tw = buildTowers(track); if (tw) g.add(tw); }                                                   // the transmitter tower in the distance
     this.signalView = buildSignals(track); if (this.signalView) g.add(this.signalView.group);               // traffic lights and crossings from the editor
@@ -382,49 +374,7 @@ export class Stage {
     if (track.def.assault) this.assaultView = new AssaultView(track, g);          // Apple Crumple: the hazards, signs and checkpoint gates
     this.scene.add(g);
     this.trackGroup = g;
-    if (this.trialCandidate) this._showTrialToggle();
     return geo;
-  }
-
-  _showTrialToggle() {
-    if (!this.trialButton) {
-      const b = document.createElement('button'); b.type = 'button'; b.id = 'graphics-look-toggle';
-      const css = document.createElement('style');
-      css.textContent = `
-        #graphics-look-toggle { display:none; position:fixed; top:max(10px,env(safe-area-inset-top)); right:106px; z-index:101; background:rgba(36,25,63,.9); color:#ffcc63; border:1px solid #ffb31f; border-radius:16px; width:84px; height:32px; padding:0 4px; font:bold 12px system-ui; cursor:pointer; white-space:nowrap; }
-        body.mode-drive #graphics-look-toggle:not([hidden]), body.mode-replay #graphics-look-toggle:not([hidden]) { display:block; }
-        #graphics-look-toggle[aria-pressed="false"] { color:#fff; border-color:rgba(255,255,255,.5); }
-        #graphics-look-toggle:hover, #graphics-look-toggle:focus-visible { border-color:#fff; }
-        body.mode-drive:has(#back-editor:not([hidden])) #graphics-look-toggle { right:250px; }
-        body.mode-replay #graphics-look-toggle { top:calc(123px + env(safe-area-inset-top)); right:60px; }
-        @media(max-width:760px),(pointer:coarse) { #graphics-look-toggle { right:100px; } }
-        @media(max-width:560px) { body.mode-replay #graphics-look-toggle { top:calc(93px + env(safe-area-inset-top)); right:54px; } }
-      `;
-      document.head.appendChild(css);
-      b.addEventListener('click', () => { this._toggleTrial(); b.blur(); });
-      document.body.appendChild(b); this.trialButton = b;
-    }
-    this.trialButton.hidden = false; this._trialLabel();
-  }
-  _trialLabel() {
-    const on = !!this.trialTrack;
-    this.trialButton.textContent = on ? 'Enhanced' : 'Original';
-    this.trialButton.title = on ? 'Switch graphics to Original' : 'Switch graphics to Enhanced';
-    this.trialButton.setAttribute('aria-label', this.trialButton.title);
-    this.trialButton.setAttribute('aria-pressed', String(on));
-  }
-  _toggleTrial() {
-    if (!this.trialCandidate) return;
-    const on = !this.trialTrack;
-    this.realismEnabled = on;
-    if (on) this._realismLook(this.trialCandidate);
-    else {
-      this.trialTrack = null; this._look(this.trialCandidate);
-      if (this.contactMesh) { this.contactMesh.count = 0; this.contactMesh.visible = false; }
-    }
-    for (const m of this.trialRoadMaterials) m.color.set(on ? this.trialRoadTint : 0xffffff);
-    for (const a of this.trialFacadeMaterials) { a.m.emissiveIntensity = on ? a.intensity * (this.trialCandidate.def.sky === 'day' && !this.trialCandidate.def.getaway ? 0.24 : 0.7) : a.intensity; a.m.roughness = on ? 0.86 : a.roughness; }
-    this._trialLabel();
   }
 
   /** Replay cameras: hide any building standing between the camera and the car it is watching (or round the camera), and show it again once it is clear. */
@@ -459,10 +409,10 @@ export class Stage {
     this.ground.material.color.set(0xffffff);
   }
 
-  // Shared lightweight graphics profile: preserve the original daytime/dusk identity,
-  // the same sun, shadow-map size, environment and quality tiers; one instanced shadow draw.
-  _realismLook(track) {
-    this.trialTrack = track;
+  // The graphics look every track uses: warm sunlight, softer sky and fog, reflections, a tinted ground, plus one instanced
+  // blob shadow under each car. It keeps the day/dusk identity, the same sun, shadow-map size and quality tiers, and costs one draw call.
+  _enhancedLook(track) {
+    this.enhancedTrack = track;
     const u = this.skyU;
     const d = track.def, day = d.sky === 'day' && !d.getaway, retro = !!d.getaway;
     if (day) {
@@ -515,7 +465,7 @@ export class Stage {
       const rest = root.userData.contactRest;
       if (!Number.isFinite(rest) || !root.visible || root.position.distanceToSquared(camera) > 150 * 150 || count === 24) continue;
       const p = root.position;
-      this.trialTrack.query(p.x, p.y, p.z, q, 0.6);
+      this.enhancedTrack.query(p.x, p.y, p.z, q, 0.6);
       if (q.idx < 0 || Math.abs(p.y - rest - q.y) > 0.85) continue; // do not stick blobs to airborne cars
       n.set(q.nx,q.ny,q.nz).normalize(); f.set(0,0,1).applyQuaternion(root.quaternion).addScaledVector(n,-f.dot(n));
       if (f.lengthSq() < 0.01) continue;
@@ -535,7 +485,6 @@ export class Stage {
     if (track.def.getaway) this.getawayView = new GetawayView(track, g);          // The Getaway: the town, its bags and the safehouse (no scenery in the streets)
     else g.add(this._scenery(track, geo, arena.userData.clear));
     this.scene.add(g); this.trackGroup = g;
-    if (this.trialCandidate) this._showTrialToggle();
     return geo;
   }
 

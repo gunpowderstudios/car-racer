@@ -220,7 +220,7 @@ export class CarVisual {
   constructor(scene, restHeight) {
     this.restHeight = restHeight;
     this.root = new THREE.Group();
-    if (scene.userData.realismTrial) this.root.userData.contactRest = restHeight;
+    this.root.userData.contactRest = restHeight;                           // (stage.js draws a blob shadow under every car that has this)
     this.holder = new THREE.Group();
     this.root.add(this.holder);
     scene.add(this.root);
