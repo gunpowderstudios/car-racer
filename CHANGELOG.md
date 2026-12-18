@@ -2,6 +2,11 @@
 
 This file records notable user-facing changes. New entries go at the top.
 
+## v17.800 — Home screen fits short laptop screens
+- The car preview on the home screen, and the track name and **Buckle up!** panel that appears when you pick a track, now size themselves to the window's height as well as its width. On a laptop-height screen the panel used to run down into the Gunpowder Studios credit in the corner and the right end of the button was hidden behind it. Checked in a headless browser at 1024x640, 1100x800, 1280x520, 1280x600, 1366x650, 1440x720, 1536x730 and 1920x940: nothing touches the credit at any of them. Phones and tablets keep their own stacked layout (unchanged). Not seen on Tim's real laptop.
+- Enhanced graphics (GPT's v17.798) are the default for every visitor on every screen: they start on unless the link has `?visual=0`, no saved setting turns them off, and a test now guards it. The Original/Enhanced button still switches live and the choice lasts until the page is reloaded. Checked by reading the code, not by watching a race.
+- The stylesheet link now carries the release number, so browsers fetch the new layout.
+
 ## v17.799 — The Morris Dancer and The Gold Top
 - Two new cars for the normal games (not the Palace circuit, which stays classic-racers-only): **The Morris Dancer** (1960s Morris Minor Traveller, green with the wooden frame) and **The Gold Top** (1960s electric milk float, with the crates). Both from Tim's Shrink files, wheels separate. The Furry Dice Special stays first in the car list and is still the car you start with.
 - The Morris Dancer: light and upright, gentle pace (about 68 mph flat out), a bit wobbly on the corners. The Gold Top: heavy, one fixed gear like a real float, quick off the mark (0-30 mph in about 4 s, quicker than the Austin) but a top speed of about 43 mph, and tall. I ran both on the headless physics: acceleration, top speed and the harsh-braking-in-a-corner test (they spin no more than the other small cars). Handling numbers are still estimates, never driven in a real race.

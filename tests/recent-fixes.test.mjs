@@ -482,9 +482,9 @@ test('the version files are never empty, and the home preview fits the whole veh
   assert.match(pv, /const fits = \(d\) =>/); assert.match(pv, /fitBox && Math\.abs\(camera\.aspect - fitAspect\)/);
 });
 
-test('the home page vehicle fills over half the screen width on a computer', () => {
+test('the home page vehicle fills over half the screen width on a computer (and shrinks to fit a short window, v17.800)', () => {
   const css = readFileSync(new URL('../css/style.css', import.meta.url), 'utf8');
-  assert.match(css, /@media \(min-width: 981px\) \{ #menu-vehicle-preview \{ width: clamp\(540px, 56vw, 1250px\)/);
+  assert.match(css, /@media \(min-width: 981px\) \{ #menu-vehicle-preview \{ width: clamp\(380px, min\(56vw, calc\(/);
 });
 
 test('multiplayer is on for touch screens, but The Getaway is not offered there, and the invite cover cannot hide a failure', async () => {

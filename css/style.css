@@ -140,7 +140,7 @@ body:not(.mode-menu) #menu { display: none; }
   aspect-ratio: 1.55 / 1;
 }
 #menu-vehicle-preview { top: clamp(190px, 28vh, 280px); }      /* the car sits below the TV and its tagline (the track preview keeps its place) */
-@media (min-width: 981px) { #menu-vehicle-preview { width: clamp(540px, 56vw, 1250px); top: clamp(120px, 18vh, 240px); } #menu-vehicle-preview .menu-vehicle-stage { aspect-ratio: 1.8 / 1; } }      /* on a computer the rotating vehicle fills over half the screen width, with depth room so no angle gets cut off */
+@media (min-width: 981px) { #menu-vehicle-preview { width: clamp(380px, min(56vw, calc((100vh - clamp(120px, 18vh, 240px) - 215px) * 1.8)), 1250px); top: clamp(120px, 18vh, 240px); } #menu-vehicle-preview .menu-vehicle-stage { aspect-ratio: 1.8 / 1; } }      /* on a computer the rotating vehicle fills over half the screen width, with depth room so no angle gets cut off */
 #menu-vehicle-canvas {
   display: block;
   width: 100%;
@@ -675,7 +675,7 @@ html.chat-quick-only .chat-row { display: none; }
 #menu-track-preview[hidden] { display: none; }
 /* choosing a track keeps your car turning on the right, smaller, with the track's name, description and Drive! button underneath it (pick another track to change; the car grid on the left changes the car) */
 @media (min-width: 981px) {
-  body.track-chosen { --cw: clamp(380px, 46vw, 1000px); }
+  body.track-chosen { --cw: clamp(320px, min(46vw, calc((100vh - 370px) * 1.9)), 1000px); }      /* (also limited by the window's height, so the car, the track name and Buckle up! always sit above the Gunpowder credit in the corner, even on a short laptop screen) */
   body.track-chosen #menu-vehicle-preview { width: var(--cw); top: 40px; right: clamp(22px, 3vw, 78px); }
   body.track-chosen #menu-vehicle-preview .menu-vehicle-stage { aspect-ratio: 1.9 / 1; }
   body.track-chosen #menu-vehicle-preview h2 { margin-top: 4px; font-size: clamp(22px, 2.2vw, 30px); }
