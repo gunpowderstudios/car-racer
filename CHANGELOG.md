@@ -2,6 +2,18 @@
 
 This file records notable user-facing changes. New entries go at the top.
 
+## v17.797 — Enhanced graphics on all tracks (Tim approved)
+- The lightweight realism profile from the Crystal Palace Triangle test is now the default for all tracks, including arenas, The Getaway, custom tracks and replay. Day tracks retain the approved warm sunlight, softer blue sky, neutral fill, more realistic reflections/grass, dimmed daylight windows and asphalt tint. Large daylight courses use a longer fog distance than the Triangle. Dusk tracks keep their warm horizon and original low sun direction; The Getaway keeps its raised sunlight. Dirt roads keep a more natural warm tint.
+- One 64×64 procedural contact-shadow texture and one instanced mesh (up to 24 visible cars) ground the cars without increasing the existing shadow-map resolution or adding post-processing. The existing Auto/Low/Medium/High quality system and adaptive resolution remain unchanged; contact shadows are independent of the dynamic-shadow setting.
+- `src/stage.js` owns the shared lighting/profile, original reset, and comparison UI. `src/carVisual.js` marks car roots for the contact-shadow system. The default URL needs no flag; `?visual=1` enables the optional on-screen A/B switch on any track, and `?visual=0` restores the original graphics. No normal-game comparison button. Keep these flags available for testing.
+- Tested JavaScript syntax and lighting-profile/original-reset logic for five representative configurations. Tim confirmed the previous Triangle A/B test worked well; the global rollout still needs real-browser visual/FPS checks (WebGL 2 unavailable in the cloud test browser). No physics, track layout, vehicle model or gameplay changes.
+
+## v17.796 — Visual comparison
+- Added instant Original/Enhanced switch to the opt-in Triangle test, without restarting a race. Tim approved the result.
+
+## v17.795 — Experimental Crystal Palace graphics
+- Added the opt-in rendering profile (warm sunlight, natural fill, muted colours, haze, lighter reflections, reduced daytime window glow and inexpensive instanced car contact shadows).
+
 ## v17.794
 - Replay now shows the rest of what the game shows, so it is the same show again: the scrap that flies off a blown barrel; skid marks and scorch marks, which now appear on the road at the moment they were laid (they used to be all there from the start); crash shards and glass from knocks; the fire and smoke of wrecks and the smouldering hulks left behind; smoke and flames from hurt cars; tyre smoke; boost flames from the exhausts; sparks from a car scraping a wall or running on a bare hub. The real marks and scrap are put back when the replay ends.
 - These effects are played from each car's recorded speed, damage, skid and boost, so they match the race in kind and place, not puff for puff (they are random in the game too). Spray from puddles is not in the replay yet. Not watched in a real replay.
