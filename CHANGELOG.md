@@ -2,6 +2,9 @@
 
 This file records notable user-facing changes. New entries go at the top.
 
+## v17.805 — Lighter French Cheese
+- The French Cheese model is Tim's new re-shrink: the body is 55,000 triangles instead of 104,000 and the whole car about 59,000 instead of 118,000, so it matches the other cars (about 60,000 each) instead of being twice as heavy. Same shape, same four separate wheels in the same places, same size on the road; the file is 1.10 MB instead of 1.59 MB. Menu picture redone from the new model. The picture tool can now take a `YAW=` angle (the French Cheese needs 1.2). Not driven or seen in a real race. (The tyre radius written in the new file is about 7% bigger than the old file's note, but the game does not read that number: the car's physics use their own wheel size.)
+
 ## v17.804 — Milk bottles rattle only when hit
 - Tim: too much. The milk float's bottles now rattle only when it hits something (a car or a wall, harder knock = louder), no longer on sudden turns or skids, and no longer on ground landings. Same clip, same limit of one rattle per 0.3 s.
 

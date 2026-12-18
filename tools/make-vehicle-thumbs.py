@@ -5,6 +5,7 @@ Make the little vehicle pictures for the menu gallery (cars/thumbs/<id>.webp).
 Run it again whenever a car is added or its model changes:
     python3 tools/make-vehicle-thumbs.py            # every car in src/vehicleChoice.js
     python3 tools/make-vehicle-thumbs.py mini bmw   # just these
+    YAW=1.2 python3 tools/make-vehicle-thumbs.py french-cheese   # another picture angle (the French Cheese needs 1.2 for its front three-quarter view)
 
 It starts a local web server, opens the game's own menu preview for each car, freezes it at a fixed
 three-quarter angle and saves the transparent 3D canvas as a small .webp. Needs: pip install playwright pillow
@@ -18,7 +19,7 @@ from PIL import Image
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PORT = 8123
 THREE_DIR = os.environ.get('THREE_DIR')
-YAW = 2.56                      # front three-quarter view (the menu preview's own default, -0.58, shows the rear)
+YAW = float(os.environ.get('YAW', 2.56))                      # front three-quarter view (the menu preview's own default, -0.58, shows the rear)
 SIZE = (320, 206)
 
 ids = re.findall(r"^\s*(?:\{\s*)?id: '([^']+)'", open(os.path.join(ROOT, 'src/vehicleChoice.js')).read(), re.M)
