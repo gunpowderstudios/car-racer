@@ -14,7 +14,7 @@ import { createReplayMode } from './replayMode.js';
 import { ReplayDof } from './replayDof.js';
 import { Life, LIFE } from './mplife.js';
 import { V3, lerp } from './math.js';
-import { makeTemplate, makeRandomTrack, QUICK_RACE_KEYS, TEMPLATE_KEYS, TEMPLATE_INFO } from './templates.js';
+import { makeTemplate, makeRandomTrack, QUICK_RACE_KEYS, MENU_TRACKS, TEMPLATE_KEYS, TEMPLATE_INFO } from './templates.js';
 import { Stage } from './stage.js';
 import { WheelFlyers } from './wheelDebris.js';
 import { setHoles } from './dents.js';
@@ -1995,9 +1995,9 @@ function renderMenu() {
     row(d.name, info, '', [['Choose', () => chooseTrack(d, info)]]).dataset.slug = slugOf(k);      // (the obstacle course is not editable)
   };
   if (track && hasPlayed) { const keep = ul; ul = document.createElement('ul'); ul.className = 'track-list'; box.appendChild(ul); row(`Resume ${def.name}`, 'Carry on where you left off', '', [['Resume', () => startDriving(null)]]).classList.add('resume-row'); ul = keep; }
-  group('Wacky Racing'); for (const k of ['speedway', 'barrels', 'technical', 'overpass', 'random']) addTemplate(k);
-  group('Stunt and Shunts'); for (const k of ['oval', 'hills', 'twister', 'bluebell', 'thin', 'stunt']) addTemplate(k);
-  group('Driving Tests (beta)'); addTemplate('apple'); addTemplate('soundwave'); addTemplate('crystalpalace'); addTemplate('palacecircuit');
+  { ul = document.createElement('ul'); ul.className = 'track-list'; box.appendChild(ul); }           // (one plain list, no headings: every track the game has, except the ones that stay under Driving Tests)
+  for (const k of MENU_TRACKS) addTemplate(k);
+  group('Driving Tests'); addTemplate('crystalpalace'); addTemplate('palacecircuit');
   { const d = makeTemplate('getaway'); row(d.name, TEMPLATE_INFO.getaway, '', [['Robber', () => startGetaway('robber')], ['Police', () => startGetaway('police')]]).dataset.slug = slugOf('getaway'); }
   if (Object.keys(userTracks()).length) group('My tracks');
   for (const [name, d] of Object.entries(userTracks())) {
@@ -2085,7 +2085,7 @@ function bindMenu() {
   });
   $('btn-new').onclick = () => { if (editor.def) { openEditor(editor.def, true); return; }      // (the track you were editing is still there after a trip to the menu: carry on with it, undo history and all)
     const d = makeTemplate('speedway'); d.name = 'My track'; openEditor(d); };
-  const quickDef = () => { const d = makeTemplate(QUICK_RACE_KEYS[Math.floor(Math.random() * QUICK_RACE_KEYS.length)]); d.quickRace = true; if (opts.mode !== 'race') opts.mode = 'jamboree'; return d; };
+  const quickDef = () => { const k = QUICK_RACE_KEYS[Math.floor(Math.random() * QUICK_RACE_KEYS.length)], d = k === 'random' ? makeRandomTrack() : makeTemplate(k); d.quickRace = true; if (opts.mode !== 'race') opts.mode = 'jamboree'; return d; };
   const weevalGo = (d) => { weevalRun = newRun(); startDriving(d); };                      // Weeval Knievel: the bus jump, from stage 1
   const palaceDef = () => { if (opts.mode !== 'jamboree') { opts.mode = 'jamboree'; store.set('cr.opts', opts); const md = $('opt-mode'); if (md) md.value = 'jamboree'; } return makeTemplate('palacecircuit'); };      // Racing at the Palace: the 1960s circuit, a classic racer, a field picked from the classic racers
   const demoDef = () => { const d = makeTemplate('oval'); d.demoDay = true; return d; };   // Demolition Day: always Deep Pan Pizza, Last One Standing

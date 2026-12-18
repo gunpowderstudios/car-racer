@@ -584,8 +584,9 @@ export function makeTemplate(key) {
 }
 
 export const TEMPLATE_KEYS = [...Object.keys(RAW), 'random'];
-/** The tracks Quick Race picks from: the game's own race tracks (not the pizza arena, and not the random one). */
-export const QUICK_RACE_KEYS = TEMPLATE_KEYS.filter((k) => k !== 'random' && k !== 'oval');
+/** The one track list on the menu (no headings), and what Quick Race picks from: all of these. The Crystal Palace Triangle and Circuit and The Getaway stay under Driving Tests, where people choose them. */
+export const MENU_TRACKS = ['speedway', 'barrels', 'technical', 'overpass', 'random', 'oval', 'hills', 'twister', 'bluebell', 'thin', 'stunt', 'apple', 'soundwave'];
+export const QUICK_RACE_KEYS = MENU_TRACKS;
 export const EDITOR_TEMPLATE_KEYS = [...TEMPLATE_KEYS, 'crystalpalace', 'palacecircuit'];     // what the editor's template list offers: the race tracks plus the editor-only ones
 export const TEMPLATE_INFO = {
   getaway: 'Cops and robbers in a small town: rob the banks and get the cash to the safehouse - or catch the robbers and put it back. Two players, or one against the AI.',

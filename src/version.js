@@ -3,5 +3,5 @@ import './bootstrap.js';
 // VERSION is edited by hand, every time a change lands - bump it and set NOTE to a short line describing
 // what changed, e.g. 'AI cars now line up on the grid'. NOTE isn't shown on screen any more (removed from
 // the menu), but keep filling it in anyway: it's a handy one-line changelog to glance back through.
-export const VERSION = '17.811';
-export const NOTE = 'Quick Race picks one of the game tracks at random';
+export const VERSION = '17.812';
+export const NOTE = 'One track list; Quick Race picks from all of it';

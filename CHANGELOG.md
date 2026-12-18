@@ -2,6 +2,12 @@
 
 This file records notable user-facing changes. New entries go at the top.
 
+## v17.812 — One track list; Quick Race picks from all of it
+
+- The track list has no more "Wacky Racing" or "Stunt and Shunts" headings: all those tracks, plus Apple Crumple and Sound Waves, are now one plain list.
+- "Driving Tests (beta)" is now just "Driving Tests" and holds the Crystal Palace Triangle, the Crystal Palace Circuit and The Getaway, which people have to choose themselves.
+- Quick Race picks at random from the whole plain list (13 tracks, including Got the hump, Deep Pan Pizza and Stunt Jump), never the Palace tracks or The Getaway.
+
 ## v17.811 — Quick Race picks one of the game's own tracks
 
 - Quick Race now chooses at random from the nine race tracks (Speedway Gonzales, Curly Wurly, The hills have highs, Bluebell Woods, The Twister, Big Dipper, Roll out the barrels, Sound Waves, Croydon Overpass) and shows its real name. No more generated tracks, so the name can be remembered. The pizza arena and Palace circuit have their own buttons and are not in the pick.
