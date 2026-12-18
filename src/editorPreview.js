@@ -126,7 +126,7 @@ export class EditorPreview {
     if (this._w !== w || this._h !== h) { this.renderer.setSize(w, h, false); this.camera.aspect = w / h; this.camera.updateProjectionMatrix(); this._w = w; this._h = h; }
     if (this.dirty && this.track) { this._build(); this.dirty = false; }
     if (!this.spin) { this._idle += dt; if (this._idle > 4) this.spin = true; }    // resume turning after a few seconds
-    if (this.spin) this.yaw += dt * 0.22;
+    if (this.spin) this.yaw += dt * 0.5;
     const d = this.radius * 2.05 * this.zoom;
     this.camera.position.set(
       this.center.x + Math.sin(this.yaw) * Math.cos(this.pitch) * d,

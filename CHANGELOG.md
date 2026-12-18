@@ -2,6 +2,13 @@
 
 This file records notable user-facing changes. New entries go at the top.
 
+## v17.809 — Quick Race tracks get a name, shown during the race
+
+- Every Quick Race used to say "Got the hump" above Buckle up!. Each one now gets a made-up name (e.g. "Muddy Mile", "Wobbly Hill Run"), shown on the home screen and at the top of the lap card during the race, so players can remember it.
+- Other tracks show their own name there too. The Oval and the course have no lap card, as before.
+- The track preview on the home screen now turns more than twice as fast (it resumes the same way after you drag it).
+- tests/quick-race-name.test.mjs.
+
 ## v17.808 — Enhanced graphics are permanent: the switch is gone
 - Tim likes the Enhanced graphics, so they are now simply the game's look: the **Original/Enhanced button is removed** from races and replays, along with the `?visual=0` / `?visual=1` link flags and all the code that only existed to swap between the two looks (the button and its styles, the saved copies of every road and window material, the live switch-back, the per-track "trial" bookkeeping). `src/stage.js` now applies the look to every track in one step (`_enhancedLook`), and every car is tagged for its blob shadow in `carVisual.js`. Nothing about the look itself changed: same sun, sky, fog, reflections, road tint, dimmed daytime windows and car shadows as v17.798, on every device as before (the phone/tablet graphics tiers and the automatic resolution control still work as they did).
 - One tiny behaviour fix on the way: a facade material shared by several buildings is dimmed once, by an explicit "already done" list, instead of relying on the old switch's bookkeeping.

@@ -14,7 +14,7 @@ import { createReplayMode } from './replayMode.js';
 import { ReplayDof } from './replayDof.js';
 import { Life, LIFE } from './mplife.js';
 import { V3, lerp } from './math.js';
-import { makeTemplate, makeRandomTrack, TEMPLATE_KEYS, TEMPLATE_INFO } from './templates.js';
+import { makeTemplate, makeRandomTrack, quickRaceName, TEMPLATE_KEYS, TEMPLATE_INFO } from './templates.js';
 import { Stage } from './stage.js';
 import { WheelFlyers } from './wheelDebris.js';
 import { setHoles } from './dents.js';
@@ -1842,6 +1842,7 @@ function startDriving(newDef) {
 }
 function beginDriving() {
   hasPlayed = true; setMode('drive'); last = performance.now();
+  { const tn = $('lap-track'); if (tn) tn.textContent = def?.name || ''; }                                  // the track's name sits in the lap card, to remember it
   if (!net) { const k = ownLinkKey(); if (k && k !== 'getaway') setTrackAddress(k); else setHash(k ? slugOf(k) : ''); $('share-btn').hidden = !k; }        // the address bar shows this game's own link, ready to copy and send (nothing for an edited or random track)
   if (assault) { assaultCountdown(); return; }
   if (weeval) { weevalAttempt('first'); return; }
@@ -2083,7 +2084,7 @@ function bindMenu() {
   });
   $('btn-new').onclick = () => { if (editor.def) { openEditor(editor.def, true); return; }      // (the track you were editing is still there after a trip to the menu: carry on with it, undo history and all)
     const d = makeTemplate('speedway'); d.name = 'My track'; openEditor(d); };
-  const quickDef = () => { const d = makeRandomTrack(); d.quickRace = true; if (opts.mode !== 'race') opts.mode = 'jamboree'; return d; };
+  const quickDef = () => { const d = makeRandomTrack(); d.name = quickRaceName(); d.quickRace = true; if (opts.mode !== 'race') opts.mode = 'jamboree'; return d; };
   const weevalGo = (d) => { weevalRun = newRun(); startDriving(d); };                      // Weeval Knievel: the bus jump, from stage 1
   const palaceDef = () => { if (opts.mode !== 'jamboree') { opts.mode = 'jamboree'; store.set('cr.opts', opts); const md = $('opt-mode'); if (md) md.value = 'jamboree'; } return makeTemplate('palacecircuit'); };      // Racing at the Palace: the 1960s circuit, a classic racer, a field picked from the classic racers
   const demoDef = () => { const d = makeTemplate('oval'); d.demoDay = true; return d; };   // Demolition Day: always Deep Pan Pizza, Last One Standing

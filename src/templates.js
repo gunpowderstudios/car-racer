@@ -473,6 +473,10 @@ function crumpleCourse(def) {
  *  corners, and a scatter of barrels. Fully random by default; pass a seed to reproduce one. Retries
  *  with a new seed (rare, checked against thousands of samples) if a layout would come out too tight or a jump
  *  too rough to clear cleanly. */
+/** A made-up name for a Quick Race track (so players can remember it): "Wobbly Hill Run", "Muddy Mile"... */
+const QR_A = ['Wobbly', 'Muddy', 'Bumpy', 'Dizzy', 'Rattling', 'Sunny', 'Windy', 'Cheeky', 'Rusty', 'Dusty', 'Soggy', 'Jolly', 'Breezy', 'Crooked', 'Daft', 'Merry', 'Speedy', 'Gravelly', 'Hairy', 'Lumpy'];
+const QR_B = ['Hill Run', 'Mile', 'Loop', 'Dash', 'Circuit', 'Scramble', 'Lane', 'Rally', 'Ramble', 'Gallop', 'Wiggle', 'Chase', 'Hop', 'Bend', 'Romp', 'Rumble'];
+export function quickRaceName(r = Math.random) { return `${QR_A[Math.floor(r() * QR_A.length)]} ${QR_B[Math.floor(r() * QR_B.length)]}`; }
 export function makeRandomTrack(seed = (Math.random() * 1e9) | 0) {
   for (let attempt = 0; attempt < 8; attempt++) {
     const def = buildRandomTrack(seed + attempt * 104729);
