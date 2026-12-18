@@ -22,7 +22,7 @@ export function describeBinding(b, standard) {
 }
 
 export class Input {
-  constructor({ onReset, onRestart, onPadConnect, onCamera, onMenu, onEditor, onDebug, onMusic, onMirror, onPause, onBoom, onReplay } = {}) {
+  constructor({ onReset, onRestart, onPadConnect, onCamera, onMenu, onEditor, onDebug, onMusic, onMirror, onPause, onBoom, onReplay, onRocket } = {}) {
     this.keys = new Set();
     this.touch = { left: false, right: false, gas: false, brake: false, hand: false, boost: false, horn: false };
     this.pad = { throttle: 0, brake: 0, steer: 0, hand: false, boost: false, horn: false };
@@ -32,7 +32,7 @@ export class Input {
     this.padInfo = { connected: false, id: '', standard: false, last: -1, down: [], axes: [] };      // what the Controller panel in the cog shows
     this.enabled = true;
     // R (reset camera view) lives in cameraOrbit.js; B puts the car back on the road; Backspace / Delete restart the race.
-    const map = { KeyB: onReset, Backspace: onRestart, Delete: onRestart, KeyC: onCamera, Escape: onMenu, KeyE: onEditor, F3: onDebug, KeyM: onMusic, KeyV: onMirror, KeyP: onPause, KeyX: onBoom, KeyT: onReplay };
+    const map = { KeyB: onReset, Backspace: onRestart, Delete: onRestart, KeyC: onCamera, Escape: onMenu, KeyE: onEditor, F3: onDebug, KeyM: onMusic, KeyV: onMirror, KeyP: onPause, KeyX: onBoom, KeyL: onRocket, KeyT: onReplay };
     addEventListener('keydown', (e) => {
       if (!this.enabled) return;
       if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space', 'ShiftLeft', 'ShiftRight'].includes(e.code)) e.preventDefault();

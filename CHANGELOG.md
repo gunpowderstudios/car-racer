@@ -2,6 +2,14 @@
 
 This file records notable user-facing changes. New entries go at the top.
 
+## v17.813 — Rockets: press L
+
+- L fires a rocket straight ahead from the nose of your car. Three a game (they come back when a race restarts). It flies about 220 m and blows up any vehicle it reaches, the same way as if that driver had pressed X. If nothing is in the way it bursts at the end of its range.
+- Your sound (sounds/missile-boom.mp3) plays on launch; the blast is the normal explosion, and the burst is recorded in the replay (the rocket's flight is not).
+- The lap card shows "Rockets: N (L)". Not available online, in The Getaway, Apple Crumple or Weeval Knievel.
+- R still resets the camera view.
+- tests/rocket.test.mjs.
+
 ## v17.812 — One track list; Quick Race picks from all of it
 
 - The track list has no more "Wacky Racing" or "Stunt and Shunts" headings: all those tracks, plus Apple Crumple and Sound Waves, are now one plain list.

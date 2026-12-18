@@ -14,6 +14,7 @@ import { createReplayMode } from './replayMode.js';
 import { ReplayDof } from './replayDof.js';
 import { Life, LIFE } from './mplife.js';
 import { V3, lerp } from './math.js';
+import { Missiles } from './missile.js';
 import { makeTemplate, makeRandomTrack, QUICK_RACE_KEYS, MENU_TRACKS, TEMPLATE_KEYS, TEMPLATE_INFO } from './templates.js';
 import { Stage } from './stage.js';
 import { WheelFlyers } from './wheelDebris.js';
@@ -266,6 +267,7 @@ const input = new Input({
   onCamera: () => mode === 'drive' && cameraKey(),
   onPause: () => togglePause(),
   onBoom: () => selfDestruct(),
+  onRocket: () => fireRocket(),
   onReplay: () => startReplay(),
   onMenu: () => (mode === 'drive' ? (testDrive && editor.def ? openEditor(editor.def, true) : showMenu()) : null),      // (a Test Drive from the editor: Esc goes back to the editor, not the home screen)
   onEditor: () => mode === 'drive' && (testDrive && editor.def ? openEditor(editor.def, true) : openEditor(def)),
@@ -1014,6 +1016,7 @@ function busCars(d) {
   return (d.props || []).filter((p) => p.type === 'bus').map((p) => ({ type: 'vehicle', x: p.x, z: p.z, y: p.y + (p.up || 0), exactY: (p.up || 0) > 0.5 ? p.y + p.up + 0.05 : undefined, mode: 'static', car: 'bus', yaw: (p.rot || 0) * Math.PI / 180 }));
 }
 function derbyStart() {
+  rocketsReset();
   // AI rivals run independently on each browser, so keep multiplayer human-only.
   // Rival count and Destruction are separate: 0 rivals is pure lap-time mode; with Destruction
   // off the same AI cars simply race and recover instead of taking damage.
@@ -1596,6 +1599,7 @@ function frame(now) {
     }
     if (getaway) getawayFrame(); else hud.drawMap(car, derby.enabled ? mapDots : null);
     sound.update(car, paused ? 0 : throttleNow, !paused && !derby.over && !car.engineOff);
+    rocketFrame(dt);
     if (!net) sound.rivalEngines(derby.fighters.filter((f) => !f.isPlayer && !f.gone && !f.wrecked && f.car).map((f, i) => ({ key: f.car, id: f.vehicleId, x: f.car.pos.x, z: f.car.pos.z, rpm: f.car.rpm })), car.pos.x, car.pos.z, paused || derby.over ? 0 : 1, dt);          // (the nearest few rivals are heard as they come close)
     if (!$('debug').hidden) debugText();
     if (net) {
@@ -1651,6 +1655,38 @@ function setPaused(v) {
 }
 $('pause-card').addEventListener('click', () => setPaused(false));   // (on a phone: tap the card to carry on)
 /** X: stuck? Blow your car up. With rivals it is a proper wreck (the race puts you back on the road); alone, a fireball and then back on the road. */
+// ------------------------------------------------------------ rockets (L): three a game, straight ahead, blows up any vehicle it hits (as though that driver had pressed X)
+const missiles = new Missiles();
+const rocketGeo = new THREE.CylinderGeometry(0.11, 0.11, 1.5, 8), rocketMat = new THREE.MeshStandardMaterial({ color: 0xd8d8d8, emissive: 0x552200, roughness: 0.5, metalness: 0.4 });
+const rocketNoseGeo = new THREE.ConeGeometry(0.11, 0.4, 8), rocketNoseMat = new THREE.MeshStandardMaterial({ color: 0xcc2222, roughness: 0.5 });
+const rocketUp = new THREE.Vector3(0, 1, 0), rocketDir = new THREE.Vector3();
+const rocketsAllowed = () => mode === 'drive' && !net && !getaway && !assault && !weeval && !paused && !derby.over && !(derby.enabled && derby.player?.wrecked);
+function rocketHud() { const el = $('lap-rockets'); if (!el) return; const on = !net && !getaway && !assault && !weeval; el.hidden = !on; el.textContent = `Rockets: ${missiles.ammo}  (L)`; }
+function rocketsReset() { for (const s of missiles.shots) if (s.mesh) stage.scene.remove(s.mesh); missiles.reset(); rocketHud(); }
+function fireRocket() {
+  if (!rocketsAllowed()) return;
+  if (missiles.ammo <= 0) { hud.banner('No rockets left!', 900); return; }
+  const f = new THREE.Vector3(car.az.x, car.az.y, car.az.z).normalize();
+  if (!missiles.fire({ x: car.pos.x, y: car.pos.y, z: car.pos.z }, f)) return;
+  const g = new THREE.Group(), body = new THREE.Mesh(rocketGeo, rocketMat), nose = new THREE.Mesh(rocketNoseGeo, rocketNoseMat); nose.position.y = 0.95; g.add(body, nose);
+  stage.scene.add(g); missiles.shots[missiles.shots.length - 1].mesh = g; sound.rocket(0); rocketHud(); hud.banner(`Rocket away! ${missiles.ammo} left`, 800);
+}
+function rocketFrame(dt) {
+  if (!missiles.shots.length) return;
+  const targets = derby.fighters.filter((f) => !f.isPlayer && !f.gone && !f.wrecked && f.car).map((f) => ({ key: f, x: f.car.pos.x, y: f.car.pos.y + 0.6, z: f.car.pos.z }));
+  const done = missiles.update(paused ? 0 : dt, targets);
+  for (const s of missiles.shots) {
+    const g = s.mesh; if (!g) continue;
+    g.position.set(s.x, s.y, s.z); g.quaternion.setFromUnitVectors(rocketUp, rocketDir.set(s.dx, s.dy, s.dz));
+    particles.flame(s.x - s.dx * 1.1, s.y - s.dy * 1.1, s.z - s.dz * 1.1, 0, 0, 0); particles.puff(s.x - s.dx * 1.6, s.y - s.dy * 1.6, s.z - s.dz * 1.6, 0, 0, 1.1);
+  }
+  for (const d of done) {
+    if (d.shot.mesh) stage.scene.remove(d.shot.mesh);
+    particles.blast(d.x, d.y, d.z, d.hit ? 2 : 1); sound.explode(0); replayRec.event(simTime, { type: 'prop', kind: 'blast', x: d.x, y: d.y, z: d.z });
+    if (d.hit) { derby.blowUp(d.hit.key); chase.impact(6); }
+  }
+}
+
 function selfDestruct() {
   if (mode !== 'drive' || net || paused) return;
   if (derby.enabled && derby.selfDestruct()) return;

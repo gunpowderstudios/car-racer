@@ -34,7 +34,7 @@ export class Sound {
     // (a url can be a list: the first one this browser can decode wins - older Safari cannot play Ogg, so the engine loop also comes as an MP3)
     const load = async (name, url) => { for (const u of [].concat(url)) { try { const r = await fetch(u); this.buf[name] = await c.decodeAudioData(await r.arrayBuffer()); return; } catch { /* try the next, or go without */ } } };
     await Promise.all([
-      load('engine', ['sounds/engine-loop-loud.ogg', 'sounds/engine-loop-loud.mp3']), load('electric', ['sounds/electric-loop.ogg', 'sounds/electric-loop.mp3']), load('milkBottles', 'sounds/milk-bottles.mp3'), load('screech', 'sounds/tyre-screech.mp3'),
+      load('engine', ['sounds/engine-loop-loud.ogg', 'sounds/engine-loop-loud.mp3']), load('electric', ['sounds/electric-loop.ogg', 'sounds/electric-loop.mp3']), load('milkBottles', 'sounds/milk-bottles.mp3'), load('missileBoom', 'sounds/missile-boom.mp3'), load('screech', 'sounds/tyre-screech.mp3'),
       load('crash', 'sounds/crash.mp3'), load('shunt', 'sounds/shunt.mp3'), load('scrape', 'sounds/scrape.mp3'),
       load('explosion', 'sounds/explosion.mp3'), load('busBell', 'sounds/bus-bell.mp3'), load('policeSiren', 'sounds/police-siren.mp3'), load('barrel', 'sounds/barrel.mp3'),
       load('engineStart', 'sounds/engine-start.mp3'),
@@ -348,6 +348,8 @@ export class Sound {
   /** A named sound effect from the loaded files (Apple Crumple's hammer / crusher / flame / fireworks), `dist` metres away. */
   cue(name, gain = 1, dist = 0) { this._shot(name, gain, 1, dist); }
   /** A barrel going off. */
+  /** The rocket going off (launch and boom in one recording). */
+  rocket(dist = 0) { this._shot('missileBoom', 1, 1, dist); }
   explode(dist = 0) { this._shot('explosion', 1, 0.92 + Math.random() * 0.16, dist); }
   /** A drum being knocked about: a clang whose loudness follows how hard it was hit. */
   clang(speed, dist = 0) { this._shot('barrel', Math.min(1, 0.55 + speed / 12), 0.85 + Math.random() * 0.4, dist, 0.6); }
