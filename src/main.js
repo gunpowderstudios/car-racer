@@ -1596,6 +1596,7 @@ function frame(now) {
     }
     if (getaway) getawayFrame(); else hud.drawMap(car, derby.enabled ? mapDots : null);
     sound.update(car, paused ? 0 : throttleNow, !paused && !derby.over && !car.engineOff);
+    if (!net) sound.rivalEngines(derby.fighters.filter((f) => !f.isPlayer && !f.gone && !f.wrecked && f.car).map((f, i) => ({ key: f.car, id: f.vehicleId, x: f.car.pos.x, z: f.car.pos.z, rpm: f.car.rpm })), car.pos.x, car.pos.z, paused || derby.over ? 0 : 1, dt);          // (the nearest few rivals are heard as they come close)
     if (!$('debug').hidden) debugText();
     if (net) {
       if (life.respawnDue(simTime)) { respawn(); mpClearDents(); hud.banner('Respawned - back in the race!', 1600); }   // same lap, on the road, protected for a moment

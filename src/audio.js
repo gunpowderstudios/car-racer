@@ -6,6 +6,7 @@ export const MUSIC_BASE = 0.17;
 export const TRACK_GAIN = { lounge: 0.89, fairground: 0.63, rock: 1, editing: 0.83, custom: 1 };
 export const musicGain = (name) => MUSIC_BASE * (TRACK_GAIN[name] ?? 1);
 export const TRACKS = ['lounge', 'fairground', 'rock', 'editing', 'custom'];       // built-ins plus one user-supplied track kept in IndexedDB
+const RIVAL_VOICES = 3, RIVAL_RANGE = 45;                                             // (how many other cars are heard at once, and how near they must be, in metres)
 export class Sound {
   constructor() {
     this.ctx = null; this.ready = false;
@@ -242,6 +243,29 @@ export class Sound {
   }
 
   /** `level` (0..1) and `pitch` (1 = normal) let a replay hear a car from the camera: quieter far off, and shifted as it passes. */
+  /** Other cars' engines as they come near: the nearest few (RIVAL_VOICES) each get a quiet copy of the engine loop, louder the closer they are, pitched by their own revs,
+   *  with a little pass-by drop in pitch as one goes away. `cars` = [{key, id, x, z, rpm}]; (lx, lz) = where you are; `on` = 0 mutes them (paused, over). */
+  rivalEngines(cars, lx, lz, on = 1, dt = 0.016) {
+    if (!this.ready || !this.ctx || !this.buf.engine) return;
+    const t = this.ctx.currentTime, V = this._rv || (this._rv = []);
+    const near = [];
+    for (const c of cars) { const d = Math.hypot(c.x - lx, c.z - lz); if (d < RIVAL_RANGE) near.push({ c, d }); }
+    near.sort((a, b) => a.d - b.d); near.length = Math.min(near.length, RIVAL_VOICES);
+    const used = new Set();
+    for (const n of near) {                                                             // keep a car on the voice it already has, else give it a free one
+      let v = V.find((q) => q.key === n.c.key);
+      if (!v) { v = V.find((q) => q.key === null) || (V.length < RIVAL_VOICES ? (V.push({ e: this._loop('engine', this.sfx, 0), key: null, d: n.d }), V[V.length - 1]) : null); if (!v || !v.e) continue; v.key = n.c.key; v.d = n.d; }
+      used.add(v);
+      const ch = ENGINE_CHAR[n.c.id] || { pitch: 1, gain: 1 };
+      const close = Math.max(0, 1 - n.d / RIVAL_RANGE), rpm = Math.max(900, n.c.rpm || 900);
+      const closing = dt > 0 ? (n.d - v.d) / dt : 0; v.d = n.d;                           // + = moving away
+      const dopp = 1 - Math.max(-1, Math.min(1, closing / 60)) * 0.12;                   // (exaggerated a little, so a pass-by is heard)
+      v.e.src.playbackRate.setTargetAtTime((0.45 + (rpm / 7000) * 1.55) * (ch.pitch || 1) * dopp, t, 0.06);
+      v.e.gain.gain.setTargetAtTime(on * 0.42 * close * close * (0.35 + 0.65 * Math.min(1, rpm / 6000)) * (ch.gain || 1), t, 0.08);
+    }
+    for (const v of V) if (!used.has(v)) { v.key = null; v.e?.gain.gain.setTargetAtTime(0, t, 0.08); }
+  }
+
   update(car, throttle, active, level = 1, pitch = 1) {
     if (!this.ready) return;
     const t = this.ctx.currentTime, on = active ? level : 0;

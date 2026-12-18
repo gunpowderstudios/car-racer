@@ -2,6 +2,11 @@
 
 This file records notable user-facing changes. New entries go at the top.
 
+## v17.810 — Other cars' engines are heard as they come near
+
+- The nearest three cars within 45 m each get a quiet engine voice: louder the closer they are, pitched by their own revs and the car's engine character, with a small pitch drop as one drives away. Silent when paused or the race is over; not used online.
+- tests/rival-engines.test.mjs.
+
 ## v17.809 — Quick Race tracks get a name, shown during the race
 
 - Every Quick Race used to say "Got the hump" above Buckle up!. Each one now gets a made-up name (e.g. "Muddy Mile", "Wobbly Hill Run"), shown on the home screen and at the top of the lap card during the race, so players can remember it.
