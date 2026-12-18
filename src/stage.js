@@ -203,6 +203,8 @@ export class Stage {
 
   clearTrack() {
     this.trialTrack = null;
+    this.trialCandidate = null; this.trialRoadMaterials = []; this.trialFacadeMaterials = [];
+    if (this.trialButton) this.trialButton.hidden = true;
     if (this.contactMesh) { this.contactMesh.count = 0; this.contactMesh.visible = false; }
     this.fish = null; this.assaultView = null; this.weevalView = null; this.getawayView = null;
     if (!this.trackGroup) return;
@@ -216,7 +218,10 @@ export class Stage {
 
   setTrack(track) {
     this.clearTrack(); this._look(track);
-    if (this.scene.userData.realismTrial && track.def.scenery === 'crystalpalace') this._realismLook(track);
+    if (this.scene.userData.realismTrial && track.def.scenery === 'crystalpalace') {
+      this.trialCandidate = track;
+      this._realismLook(track);
+    }
     this.groundLevel = -0.35;
     if (track.def.mode === 'lastStanding') return this._setArena(track);
     const geo = buildTrackGeometry(track);
@@ -236,9 +241,9 @@ export class Stage {
     };
     const dirty = !!track.def.dirt, roadMat = new THREE.MeshStandardMaterial({ map: dirty ? dirtRoadTexture(this.aniso || 8) : this.textures.road, roughness: 0.93, metalness: 0, side: THREE.DoubleSide });
     const vcMat = (rough = 0.9) => new THREE.MeshStandardMaterial({ vertexColors: true, roughness: rough, metalness: 0, side: THREE.DoubleSide });
-    if (this.trialTrack) roadMat.color.set(0xd7d3ca);
+    if (this.trialTrack) { this.trialRoadMaterials.push(roadMat); roadMat.color.set(0xd7d3ca); }
     mesh(geo.road, roadMat);
-    if (geo.junction.index.length) { const jm = roadMat.clone(); jm.polygonOffset = true; jm.polygonOffsetFactor = -2; jm.polygonOffsetUnits = -2; mesh(geo.junction, jm, { receive: false }); }          // the junction: the road's own surface over the crossing, so the painted lines of the two roads stop at its edge
+    if (geo.junction.index.length) { const jm = roadMat.clone(); if (this.trialTrack) this.trialRoadMaterials.push(jm); jm.polygonOffset = true; jm.polygonOffsetFactor = -2; jm.polygonOffsetUnits = -2; mesh(geo.junction, jm, { receive: false }); }          // the junction: the road's own surface over the crossing, so the painted lines of the two roads stop at its edge
     if (geo.marks.index.length) { const mm = vcMat(0.9); mm.polygonOffset = true; mm.polygonOffsetFactor = -4; mm.polygonOffsetUnits = -4; mesh(geo.marks, mm); }       // the dashed give-way lines
     if (geo.signs.index.length) mesh(geo.signs, vcMat(0.6), { cast: true });
     if (!dirty) mesh(geo.kerb, vcMat(0.8));
@@ -363,7 +368,10 @@ export class Stage {
     if (this.trialTrack && this.buildingsGroup) this.buildingsGroup.traverse(o => {
       if (!o.isMesh) return;
       for (const m of Array.isArray(o.material) ? o.material : [o.material]) {
-        if (m?.emissiveMap) { m.emissiveIntensity *= 0.32; m.roughness = 0.86; }
+        if (m?.emissiveMap && !this.trialFacadeMaterials.some(a => a.m === m)) {
+          this.trialFacadeMaterials.push({ m, intensity: m.emissiveIntensity, roughness: m.roughness });
+          m.emissiveIntensity *= 0.24; m.roughness = 0.86;
+        }
       }
     });
     { const tr = buildTrees(track); if (tr) g.add(tr); }                                                      // trees from the editor's Tree tool
@@ -373,7 +381,35 @@ export class Stage {
     if (track.def.assault) this.assaultView = new AssaultView(track, g);          // Apple Crumple: the hazards, signs and checkpoint gates
     this.scene.add(g);
     this.trackGroup = g;
+    if (this.trialCandidate) this._showTrialToggle();
     return geo;
+  }
+
+  _showTrialToggle() {
+    if (!this.trialButton) {
+      const b = document.createElement('button'); b.type = 'button';
+      Object.assign(b.style, { position: 'fixed', top: '10px', left: '50%', transform: 'translateX(-50%)', zIndex: '9999', background: '#24193f', color: '#ffcc63', border: '1px solid #ffb31f', borderRadius: '6px', padding: '8px 12px', font: 'bold 13px system-ui', cursor: 'pointer' });
+      b.addEventListener('click', () => this._toggleTrial());
+      document.body.appendChild(b); this.trialButton = b;
+    }
+    this.trialButton.hidden = false; this._trialLabel();
+  }
+  _trialLabel() {
+    const on = !!this.trialTrack;
+    this.trialButton.textContent = on ? 'GRAPHICS TEST: Enhanced • switch to Original' : 'GRAPHICS TEST: Original • switch to Enhanced';
+    this.trialButton.setAttribute('aria-pressed', String(on));
+  }
+  _toggleTrial() {
+    if (!this.trialCandidate) return;
+    const on = !this.trialTrack;
+    if (on) this._realismLook(this.trialCandidate);
+    else {
+      this.trialTrack = null; this._look(this.trialCandidate);
+      if (this.contactMesh) { this.contactMesh.count = 0; this.contactMesh.visible = false; }
+    }
+    for (const m of this.trialRoadMaterials) m.color.set(on ? 0xd7d3ca : 0xffffff);
+    for (const a of this.trialFacadeMaterials) { a.m.emissiveIntensity = on ? a.intensity * 0.24 : a.intensity; a.m.roughness = on ? 0.86 : a.roughness; }
+    this._trialLabel();
   }
 
   /** Replay cameras: hide any building standing between the camera and the car it is watching (or round the camera), and show it again once it is clear. */
@@ -415,12 +451,12 @@ export class Stage {
   _realismLook(track) {
     this.trialTrack = track;
     const u = this.skyU;
-    this.sunOffset.set(-150, 105, -90); u.sunDir.value.copy(this.sunOffset).normalize();
+    this.sunOffset.set(-170, 105, -90); u.sunDir.value.copy(this.sunOffset).normalize();
     u.top.value.set(0x729bc7); u.mid.value.set(0xb2cee0); u.low.value.set(0xe2e0d2);
     u.glow.value.set(0xffe5bb); u.glowK.value = 0.28;
     this.scene.fog.color.set(0xc5cdd1); this.scene.fog.near = 110; this.scene.fog.far = 1150;
-    this.sun.color.set(0xffe1b5); this.sun.intensity = 3.2;
-    this.hemi.color.set(0xd2dce8); this.hemi.groundColor.set(0x958878); this.hemi.intensity = 0.95;
+    this.sun.color.set(0xffd4a0); this.sun.intensity = 3.7;
+    this.hemi.color.set(0xd2dce8); this.hemi.groundColor.set(0x958878); this.hemi.intensity = 0.8;
     this.scene.environmentIntensity = 0.52;
     this.sun.shadow.normalBias = 0.18;
     this.ground.material.color.set(0xccc9b2);
