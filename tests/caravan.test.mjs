@@ -81,7 +81,7 @@ test('the Tow a caravan option is on the home screen, saved, for every car but t
   assert.match(html, /id="opt-caravan" type="checkbox"/);
   assert.match(main, /TOW_CARS\.includes\(selectedVehicle\(\)\.id\) && !caravanView\.failed/);
   assert.match(main, /van: car\.tow \? mpVanState\(car\.tow\) : null/);      // the others are told where it is
-  assert.deepEqual(Object.keys(HITCH).sort(), ['bmw', 'car', 'escort', 'french-cheese', 'mini', 'mobility-car', 'panda', 'saab', 'tuk-tuk', 'v8-pilot', 'volvo']);   // everything but the bus, campervan and motor home
+  assert.deepEqual(Object.keys(HITCH).sort(), ['bmw', 'car', 'escort', 'french-cheese', 'mini', 'mobility-car', 'morris-traveller', 'panda', 'saab', 'tuk-tuk', 'v8-pilot', 'volvo']);   // everything but the bus, campervan and motor home
 });
 
 test('a car and caravan left alone at the start line stay put (no creeping, swinging or dragging the car)', () => {

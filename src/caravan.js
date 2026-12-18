@@ -44,6 +44,7 @@ export const HITCH = {
   'french-cheese': { x: 0, y: -0.02, z: -2.02 },
   panda: { x: 0, y: -0.02, z: -1.87 },
   'mobility-car': { x: 0, y: -0.02, z: -1.55 },
+  'morris-traveller': { x: 0, y: -0.02, z: -1.98 },      // The Morris Dancer (3.75 m long: half the length plus 0.1 m)
   'tuk-tuk': { x: 0, y: -0.02, z: -1.5 },
 };
 

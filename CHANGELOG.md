@@ -2,6 +2,9 @@
 
 This file records notable user-facing changes. New entries go at the top.
 
+## v17.802 — The Morris Dancer tows the caravan
+- The Morris Dancer can now tow the Hastings 2000 caravan like the other family cars: the caravan card in the gallery lights up when it is picked, the hitch sits just behind its rear bumper, and rivals of that kind tow one in the races that give them one. The weave test (a caravan must not roll the car over) now includes it and passes. Not driven in a real race.
+
 ## v17.801 — The Gold Top sounds electric
 - The milk float now has an electric motor sound from Tim's recording instead of the petrol engine: a low hum when it is stopped that rises to a high whine as it speeds up, and louder with the throttle. A steady 6-second stretch of the recording was cut out and looped with the join blended so it does not click (the file is 55 KB as Ogg, 73 KB as MP3 for older Safari). Every other car keeps its engine sound.
 - Choosing the milk float swaps the engine loop at the start of a race; if the file ever fails to load it falls back to the normal engine. Heard in a replay only when you were driving the milk float (a milk float rival does not have its own engine voice in a replay, like any other rival).

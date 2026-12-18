@@ -32,7 +32,7 @@ test('a drift never rolls the car, whatever the car', () => {
 });
 
 test('a caravan does not roll the car over in a weave (it used to far more than the car alone)', () => {
-  for (const id of ['escort', 'car', 'mini']) {
+  for (const id of ['escort', 'car', 'mini', 'morris-traveller']) {
     const up = run(id, true, 22, 'weave');
     assert.ok(up > 0.8, `${id} towing leaned over to ${up.toFixed(2)}`);
   }
