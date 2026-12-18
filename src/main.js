@@ -1831,6 +1831,7 @@ function pollWait(now) {
 function startDriving(newDef) {
   sound.init(); pickStartCamera();
   if (newDef && newDef.scenery === 'palacecircuit' && !net && !selectedVehicle().classic) pickVehicle('mini-cooper');      // however the circuit is reached (menu, address, replay), only a classic racer drives it
+  sound.setEngineKind(selectedVehicle().id);                              // (The Gold Top, the milk float, whines like an electric motor; init() above is still loading its sounds, so this is in time)
   car.mpEqual = true;                                                     // (all vehicles share one speed now)
   if (pendingStart) return;
   if (newDef) loadTrack(newDef);

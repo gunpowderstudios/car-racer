@@ -15,6 +15,7 @@ export class Sound {
     this.musicVol = +(localStorage.getItem('cr.musicvol') ?? 0.5);                  // (in-game music at 50% unless the player changes it; the menu has its own volume)
     this.track = TRACKS.includes(localStorage.getItem('cr.musictrack')) ? localStorage.getItem('cr.musictrack') : 'lounge';
     this.buf = {};
+    this.engineKind = 'petrol';                                                       // 'electric' = the milk float's whine (set by setEngineKind before a drive)
   }
 
   async init() {
@@ -30,20 +31,38 @@ export class Sound {
     // (a url can be a list: the first one this browser can decode wins - older Safari cannot play Ogg, so the engine loop also comes as an MP3)
     const load = async (name, url) => { for (const u of [].concat(url)) { try { const r = await fetch(u); this.buf[name] = await c.decodeAudioData(await r.arrayBuffer()); return; } catch { /* try the next, or go without */ } } };
     await Promise.all([
-      load('engine', ['sounds/engine-loop-loud.ogg', 'sounds/engine-loop-loud.mp3']), load('screech', 'sounds/tyre-screech.mp3'),
+      load('engine', ['sounds/engine-loop-loud.ogg', 'sounds/engine-loop-loud.mp3']), load('electric', ['sounds/electric-loop.ogg', 'sounds/electric-loop.mp3']), load('screech', 'sounds/tyre-screech.mp3'),
       load('crash', 'sounds/crash.mp3'), load('shunt', 'sounds/shunt.mp3'), load('scrape', 'sounds/scrape.mp3'),
       load('explosion', 'sounds/explosion.mp3'), load('busBell', 'sounds/bus-bell.mp3'), load('policeSiren', 'sounds/police-siren.mp3'), load('barrel', 'sounds/barrel.mp3'),
       load('engineStart', 'sounds/engine-start.mp3'),
       load('crusher', 'sounds/crusher.mp3'), load('flame', 'sounds/flame.mp3'), load('hammer', 'sounds/hammer.mp3'), load('fireworks', 'sounds/fireworks.mp3'), load('boulder', 'sounds/boulder.mp3'),      // (Apple Crumple's hazards and the finish; the game just goes without if a file is missing)
     ]);
     await this._loadMusicBuffer(this.track);
-    this.engine = this._loop('engine', this.sfx, 0);
+    this.engine = this._engineLoop();
     this.screech = this._loop('screech', this.sfx, 0);
     this.scrape = this._loop('scrape', this.sfx, 0);
     if (!this.engine) this._synth();
     this._boostRush();
     if (this.buf.music) this.musicLoop = this._loop('music', this.music, 1, false);
     this.ready = true;
+  }
+
+  /** The engine loop for the current kind: The Gold Top (milk float) hums and whines like an electric motor instead of growling. Falls back to the petrol loop if its file is missing. */
+  _engineLoop() {
+    const e = this.engineKind === 'electric' && this.buf.electric ? this._loop('electric', this.sfx, 0) : this._loop('engine', this.sfx, 0);
+    if (e && this.engineKind === 'electric' && this.buf.electric) e.electric = true;
+    return e;
+  }
+  /** Call with the player's vehicle id before a drive; the loop is swapped at once if the sound system is already running. */
+  setEngineKind(vehicleId) {
+    const kind = vehicleId === 'milk-float' ? 'electric' : 'petrol';
+    if (kind === this.engineKind) return;
+    this.engineKind = kind;
+    if (!this.ready || !this.ctx) return;
+    const old = this.engine;
+    if (old && !old.synth) { try { old.src.stop(); } catch { /* already stopped */ } try { old.gain.disconnect(); } catch { /* ignore */ } }
+    this.engine = this._engineLoop();
+    if (!this.engine) this._synth();
   }
 
   /** The music file for the chosen track (the loading screen plays it before the sound system exists). */
@@ -213,8 +232,15 @@ export class Sound {
         e.synth[0].frequency.setTargetAtTime(f, t, 0.03); e.synth[1].frequency.setTargetAtTime(f * 0.5, t, 0.03);
         e.synth[2].frequency.setTargetAtTime((400 + rpm * 0.35) * pitch, t, 0.05); e.gain.gain.setTargetAtTime(gain * 0.25, t, 0.05);
       } else {
-        e.src.playbackRate.setTargetAtTime((0.45 + (rpm / 7000) * 1.55) * pitch, t, 0.04);
-        e.gain.gain.setTargetAtTime(gain, t, 0.05);
+        if (e.electric) {
+          // a motor's whine rises with road speed (the float has one fixed gear, so rpm follows speed): a low hum when stopped, a high whine flat out
+          const w = Math.min(1, rpm / 6900);
+          e.src.playbackRate.setTargetAtTime((0.5 + 0.85 * w) * pitch, t, 0.06);
+          e.gain.gain.setTargetAtTime(on * (0.14 + 0.5 * (0.35 + 0.65 * Math.max(throttle, 0.1)) * (0.25 + 0.75 * w)), t, 0.06);
+        } else {
+          e.src.playbackRate.setTargetAtTime((0.45 + (rpm / 7000) * 1.55) * pitch, t, 0.04);
+          e.gain.gain.setTargetAtTime(gain, t, 0.05);
+        }
       }
     }
     if (this.screech) {

@@ -2,6 +2,11 @@
 
 This file records notable user-facing changes. New entries go at the top.
 
+## v17.801 — The Gold Top sounds electric
+- The milk float now has an electric motor sound from Tim's recording instead of the petrol engine: a low hum when it is stopped that rises to a high whine as it speeds up, and louder with the throttle. A steady 6-second stretch of the recording was cut out and looped with the join blended so it does not click (the file is 55 KB as Ogg, 73 KB as MP3 for older Safari). Every other car keeps its engine sound.
+- Choosing the milk float swaps the engine loop at the start of a race; if the file ever fails to load it falls back to the normal engine. Heard in a replay only when you were driving the milk float (a milk float rival does not have its own engine voice in a replay, like any other rival).
+- Tested with a mocked sound system (the right loop is chosen, pitch and volume rise with speed, silent when the engine is off, fallback). Not listened to in a real browser, so the pitch range and volume may want a tweak by ear.
+
 ## v17.800 — Home screen fits short laptop screens
 - The car preview on the home screen, and the track name and **Buckle up!** panel that appears when you pick a track, now size themselves to the window's height as well as its width. On a laptop-height screen the panel used to run down into the Gunpowder Studios credit in the corner and the right end of the button was hidden behind it. Checked in a headless browser at 1024x640, 1100x800, 1280x520, 1280x600, 1366x650, 1440x720, 1536x730 and 1920x940: nothing touches the credit at any of them. Phones and tablets keep their own stacked layout (unchanged). Not seen on Tim's real laptop.
 - Enhanced graphics (GPT's v17.798) are the default for every visitor on every screen: they start on unless the link has `?visual=0`, no saved setting turns them off, and a test now guards it. The Original/Enhanced button still switches live and the choice lasts until the page is reloaded. Checked by reading the code, not by watching a race.
