@@ -2,6 +2,12 @@
 
 This file records notable user-facing changes. New entries go at the top.
 
+## v17.799 — The Morris Dancer and The Gold Top
+- Two new cars for the normal games (not the Palace circuit, which stays classic-racers-only): **The Morris Dancer** (1960s Morris Minor Traveller, green with the wooden frame) and **The Gold Top** (1960s electric milk float, with the crates). Both from Tim's Shrink files, wheels separate. The Furry Dice Special stays first in the car list and is still the car you start with.
+- The Morris Dancer: light and upright, gentle pace (about 68 mph flat out), a bit wobbly on the corners. The Gold Top: heavy, one fixed gear like a real float, quick off the mark (0-30 mph in about 4 s, quicker than the Austin) but a top speed of about 43 mph, and tall. I ran both on the headless physics: acceleration, top speed and the harsh-braking-in-a-corner test (they spin no more than the other small cars). Handling numbers are still estimates, never driven in a real race.
+- Fixed a mistake from v17.788: the Hillman Imp and Jaguar MK2 had each left a stray extra copy of the Austin A40's handling profile behind, and since the last copy wins the Austin has been driving with the Jaguar's springs, wheel size and weight split. It has its own numbers back. A test now fails if any profile name appears twice.
+- GPT's v17.798 enhanced graphics, contact shadows and the Original/Enhanced toggle are untouched.
+
 ## v17.798 — Compare graphics during any race
 - Small Enhanced/Original toggle beside the top-right controls during driving and replay, on normal URLs as well as the test link. Enhanced is the default; the current selection persists through track changes in the current session. `?visual=0` starts in Original; both looks can be selected instantly without restarting. The graphics quality settings are unaffected. The toggle is hidden in menus and the editor. Syntax and A/B state tests passed; real-browser layout and FPS still need checking.
 

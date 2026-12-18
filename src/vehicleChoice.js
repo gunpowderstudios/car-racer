@@ -127,6 +127,27 @@ export const VEHICLES = [
     physicsProfile: 'police',
   },
   {
+    id: 'morris-traveller',
+    name: 'The Morris Dancer',
+    description: 'A woodie! Half-timbered, upright and cheerful, it dances round the corners rather than racing round them.',
+    url: 'cars/morris-traveller-SHRINK.glb',
+    fit: 'auto',
+    targetLength: 3.75,
+    damageMul: 1.1,                  // a light 1960s estate
+    physicsProfile: 'morris-traveller',
+  },
+  {
+    id: 'milk-float',
+    name: 'The Gold Top',
+    description: 'Silent, heavy and quick off the mark! Top of the milk, bottom of the speed chart, and the crates rattle on every corner.',
+    url: 'cars/milk-float-SHRINK.glb',
+    fit: 'auto',
+    targetLength: 3.7,
+    damageMul: 0.95,                 // a tall steel box on a heavy battery frame
+    physicsProfile: 'milk-float',
+    neutralBody: true,
+  },
+  {
     id: 'mini-cooper',
     name: 'Mini Cooper',
     description: 'The giant-killer of 1960s touring cars! Tiny, tuned and cheeky round the corners.',

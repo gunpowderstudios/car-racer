@@ -144,6 +144,60 @@ export const VEHICLE_PHYSICS_PROFILES = {
     mpDamageMul: 1.10,
   },
 
+  'morris-traveller': {
+    rollGuard: 0.30,       // how hard this vehicle is to roll over (anti-roll assist, see Vehicle._rollGuard), tuned so the sideways-kick test flips it at the number the game's owner chose
+    reference: '1960s Morris Minor Traveller (light, upright, gentle and a bit wobbly on the corners)',
+    mass: 820,
+    frontWeight: 0.55,
+    wheelbase: 2.0,
+    track: 1.22,
+    wheelRadius: 0.30,
+    mountY: 0.10,
+    inertia: { x: 1100, y: 1050, z: 500 },
+    susp: {
+      free: 0.36, travel: 0.20,
+      kFront: 17000, kRear: 16000,
+      cCompFront: 1400, cCompRear: 1300, cRebFront: 2000, cRebRear: 1900,
+      arbFront: 8500, arbRear: 6000, bump: 120000, bumpDamp: 5500,
+    },
+    tyre: { muFront: 1.24, muRear: 1.28, B: 11.0, C: 1.25, slideMu: 0.90, loadSens: 0.05, rolling: 0.016 },
+    engine: { peakTorque: 88 },
+    brakeG: 1.20,
+    brakeBias: 0.64,
+    wallBounce: 0.30,
+    aero: { drag: 0.45, down: 0.14 },
+    steer: { max: 0.62, rate: 5.4, returnRate: 7.6 },
+    body: { width: 1.53, length: 3.75, bottom: -0.30, shoulder: 0.26, roof: 1.12, roofWidth: 1.30, roofLength: 2.0 },
+    mpDamageMul: 1.10,
+  },
+
+  'milk-float': {
+    rollGuard: 0.34,       // how hard this vehicle is to roll over (anti-roll assist, see Vehicle._rollGuard), tuned so the sideways-kick test flips it at the number the game's owner chose
+    reference: '1960s electric milk float (heavy with batteries, instant torque, tall and slow)',
+    mass: 1500,
+    frontWeight: 0.45,
+    wheelbase: 1.75,
+    track: 1.19,
+    wheelRadius: 0.29,
+    mountY: 0.10,
+    inertia: { x: 1700, y: 1900, z: 800 },
+    susp: {
+      free: 0.38, travel: 0.20,
+      kFront: 26000, kRear: 30000,
+      cCompFront: 1900, cCompRear: 2100, cRebFront: 2700, cRebRear: 2900,
+      arbFront: 11000, arbRear: 8000, bump: 150000, bumpDamp: 6500,
+    },
+    tyre: { muFront: 1.14, muRear: 1.20, B: 10.2, C: 1.20, slideMu: 0.84, loadSens: 0.06, rolling: 0.018 },
+    engine: { peakTorque: 170, gears: [1.0], finalDrive: 11, reverse: 1.0 },   // electric: one fixed gear, instant pull, a top speed of about 43 mph
+    brakeG: 1.15,
+    brakeBias: 0.64,
+    wallBounce: 0.25,
+    aero: { drag: 0.85, down: 0.10 },
+    steer: { max: 0.58, rate: 4.6, returnRate: 6.6 },
+    body: { width: 1.62, length: 3.7, bottom: -0.34, shoulder: 0.30, roof: 1.62, roofWidth: 1.40, roofLength: 2.2 },
+    mpDamageMul: 0.95,
+  },
+
   'hillman-imp': {
     rollGuard: 0.27,       // how hard this vehicle is to roll over (anti-roll assist, see Vehicle._rollGuard), tuned so the sideways-kick test flips it at the number the game's owner chose
     reference: '1960s Hillman Imp (rear-engined, light, twitchy and fun)',
@@ -171,33 +225,6 @@ export const VEHICLE_PHYSICS_PROFILES = {
     mpDamageMul: 1.10,
   },
 
-  'austin-a40': {
-    rollGuard: 0.27,       // how hard this vehicle is to roll over (anti-roll assist, see Vehicle._rollGuard), tuned so the sideways-kick test flips it at the number the game's owner chose
-    reference: '1960s Austin A40 Farina saloon (light, tidy, a little tail-happy)',
-    mass: 770,
-    frontWeight: 0.4,
-    wheelbase: 2.24,
-    track: 1.20,
-    wheelRadius: 0.28,
-    mountY: 0.10,
-    inertia: { x: 1050, y: 1000, z: 480 },
-    susp: {
-      free: 0.36, travel: 0.20,
-      kFront: 16000, kRear: 15500,
-      cCompFront: 1400, cCompRear: 1300, cRebFront: 2000, cRebRear: 1900,
-      arbFront: 9000, arbRear: 6500, bump: 120000, bumpDamp: 5500,
-    },
-    tyre: { muFront: 1.28, muRear: 1.25, B: 11.5, C: 1.25, slideMu: 0.92, loadSens: 0.05, rolling: 0.015 },
-    engine: { peakTorque: 98 },
-    brakeG: 1.30,
-    brakeBias: 0.60,
-    wallBounce: 0.30,
-    aero: { drag: 0.40, down: 0.16 },
-    steer: { max: 0.62, rate: 5.6, returnRate: 7.8 },
-    body: { width: 1.54, length: 3.75, bottom: -0.30, shoulder: 0.26, roof: 1.02, roofWidth: 1.30, roofLength: 2.0 },
-    mpDamageMul: 1.10,
-  },
-
   'jaguar-mk2': {
     rollGuard: 0.33,       // how hard this vehicle is to roll over (anti-roll assist, see Vehicle._rollGuard), tuned so the sideways-kick test flips it at the number the game's owner chose
     reference: '1960s Jaguar Mk2 3.8 saloon (big, powerful, heavy and sideways)',
@@ -222,33 +249,6 @@ export const VEHICLE_PHYSICS_PROFILES = {
     aero: { drag: 0.40, down: 0.16 },
     steer: { max: 0.62, rate: 5.6, returnRate: 7.8 },
     body: { width: 1.7, length: 4.58, bottom: -0.30, shoulder: 0.26, roof: 1.02, roofWidth: 1.30, roofLength: 2.0 },
-    mpDamageMul: 1.10,
-  },
-
-  'austin-a40': {
-    rollGuard: 0.33,       // how hard this vehicle is to roll over (anti-roll assist, see Vehicle._rollGuard), tuned so the sideways-kick test flips it at the number the game's owner chose
-    reference: '1960s Austin A40 Farina saloon (light, tidy, a little tail-happy)',
-    mass: 770,
-    frontWeight: 0.54,
-    wheelbase: 2.24,
-    track: 1.20,
-    wheelRadius: 0.33,
-    mountY: 0.10,
-    inertia: { x: 1050, y: 1000, z: 480 },
-    susp: {
-      free: 0.36, travel: 0.20,
-      kFront: 24000, kRear: 22500,
-      cCompFront: 1400, cCompRear: 1300, cRebFront: 2000, cRebRear: 1900,
-      arbFront: 9000, arbRear: 6500, bump: 120000, bumpDamp: 5500,
-    },
-    tyre: { muFront: 1.28, muRear: 1.25, B: 11.5, C: 1.25, slideMu: 0.92, loadSens: 0.05, rolling: 0.015 },
-    engine: { peakTorque: 98 },
-    brakeG: 1.30,
-    brakeBias: 0.60,
-    wallBounce: 0.30,
-    aero: { drag: 0.40, down: 0.16 },
-    steer: { max: 0.62, rate: 5.6, returnRate: 7.8 },
-    body: { width: 1.54, length: 3.75, bottom: -0.30, shoulder: 0.26, roof: 1.02, roofWidth: 1.30, roofLength: 2.0 },
     mpDamageMul: 1.10,
   },
 
