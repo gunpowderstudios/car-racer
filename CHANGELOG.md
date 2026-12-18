@@ -2,6 +2,9 @@
 
 This file records notable user-facing changes. New entries go at the top.
 
+## v17.798 — Compare graphics during any race
+- Small Enhanced/Original toggle beside the top-right controls during driving and replay, on normal URLs as well as the test link. Enhanced is the default; the current selection persists through track changes in the current session. `?visual=0` starts in Original; both looks can be selected instantly without restarting. The graphics quality settings are unaffected. The toggle is hidden in menus and the editor. Syntax and A/B state tests passed; real-browser layout and FPS still need checking.
+
 ## v17.797 — Enhanced graphics on all tracks (Tim approved)
 - The lightweight realism profile from the Crystal Palace Triangle test is now the default for all tracks, including arenas, The Getaway, custom tracks and replay. Day tracks retain the approved warm sunlight, softer blue sky, neutral fill, more realistic reflections/grass, dimmed daylight windows and asphalt tint. Large daylight courses use a longer fog distance than the Triangle. Dusk tracks keep their warm horizon and original low sun direction; The Getaway keeps its raised sunlight. Dirt roads keep a more natural warm tint.
 - One 64×64 procedural contact-shadow texture and one instanced mesh (up to 24 visible cars) ground the cars without increasing the existing shadow-map resolution or adding post-processing. The existing Auto/Low/Medium/High quality system and adaptive resolution remain unchanged; contact shadows are independent of the dynamic-shadow setting.
