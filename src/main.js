@@ -1093,6 +1093,7 @@ function derbyEvents() {
       if (!e.isPlayer) { views.get(e.id)?.clearDents(); replayRec.event(simTime, { type: 'clear', id: e.id }); } else { visual.clearDents(); replayRec.event(simTime, { type: 'clear', id: 'p' }); visual.setLook(1, 0); hud.setDamage(derby.player.health); }
     } else if (e.type === 'award') {
       hud.feed(`+${e.points} ${e.label}`);
+      if (e.kind === 'takedown' && missiles.give()) { rocketHud(); hud.banner(`+1 rocket (${missiles.ammo})`, 900); }          // a takedown earns a rocket back, three at most
     } else if (e.type === 'honk') {
       const hf = derby.fighters.find((x) => x.id === e.id), veh = hf ? hf.vehicleId : undefined;      // (a rival bus rings its bell and a rival police car wails its siren, not a horn)
       sound.honk(e.dist, e.pitch, veh);
@@ -1684,7 +1685,7 @@ function rocketFrame(dt) {
   for (const d of done) {
     if (d.shot.mesh) stage.scene.remove(d.shot.mesh);
     particles.blast(d.x, d.y, d.z, d.hit ? 2 : 1); sound.explode(0); replayRec.event(simTime, { type: 'prop', kind: 'blast', x: d.x, y: d.y, z: d.z });
-    if (d.hit) { derby.blowUp(d.hit.key); chase.impact(6); }
+    if (d.hit) { if (derby.player) d.hit.key.lastHit = { by: derby.player.id, t: derby.time }; derby.blowUp(d.hit.key); chase.impact(6); }          // (your rocket, so it counts as your takedown)
   }
 }
 

@@ -12,6 +12,14 @@ test('three rockets a game, then none; reset gives them back', () => {
   assert.equal(m.fire({ x: 0, y: 0, z: 0 }, ahead), false); assert.equal(m.ammo, 0);
   m.reset(); assert.equal(m.ammo, 3); assert.equal(m.shots.length, 0);
 });
+test('a takedown gives one rocket back, never more than three', () => {
+  const m = new Missiles(); assert.equal(m.give(), false, 'full already');
+  m.fire({ x: 0, y: 0, z: 0 }, ahead); m.fire({ x: 0, y: 0, z: 0 }, ahead); assert.equal(m.ammo, 1);
+  assert.ok(m.give()); assert.ok(m.give()); assert.equal(m.give(), false); assert.equal(m.ammo, 3);
+  const main = read('src/main.js');
+  assert.match(main, /e\.kind === 'takedown' && missiles\.give\(\)/);
+  assert.match(main, /lastHit = \{ by: derby\.player\.id, t: derby\.time \}; derby\.blowUp/);
+});
 test('it flies straight and hits a car in its path, once', () => {
   const m = new Missiles(); m.fire({ x: 0, y: 0, z: 0 }, ahead);
   const car = { key: 'c', x: 0.8, y: 0.6, z: 60 }; let hit = null;

@@ -5,6 +5,8 @@ export const MISSILE = { ammo: 3, speed: 80, life: 2.8, hitR: 2.6, hitH: 3.2, mu
 export class Missiles {
   constructor() { this.ammo = MISSILE.ammo; this.shots = []; }
   reset() { this.ammo = MISSILE.ammo; this.shots.length = 0; }
+  /** A rocket back for a takedown, never more than three in hand. Returns true when one was added. */
+  give() { if (this.ammo >= MISSILE.ammo) return false; this.ammo++; return true; }
   /** Fire from `pos` along the unit vector `dir` (the car's nose). Returns false when none are left. */
   fire(pos, dir) {
     if (this.ammo <= 0) return false;

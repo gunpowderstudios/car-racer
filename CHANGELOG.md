@@ -2,6 +2,11 @@
 
 This file records notable user-facing changes. New entries go at the top.
 
+## v17.815 — A takedown gives a rocket back
+
+- Taking a car down (by ramming it or with a rocket) gives you one rocket back, up to three in hand. A banner says "+1 rocket". A car your rocket destroys now counts as your takedown, so it scores the points too.
+- tests/rocket.test.mjs.
+
 ## v17.814 — Change your keyboard controls
 
 - Options > Keyboard controls: click an action (Gas, Brake, Steer, Boost, Drift, Horn, Back on the road, Restart, Camera, Mirror, Pause, Blow up, Rocket, Replay), press the key you want. Saved on this computer; "Reset keys to default" puts them all back.
