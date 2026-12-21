@@ -28,7 +28,7 @@ export class ReplayRecorder {
 
   /** Note the cars at game time `t` (seconds). Returns false when it is too soon after the last note. `ents` is a list of
    *  { id, hue, isPlayer, x, y, z, qx, qy, qz, qw, steer, spin: [4], health, wrecked, van: [9] | null }. */
-  record(t, ents, hazard, alarm, rolls, barrels, pitClock, bits) {
+  record(t, ents, hazard, alarm, rolls, barrels, pitClock, bits, rockets) {
     if (t < this.lastT) { this.reset(); }                                    // the clock went backwards: a new race
     if (t - this.lastT < 1 / this.hz - 1e-6) return false;
     this.lastT = t;
@@ -49,6 +49,7 @@ export class ReplayRecorder {
     if (barrels) fr.b = barrels;                                                     // (b: every barrel's state, 9 numbers each; an unchanged set is the same array as the note before, so a quiet race costs nothing)
     if (pitClock !== undefined) fr.fp = pitClock;                                   // (fp: the fire pits' clock, so the flames burst as they did)
     if (bits) fr.s = bits;                                                           // (s: the scrap flying off blown barrels, 12 numbers a piece)
+    if (rockets) fr.m = rockets;                                                     // (m: the rockets in flight, 6 numbers each: x y z and which way they point)
     if (alarm) fr.al = 1;                                                           // (al: The Getaway's alarm was on: sirens and flashing lights)
     this.frames.push(fr);
     // keep a rolling window: forget what is older than maxSeconds
@@ -115,6 +116,16 @@ export class ReplayPlayer {
     const i = this._find(t), A = F[i], B = F[Math.min(F.length - 1, i + 1)];
     if (!A.s) return null;
     return { A: A.s, B: B.s || A.s, k: B.t > A.t && B.s ? clamp((t - A.t) / (B.t - A.t), 0, 1) : 0 };
+  }
+
+  /** The rockets in flight at replay time t: { A, B, k } like bitsAt (6 numbers each: x y z, dx dy dz), or null when none were flying. */
+  rocketsAt(t) {
+    const rec = this.rec, F = rec.frames;
+    if (rec.empty) return null;
+    const i = this._find(t), A = F[i], B = F[Math.min(F.length - 1, i + 1)];
+    if (!A.m) return null;
+    const k = B.t > A.t && B.m && B.m.length === A.m.length ? clamp((t - A.t) / (B.t - A.t), 0, 1) : 0;
+    return { A: A.m, B: k > 0 ? B.m : A.m, k };
   }
 
   /** The fire pits' clock at replay time t, or null if none was recorded. */

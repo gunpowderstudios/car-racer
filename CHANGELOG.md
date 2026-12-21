@@ -2,6 +2,11 @@
 
 This file records notable user-facing changes. New entries go at the top.
 
+## v17.816 — Rockets show in the replay
+
+- The replay now draws every rocket in flight, with its flame and smoke, and plays the launch sound. Before, only the explosion was replayed, so the car just blew up from nowhere.
+- tests/rocket.test.mjs.
+
 ## v17.815 — A takedown gives a rocket back
 
 - Taking a car down (by ramming it or with a rocket) gives you one rocket back, up to three in hand. A banner says "+1 rocket". A car your rocket destroys now counts as your takedown, so it scores the points too.

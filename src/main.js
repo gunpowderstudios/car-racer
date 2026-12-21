@@ -1383,7 +1383,7 @@ function recordReplay() {
     bars = same ? rpBarLast : (rpBarLast = a.slice());
   }
   let scrap; { let n = 0; for (const p of props.bits) if (p.life > 0) n++; if (n) { scrap = new Float32Array(n * 12); let o = 0; props.bits.forEach((p, i) => { if (p.life <= 0) return; scrap.set([i, p.pos.x, p.pos.y, p.pos.z, p.q.x, p.q.y, p.q.z, p.q.w, p.life, p.sx, p.sy, p.sz], o); o += 12; }); } }
-  replayRec.record(simTime, rpEnts, assault ? assault.t : undefined, !!(getaway && getaway.game.alarm && !getaway.game.over), rolls, bars, firePits.pits.length ? firePits.t : undefined, scrap);          // (Apple Crumple: and where its hammers and spinners were)
+  replayRec.record(simTime, rpEnts, assault ? assault.t : undefined, !!(getaway && getaway.game.alarm && !getaway.game.over), rolls, bars, firePits.pits.length ? firePits.t : undefined, scrap, rocketNotes());          // (Apple Crumple: and where its hammers and spinners were)
 }
 let rpBarNow = new Float32Array(0), rpBarLast = null;          // (the barrels as last noted: a note that has not changed reuses it)
 const replayDof = new ReplayDof(renderer);
@@ -1429,6 +1429,7 @@ const replay = () => replayMode || (replayMode = createReplayMode({
       const dist = 0.33 * Math.hypot(e.x - camera.position.x, e.y - camera.position.y, e.z - camera.position.z);
       if (e.kind === 'blast') { particles.blast(e.x, e.y, e.z); sound.explode(dist); }
       else if (e.kind === 'clang') sound.clang(e.speed || 6, dist);
+      else if (e.kind === 'rocket') sound.rocket(dist);
     },
     honk(e) {
       const dist = 0.33 * Math.hypot(e.x - camera.position.x, e.y - camera.position.y, e.z - camera.position.z);
@@ -1436,7 +1437,7 @@ const replay = () => replayMode || (replayMode = createReplayMode({
     },
   },
   resyncLive() {                                                    // back to the real race: the pictures jump straight to where the cars really are
-    replayPropsDone();
+    replayPropsDone(); replayRocketsDone();
     if (car.tow) { caravanView.visible = true; caravanView.snap(car.tow); } else { caravanView.visible = false; caravanView.capture(null); }
     for (const f of derby.fighters) { if (f.isPlayer || !f.car.tow) continue; towViews.get(f.id)?.snap(f.car.tow); }
     chase.snap();
@@ -1448,7 +1449,7 @@ function replayTrackProps(R) {
   if (!R.player) return;
   if (!rpSaved) { skid.replay.begin(); scorch.replay.begin(); rpSaved = { t: firePits.t, bits: props.bits.map((p) => ({ life: p.life, rest: p.rest, px: p.pos.x, py: p.pos.y, pz: p.pos.z, qx: p.q.x, qy: p.q.y, qz: p.q.z, qw: p.q.w, sx: p.sx, sy: p.sy, sz: p.sz })), barrels: props.barrels.map((b) => ({ alive: b.alive, asleep: b.asleep, fuse: b.fuse, px: b.pos.x, py: b.pos.y, pz: b.pos.z, qx: b.q.x, qy: b.q.y, qz: b.q.z, qw: b.q.w })) }; }
   skid.replay.show(R.t); scorch.replay.show(R.t);
-  replayBits(R);
+  replayBits(R); replayRockets(R);
   const pc = R.player.pitClockAt(R.t); if (pc != null) firePits.t = pc;
   const bs = R.player.barrelsAt(R.t); if (!bs) return;
   const { A, B, k } = bs, n = Math.min(props.barrels.length, A.length / 9);
@@ -1671,8 +1672,24 @@ function fireRocket() {
   const f = new THREE.Vector3(car.az.x, car.az.y, car.az.z).normalize();
   if (!missiles.fire({ x: car.pos.x, y: car.pos.y, z: car.pos.z }, f)) return;
   const g = new THREE.Group(), body = new THREE.Mesh(rocketGeo, rocketMat), nose = new THREE.Mesh(rocketNoseGeo, rocketNoseMat); nose.position.y = 0.95; g.add(body, nose);
-  stage.scene.add(g); missiles.shots[missiles.shots.length - 1].mesh = g; sound.rocket(0); rocketHud(); hud.banner(`Rocket away! ${missiles.ammo} left`, 800);
+  stage.scene.add(g); missiles.shots[missiles.shots.length - 1].mesh = g; sound.rocket(0); replayRec.event(simTime, { type: 'prop', kind: 'rocket', x: car.pos.x, y: car.pos.y, z: car.pos.z }); rocketHud(); hud.banner(`Rocket away! ${missiles.ammo} left`, 800);
 }
+function rocketNotes() {                                                                    // the rockets in flight, for the replay's notes (6 numbers each)
+  const n = missiles.shots.length; if (!n) return undefined;
+  const a = new Float32Array(n * 6); missiles.shots.forEach((s, i) => a.set([s.x, s.y, s.z, s.dx, s.dy, s.dz], i * 6)); return a;
+}
+const replayRocketMeshes = [];
+function replayRockets(R) {                                                                 // the replay draws the rockets where they were, with their flame and smoke
+  const rk = R.player.rocketsAt(R.t), A = rk ? rk.A : null, n = A ? A.length / 6 : 0;
+  while (replayRocketMeshes.length < n) { const g = new THREE.Group(), b = new THREE.Mesh(rocketGeo, rocketMat), c = new THREE.Mesh(rocketNoseGeo, rocketNoseMat); c.position.y = 0.95; g.add(b, c); stage.scene.add(g); replayRocketMeshes.push(g); }
+  replayRocketMeshes.forEach((g, i) => {
+    g.visible = i < n; if (i >= n) return;
+    const o = i * 6, m = (j) => A[o + j] + (rk.B[o + j] - A[o + j]) * rk.k;
+    g.position.set(m(0), m(1), m(2)); g.quaternion.setFromUnitVectors(rocketUp, rocketDir.set(m(3), m(4), m(5)).normalize());
+    particles.flame(m(0) - m(3) * 1.1, m(1) - m(4) * 1.1, m(2) - m(5) * 1.1, 0, 0, 0); particles.puff(m(0) - m(3) * 1.6, m(1) - m(4) * 1.6, m(2) - m(5) * 1.6, 0, 0, 1.1);
+  });
+}
+function replayRocketsDone() { for (const g of replayRocketMeshes) g.visible = false; }
 function rocketFrame(dt) {
   if (!missiles.shots.length) return;
   const targets = derby.fighters.filter((f) => !f.isPlayer && !f.gone && !f.wrecked && f.car).map((f) => ({ key: f, x: f.car.pos.x, y: f.car.pos.y + 0.6, z: f.car.pos.z }));

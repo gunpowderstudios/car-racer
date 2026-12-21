@@ -47,3 +47,17 @@ test('wired up: L key, the recording, sound, ammo line, and the camera keeps R',
   assert.match(read('index.html'), /id="lap-rockets"/);
   assert.match(read('src/cameraOrbit.js'), /e\.key !== 'r'/);
 });
+
+test('the replay remembers rockets in flight and shows them again', async () => {
+  const { ReplayRecorder, ReplayPlayer } = await import('../src/replay.js');
+  const car = (x) => [{ id: 'p', isPlayer: true, x, y: 0, z: 0, qx: 0, qy: 0, qz: 0, qw: 1 }];
+  const rk = (z) => Float32Array.from([0, 1, z, 0, 0, 1]);
+  const rec = new ReplayRecorder();
+  rec.record(0, car(0)); rec.record(0.1, car(1), undefined, false, undefined, undefined, undefined, undefined, rk(10)); rec.record(0.2, car(2), undefined, false, undefined, undefined, undefined, undefined, rk(18)); rec.record(0.3, car(3));
+  const p = new ReplayPlayer(rec);
+  assert.equal(p.rocketsAt(0.0), null, 'none before the launch'); assert.equal(p.rocketsAt(0.3), null, 'none after it has gone off');
+  const r = p.rocketsAt(0.15); assert.equal(r.A[2], 10); assert.equal(r.B[2], 18); assert.ok(r.k > 0.4 && r.k < 0.6);
+  const m = read('src/main.js');
+  assert.match(m, /function replayRockets\(R\)/); assert.match(m, /replayBits\(R\); replayRockets\(R\);/);
+  assert.match(m, /kind: 'rocket'/); assert.match(m, /else if \(e\.kind === 'rocket'\) sound\.rocket\(dist\)/);
+});

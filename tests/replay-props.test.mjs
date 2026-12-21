@@ -29,7 +29,7 @@ test('a replay with no barrels asks for none, and an unchanged set is stored onc
 
 test('the game notes the barrels and fire pits while you drive, shows them in the replay and puts them back afterwards', () => {
   const m = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
-  assert.match(m, /rolls, bars, firePits\.pits\.length \? firePits\.t : undefined, scrap\)/);
+  assert.match(m, /rolls, bars, firePits\.pits\.length \? firePits\.t : undefined, scrap, rocketNotes\(\)\)/);
   assert.match(m, /replayTrackProps\(replay\(\)\.state\);\n\s+propsView\.update\(props, true\)/);
   assert.match(m, /resyncLive\(\) \{[^\n]*\n\s+replayPropsDone\(\);/);
 });
