@@ -111,13 +111,16 @@ function paintEveryman(g, e, w, h) {
 
 function everymanExtras(holder, W, H, D) {
   const grp = new THREE.Group(), black = new THREE.MeshStandardMaterial({ color: 0x15161a, roughness: 0.7 });
-  // the canopy: a black slab sticking out over the pavement with the films on it and a string of yellow bulbs
+  // the canopy: a black slab sticking out over the pavement with the films on it (Passport to Palace, Jurassic Park) and a string of yellow bulbs
   const cw = 1024, ch = 128, cc = canvas(cw, ch), cg = cc.getContext('2d'), ce = canvas(cw, ch), cge = ce.getContext('2d');
   cg.fillStyle = '#15161a'; cg.fillRect(0, 0, cw, ch); cge.fillStyle = '#000'; cge.fillRect(0, 0, cw, ch);
   cg.textBaseline = 'middle'; cg.textAlign = 'center';
   cg.fillStyle = '#d2a95a'; cg.font = '600 34px Georgia, serif'; cg.fillText('EVERYMAN CINEMA', cw * 0.1, ch * 0.5, 190); cg.fillText('EVERYMAN CINEMA', cw * 0.9, ch * 0.5, 190);
-  cg.fillStyle = '#f4f4f4'; cg.font = '700 40px Arial, Helvetica, sans-serif'; cg.fillText('DUNE 3', cw * 0.3, ch * 0.4, 150); cg.fillText('AVENGERS', cw * 0.5, ch * 0.4, 190); cg.fillText('DOOMSDAY', cw * 0.7, ch * 0.4, 190);
-  cge.fillStyle = '#fff'; cge.font = '700 40px Arial, Helvetica, sans-serif'; cge.textAlign = 'center'; cge.textBaseline = 'middle'; cge.fillText('DUNE 3', cw * 0.3, ch * 0.4, 150); cge.fillText('AVENGERS', cw * 0.5, ch * 0.4, 190); cge.fillText('DOOMSDAY', cw * 0.7, ch * 0.4, 190);
+  const FILMS = [['PASSPORT', 'TO PALACE'], ['JURASSIC', 'PARK']];                 // (what's on at the Everyman: two lines each, on the canopy; the second picture makes them glow)
+  for (const [ctx, col] of [[cg, '#f4f4f4'], [cge, '#fff']]) {
+    ctx.fillStyle = col; ctx.font = '700 38px Arial, Helvetica, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    FILMS.forEach((f, i) => { const x = cw * (0.35 + i * 0.3); ctx.fillText(f[0], x, ch * 0.3, 260); ctx.fillText(f[1], x, ch * 0.68, 260); });
+  }
   const front = new THREE.MeshStandardMaterial({ color: 0xffffff, map: tex(cc), emissive: 0xffffff, emissiveMap: tex(ce), roughness: 0.8 });
   const depth = 1.7, top = H * 0.4, thick = H * 0.11;
   const canopy = new THREE.Mesh(new THREE.BoxGeometry(W, thick, depth), [black, black, black, black, front, black]);

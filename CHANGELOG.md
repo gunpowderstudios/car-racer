@@ -2,6 +2,11 @@
 
 This file records notable user-facing changes. New entries go at the top.
 
+## v17.817 — New films at the Everyman Cinema
+
+- The Everyman Cinema (Crystal Palace Triangle) now has Passport to Palace and Jurassic Park on its canopy, in place of Dune 3 and Avengers Doomsday. Two lines each, lit up at night like before.
+- tests/everyman-films.test.mjs.
+
 ## v17.816 — Rockets show in the replay
 
 - The replay now draws every rocket in flight, with its flame and smoke, and plays the launch sound. Before, only the explosion was replayed, so the car just blew up from nowhere.
