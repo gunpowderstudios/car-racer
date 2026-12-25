@@ -2,6 +2,11 @@
 
 This file records notable user-facing changes. New entries go at the top.
 
+## v17.818 — Quick Race makes a new random track again, with a name
+
+- Quick Race builds a brand new random track every time (as in v17.809) and gives it a made-up name such as "Muddy Mile" or "Wobbly Hill Run", shown above Buckle up! and in the lap card during the race. It no longer picks from the track list.
+- The single track list and Driving Tests changes from v17.812 stay.
+
 ## v17.817 — New films at the Everyman Cinema
 
 - The Everyman Cinema (Crystal Palace Triangle) now has Passport to Palace and Jurassic Park on its canopy, in place of Dune 3 and Avengers Doomsday. Two lines each, lit up at night like before.

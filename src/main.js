@@ -15,7 +15,7 @@ import { ReplayDof } from './replayDof.js';
 import { Life, LIFE } from './mplife.js';
 import { V3, lerp } from './math.js';
 import { Missiles } from './missile.js';
-import { makeTemplate, makeRandomTrack, QUICK_RACE_KEYS, MENU_TRACKS, TEMPLATE_KEYS, TEMPLATE_INFO } from './templates.js';
+import { makeTemplate, makeRandomTrack, quickRaceName, MENU_TRACKS, TEMPLATE_KEYS, TEMPLATE_INFO } from './templates.js';
 import { Stage } from './stage.js';
 import { WheelFlyers } from './wheelDebris.js';
 import { setHoles } from './dents.js';
@@ -2160,7 +2160,7 @@ function bindMenu() {
   });
   $('btn-new').onclick = () => { if (editor.def) { openEditor(editor.def, true); return; }      // (the track you were editing is still there after a trip to the menu: carry on with it, undo history and all)
     const d = makeTemplate('speedway'); d.name = 'My track'; openEditor(d); };
-  const quickDef = () => { const k = QUICK_RACE_KEYS[Math.floor(Math.random() * QUICK_RACE_KEYS.length)], d = k === 'random' ? makeRandomTrack() : makeTemplate(k); d.quickRace = true; if (opts.mode !== 'race') opts.mode = 'jamboree'; return d; };
+  const quickDef = () => { const d = makeRandomTrack(); d.name = quickRaceName(); d.quickRace = true; if (opts.mode !== 'race') opts.mode = 'jamboree'; return d; };
   const weevalGo = (d) => { weevalRun = newRun(); startDriving(d); };                      // Weeval Knievel: the bus jump, from stage 1
   const palaceDef = () => { if (opts.mode !== 'jamboree') { opts.mode = 'jamboree'; store.set('cr.opts', opts); const md = $('opt-mode'); if (md) md.value = 'jamboree'; } return makeTemplate('palacecircuit'); };      // Racing at the Palace: the 1960s circuit, a classic racer, a field picked from the classic racers
   const demoDef = () => { const d = makeTemplate('oval'); d.demoDay = true; return d; };   // Demolition Day: always Deep Pan Pizza, Last One Standing
