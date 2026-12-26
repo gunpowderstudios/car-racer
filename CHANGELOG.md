@@ -2,6 +2,13 @@
 
 This file records notable user-facing changes. New entries go at the top.
 
+## v17.820 — Random tracks get bridges, crossroads and a random sky
+
+- The random track maker now builds three kinds of track: the wobbly loop (about half), a figure of eight with a BRIDGE (one road lifted over the other, about a third), and a figure of eight with a flat CROSSROADS (about a fifth). The eights keep the junction flat and jump-free and the barrels away from it; they still get hills, banked corners and sometimes a jump out on an end.
+- Day or dusk is chosen at random, half and half (the sunny blue sky or the golden-hour one).
+- Checked on 300 seeds: no tight corners, no bad crossings. This is what Quick Race and "Got the hump" use.
+- tests/random-shapes.test.mjs.
+
 ## v17.819 — Back to race, from the editor
 
 - Press E during a race to open the track editor as before; it now has a "Back to race" button (next to Menu) that carries on the same race: your car, the other cars, the clock and the lap count are exactly where you left them. Editing the map does not change the race you are in.

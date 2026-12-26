@@ -487,8 +487,27 @@ export function makeRandomTrack(seed = (Math.random() * 1e9) | 0) {
   return buildRandomTrack(1);   // practically unreachable, but never leave the player with a broken track
 }
 
+/** The random generator's other shapes: a figure of eight whose two roads cross either on a BRIDGE (one road lifted over the other) or at a flat CROSSROADS (both on the ground,
+ *  the game turns the crossing into a junction itself). Same jumps, banks and barrels as the loop; the crossing is kept flat and jump-free. */
+function eightHandles(rnd, kind) {
+  const a = 270 + rnd() * 120, b = a * (0.5 + rnd() * 0.25), n = 22 + 2 * Math.floor(rnd() * 3);      // 270-390 m long, 22-26 handles
+  const lift = kind === 'bridge' ? 8 + rnd() * 5 : 0, hill = 3 + rnd() * 14, t0 = Math.PI / 2;             // (start on the right-hand end, well away from the crossing)
+  const out = [];
+  for (let k = 0; k < n; k++) {
+    const t = t0 + (k / n) * Math.PI * 2, jit = 1 + (rnd() - 0.5) * 0.08;
+    const rise = Math.pow(0.5 + 0.5 * Math.cos(t - t0 + Math.PI / 2), 2);                              // 1 on the first pass through the middle (the bridge), 0 on the second
+    const away = Math.pow(Math.sin(t), 2);                                                              // 0 at the crossing, 1 in the middle of each end
+    const y = k === 0 ? 0.65 : Math.round((0.65 + lift * rise + hill * away * (rnd() < 0.5 ? rnd() : 0.15)) * 10) / 10;
+    out.push({ x: Math.round(a * Math.sin(t) * jit), y, z: Math.round(b * Math.sin(2 * t) * jit), end: away > 0.6 });
+  }
+  return out;
+}
+
 function buildRandomTrack(seed) {
   const rnd = mulberry(seed);
+  const kindR = mulberry(seed ^ 0x9e3779b9)(), kind = kindR < 0.55 ? 'loop' : kindR < 0.8 ? 'bridge' : 'cross';
+  const day = mulberry(seed ^ 0x85ebca6b)() < 0.5;                // a bright blue day or the golden-hour dusk, half and half
+  if (kind !== 'loop') return buildRandomEight(seed, rnd, kind, day);
   const n = 14 + Math.floor(rnd() * 7);          // 14-20 handles - enough to keep the wobble smooth
   const baseR = 180 + rnd() * 140;               // 180-320 m base radius
   const lobes = 2 + Math.floor(rnd() * 2);       // 2-3 "bulges" around the loop
@@ -521,7 +540,7 @@ function buildRandomTrack(seed) {
     handles.push(h);
   }
 
-  let def = normalizeTrack({ name: 'Got the hump', width, walls: true, handles, props: [] });
+  let def = normalizeTrack({ name: 'Got the hump', width, walls: true, handles, props: [], ...(day ? { sky: 'day' } : {}) });
   const banks = suggestBanks(new Track(def), 8 + Math.floor(rnd() * 3));
   def = { ...def, handles: def.handles.map((h, i) => ({ ...h, bank: banks[i] })) };
 
@@ -538,6 +557,26 @@ function buildRandomTrack(seed) {
   };
   scatter('barrel', 6 + Math.floor(rnd() * 7));   // 6-12 drums: enough to make random races lively
 
+  return normalizeTrack({ ...def, props });
+}
+
+function buildRandomEight(seed, rnd, kind, day) {
+  const raw = eightHandles(rnd, kind), n = raw.length, width = Math.round(16 + rnd() * 8);
+  const gapAt = new Set();
+  if (rnd() < 0.6) for (let guard = 0; gapAt.size < 1 && guard < 40; guard++) { const i = 2 + Math.floor(rnd() * (n - 3)); if (raw[i].end && raw[(i + 1) % n].end && raw[i - 1].end) gapAt.add(i); }      // (a jump only out on an end, never near the crossing)
+  const handles = raw.map(({ end, ...h }, i) => {
+    if (!gapAt.has(i)) return h;
+    return { ...h, y: Math.max(h.y, 4), gap: 8 + Math.round(rnd() * 8), kick: Math.round(rnd() * 18), lip: Math.round((0.6 + rnd() * 1.4) * 10) / 10 };
+  });
+  let def = normalizeTrack({ name: 'Got the hump', width, walls: true, handles, props: [], ...(day ? { sky: 'day' } : {}) });
+  const banks = suggestBanks(new Track(def), 6 + Math.floor(rnd() * 3));
+  def = { ...def, handles: def.handles.map((h, i) => ({ ...h, bank: banks[i] })) };
+  const track = new Track(def), props = [];
+  for (let i = 0, c = 6 + Math.floor(rnd() * 6); i < c; i++) {
+    const f = track.frameAt(rnd() * track.length), off = (rnd() - 0.5) * Math.max(2, f.hw - 3), p = placeProp(track, f.x + f.lx * off, f.z + f.lz * off);
+    if (Math.hypot(p.x, p.z) < 45) continue;                                                              // (keep the junction itself clear)
+    props.push({ type: 'barrel', x: Math.round(p.x * 100) / 100, z: Math.round(p.z * 100) / 100, y: Math.round(p.y * 100) / 100, ...(rnd() < 0.12 ? { lethal: true } : {}) });
+  }
   return normalizeTrack({ ...def, props });
 }
 
