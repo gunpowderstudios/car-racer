@@ -506,7 +506,7 @@ function eightHandles(rnd, kind) {
 function buildRandomTrack(seed) {
   const rnd = mulberry(seed);
   const kindR = mulberry(seed ^ 0x9e3779b9)(), kind = kindR < 0.55 ? 'loop' : kindR < 0.8 ? 'bridge' : 'cross';
-  const day = mulberry(seed ^ 0x85ebca6b)() < 0.5;                // a bright blue day or the golden-hour dusk, half and half
+  const skyR = mulberry(seed ^ 0x85ebca6b)(), day = skyR < 0.4 ? 'day' : skyR < 0.75 ? '' : 'night';          // a bright blue day (40%), the golden-hour dusk (35%) or a night with headlights (25%)
   if (kind !== 'loop') return buildRandomEight(seed, rnd, kind, day);
   const n = 14 + Math.floor(rnd() * 7);          // 14-20 handles - enough to keep the wobble smooth
   const baseR = 180 + rnd() * 140;               // 180-320 m base radius
@@ -540,7 +540,7 @@ function buildRandomTrack(seed) {
     handles.push(h);
   }
 
-  let def = normalizeTrack({ name: 'Got the hump', width, walls: true, handles, props: [], ...(day ? { sky: 'day' } : {}) });
+  let def = normalizeTrack({ name: 'Got the hump', width, walls: true, handles, props: [], ...(day ? { sky: day } : {}) });
   const banks = suggestBanks(new Track(def), 8 + Math.floor(rnd() * 3));
   def = { ...def, handles: def.handles.map((h, i) => ({ ...h, bank: banks[i] })) };
 
@@ -568,7 +568,7 @@ function buildRandomEight(seed, rnd, kind, day) {
     if (!gapAt.has(i)) return h;
     return { ...h, y: Math.max(h.y, 4), gap: 8 + Math.round(rnd() * 8), kick: Math.round(rnd() * 18), lip: Math.round((0.6 + rnd() * 1.4) * 10) / 10 };
   });
-  let def = normalizeTrack({ name: 'Got the hump', width, walls: true, handles, props: [], ...(day ? { sky: 'day' } : {}) });
+  let def = normalizeTrack({ name: 'Got the hump', width, walls: true, handles, props: [], ...(day ? { sky: day } : {}) });
   const banks = suggestBanks(new Track(def), 6 + Math.floor(rnd() * 3));
   def = { ...def, handles: def.handles.map((h, i) => ({ ...h, bank: banks[i] })) };
   const track = new Track(def), props = [];

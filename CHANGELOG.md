@@ -2,6 +2,14 @@
 
 This file records notable user-facing changes. New entries go at the top.
 
+## v17.821 — Night driving with headlights
+
+- A third sky: NIGHT. Dark blue sky with stars, fog, a dim moon, and the road lit by your own headlights (a real light on your car, plus two glowing lenses and soft beams).
+- Rival cars get the lenses and beams too, but not a real light each, so the frame rate holds.
+- Random tracks and Quick Race now pick day (40%), dusk (35%) or night (25%). The editor's Sky menu has "Night, with headlights".
+- Not seen in a real race from here (no GPU): how bright the road looks, and the frame rate on a slow computer, are unchecked.
+- tests/night.test.mjs.
+
 ## v17.820 — Random tracks get bridges, crossroads and a random sky
 
 - The random track maker now builds three kinds of track: the wobbly loop (about half), a figure of eight with a BRIDGE (one road lifted over the other, about a third), and a figure of eight with a flat CROSSROADS (about a fifth). The eights keep the junction flat and jump-free and the barrels away from it; they still get hills, banked corners and sometimes a jump out on an end.

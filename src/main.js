@@ -1136,7 +1136,7 @@ function makeView(f) {
   let v = (viewPool[key] || (viewPool[key] = [])).pop();
   if (!v) { v = new CarVisual(stage.scene, car.restHeight); v.setPaint(RIVAL_LOOKS[f.hue].tint); v.hue = f.hue; v.poolKey = key; }
   if (f.vehicleId) rivalKind.set(f.id, f.vehicleId);
-  v.root.visible = true; v.root.scale.setScalar(1); v.clearDents();
+  v.root.visible = true; v.root.scale.setScalar(1); v.clearDents(); v.setNight(stage.night, false);
   views.set(f.id, v);
   return v;
 }
@@ -1627,6 +1627,7 @@ function frame(now) {
     }
     sound.update(car, 0, false);
   }
+  visual.setNight(stage.night, true);
   visual.root.position.copy(drawPos); visual.root.quaternion.copy(drawQ); visual.leanOnLostWheels?.();
   if (visual._wheelsOff && !(derby.enabled && derby.player?.wrecked) && !(net && life.dead) && !(derby.enabled && car.wheelsLost)) visual.restoreWheels();   // safety net: a car that is not wrecked always has its wheels on
   visual.setWheels(car);
@@ -2362,7 +2363,7 @@ function mpMakeView(hue, vid, plain = false) {
   const key = plain ? 'plain:' + vid : hue + ':' + vid;                                   // a spare view only goes back to a player with the same car (and colour)
   let v = (mpViewPool[key] || (mpViewPool[key] = [])).pop();
   if (!v) { v = new CarVisual(stage.scene, car.restHeight); if (!plain) v.setPaint(RIVAL_LOOKS[hue].tint); v.hue = hue; v.poolKey = key; }
-  v.root.visible = true; v.root.scale.setScalar(1); v.clearDents();
+  v.root.visible = true; v.root.scale.setScalar(1); v.clearDents(); v.setNight(stage.night, false);
   return v;
 }
 function mpDropVan(p) { if (p.vanView) { p.vanView.root.removeFromParent(); p.vanView = null; } }

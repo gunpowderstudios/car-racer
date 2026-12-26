@@ -691,7 +691,7 @@ export class Editor {
   updateUI() {
     const d = this.def;
     $('ed-width').value = d.width; $('ed-width-o').textContent = `${d.width} m`;
-    $('ed-walls').checked = d.walls; $('ed-pave').checked = !!d.pavements; $('ed-sky').value = d.sky === 'day' ? 'day' : 'dusk'; $('ed-city').checked = d.city !== false;
+    $('ed-walls').checked = d.walls; $('ed-pave').checked = !!d.pavements; $('ed-sky').value = d.sky === 'day' || d.sky === 'night' ? d.sky : 'dusk'; $('ed-city').checked = d.city !== false;
     { const arena = d.mode === 'lastStanding'; $('ed-fill').checked = arena; $('ed-fill').disabled = !!(d.getaway || d.weeval); $('ed-width').disabled = arena; }
     this._settingUI();
     this.updateInspector(); this.updateIssues(); this._buttons();
@@ -1462,7 +1462,7 @@ export class Editor {
     };
     $('ed-fill').onchange = (e) => this._fill(e.target.checked);
     $('ed-setting').onchange = (e) => this._setSetting(e.target.value);
-    $('ed-sky').onchange = (e) => { this.snapshot(); if (e.target.value === 'day') this.def.sky = 'day'; else delete this.def.sky; this.rebuild?.(true); };
+    $('ed-sky').onchange = (e) => { this.snapshot(); if (e.target.value === 'day' || e.target.value === 'night') this.def.sky = e.target.value; else delete this.def.sky; this.rebuild?.(true); };
     $('ed-city').onchange = (e) => { this.snapshot(); if (e.target.checked) delete this.def.city; else this.def.city = false; this.rebuild?.(true); };
     $('ed-walls').onchange = (e) => { this.snapshot(); this.def.walls = e.target.checked; this.rebuild(true); this.draw(); };
     $('ed-pave').onchange = (e) => { this.snapshot(); if (e.target.checked) this.def.pavements = true; else delete this.def.pavements; this.rebuild(true); this.draw(); };

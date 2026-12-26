@@ -239,6 +239,36 @@ export class CarVisual {
     this.loaded = false;
   }
 
+  /** Night driving: two glowing lenses and two soft light cones in front of the car. `real` (the player's own car only) also adds one
+   *  true SpotLight that lights the road ahead; the rivals only get the cheap look, so the frame rate holds. Costs nothing by day. */
+  setNight(on, real) {
+    on = !!on; real = on && !!real;
+    if (this._night === on && this._nightReal === real) return;
+    this._night = on; this._nightReal = real;
+    if (!this.lights && on) {
+      const g = this.lights = new THREE.Group();
+      const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d');
+      const gr = x.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,248,220,1)'); gr.addColorStop(0.25, 'rgba(255,240,200,0.55)'); gr.addColorStop(1, 'rgba(255,240,200,0)');
+      x.fillStyle = gr; x.fillRect(0, 0, 64, 64);
+      const tex = new THREE.CanvasTexture(c);
+      const coneG = new THREE.ConeGeometry(2.6, 15, 14, 1, true); coneG.translate(0, -7.5, 0); coneG.rotateX(-Math.PI / 2); coneG.rotateX(0.07);
+      const coneM = new THREE.MeshBasicMaterial({ color: 0xfff1c8, transparent: true, opacity: 0.075, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false });
+      for (const sx of [-0.66, 0.66]) {
+        const lens = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, color: 0xffffff, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, transparent: true }));
+        lens.scale.setScalar(0.9); lens.position.set(sx, 0.02, 2.42); lens.renderOrder = 5;
+        const cone = new THREE.Mesh(coneG, coneM); cone.position.set(sx, 0.02, 2.4); cone.renderOrder = 4; cone.frustumCulled = false;
+        g.add(lens, cone);
+      }
+      this.root.add(g);
+    }
+    if (this.lights) this.lights.visible = on;
+    if (real && !this.spot) {
+      const s = this.spot = new THREE.SpotLight(0xfff0cf, 260, 70, 0.5, 0.55, 1.4);
+      s.position.set(0, 0.2, 2.2); s.target.position.set(0, -0.6, 24); this.root.add(s, s.target);
+    }
+    if (this.spot) this.spot.visible = real;
+  }
+
   /** Take this car out of the scene and free its models (the menu swapped to another vehicle). */
   dispose() {
     this.root.removeFromParent();

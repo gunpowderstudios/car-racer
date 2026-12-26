@@ -83,6 +83,14 @@ export class Stage {
     this.sky = new THREE.Mesh(new THREE.SphereGeometry(4200, 24, 14), skyMat);
     this.sky.renderOrder = -10; this.sky.frustumCulled = false;
     this.scene.add(this.sky);
+    // the stars: one cheap point cloud on a far sphere, only shown on a night track, moving with the camera like the sky
+    { const n = 700, p = new Float32Array(n * 3); let sd = 7; const r = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+      for (let i = 0; i < n; i++) { const a = r() * Math.PI * 2, y = 0.05 + r() * 0.95, q = Math.sqrt(1 - y * y); p.set([Math.cos(a) * q * 3900, y * 3900, Math.sin(a) * q * 3900], i * 3); }
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3));
+      this.stars = new THREE.Points(g, new THREE.PointsMaterial({ color: 0xdfe8ff, size: 7, sizeAttenuation: false, fog: false, depthWrite: false, transparent: true, opacity: 0.85 }));
+      this.stars.renderOrder = -9; this.stars.frustumCulled = false; this.stars.visible = false; this.scene.add(this.stars);
+    }
+    this.night = false;
 
     // lights
     this.hemi = new THREE.HemisphereLight(0x6a80c4, 0x3c2a24, 0.3);       // weak cool fill, so shadows stay dark and blue next to the warm sun
@@ -129,7 +137,7 @@ export class Stage {
     if (this.enhancedTrack) this._contactShadows(camPos);
     this.sun.position.copy(focus).add(this.sunOffset);
     this.sun.target.position.copy(focus);
-    this.sky.position.copy(camPos);
+    this.sky.position.copy(camPos); this.stars.position.copy(camPos);
     this.ground.position.set(camPos.x, this.groundLevel, camPos.z);
     const t = this.ground.material.map;
     // keep the grass pattern fixed in world space while the plane follows the camera
@@ -359,7 +367,7 @@ export class Stage {
     if ((track.buildings && track.buildings.length) || track.ramps) g.add(this.buildingsGroup = buildBuildings(track));          // buildings and tunnels from the editor
     // Facade materials: daylight windows should not glow like lamps (a material shared by several meshes is dimmed once).
     if (this.buildingsGroup) {
-      const dimmed = new Set(), k = track.def.sky === 'day' && !track.def.getaway ? 0.24 : 0.7;
+      const dimmed = new Set(), k = track.def.sky === 'day' && !track.def.getaway ? 0.24 : track.def.sky === 'night' && !track.def.getaway ? 1 : 0.7;
       this.buildingsGroup.traverse(o => {
         if (!o.isMesh) return;
         for (const m of Array.isArray(o.material) ? o.material : [o.material]) {
@@ -414,8 +422,19 @@ export class Stage {
   _enhancedLook(track) {
     this.enhancedTrack = track;
     const u = this.skyU;
-    const d = track.def, day = d.sky === 'day' && !d.getaway, retro = !!d.getaway;
-    if (day) {
+    const d = track.def, day = d.sky === 'day' && !d.getaway, retro = !!d.getaway, night = d.sky === 'night' && !retro;
+    this.night = night; this.stars.visible = night;
+    if (night) {
+      // Night: a dark blue sky with stars, a dim moon for the shadows, and the cars' headlights (carVisual.js) doing the real lighting.
+      this.sunOffset.set(-90, 200, -60); u.sunDir.value.copy(this.sunOffset).normalize();
+      u.top.value.set(0x01030b); u.mid.value.set(0x060c22); u.low.value.set(0x182350);
+      u.glow.value.set(0x3d5a9e); u.glowK.value = 0.3;
+      this.scene.fog.color.set(0x070b1c); this.scene.fog.near = 70; this.scene.fog.far = 1150;
+      this.sun.color.set(0x9db4ff); this.sun.intensity = 0.9;
+      this.hemi.color.set(0x3a4c86); this.hemi.groundColor.set(0x0b0b12); this.hemi.intensity = 0.55;
+      this.scene.environmentIntensity = 0.1;
+      this.sun.shadow.normalBias = 0.3;
+    } else if (day) {
       // Tim approved this exact look on Crystal Palace Triangle.
       this.sunOffset.set(-170, 105, -90); u.sunDir.value.copy(this.sunOffset).normalize();
       u.top.value.set(0x729bc7); u.mid.value.set(0xb2cee0); u.low.value.set(0xe2e0d2);
@@ -440,7 +459,7 @@ export class Stage {
       // Retain the safer low-sun bias wherever the original dusk shader needed it.
       this.sun.shadow.normalBias = retro ? 0.22 : 0.5;
     }
-    this.ground.material.color.set(0xccc9b2);
+    this.ground.material.color.set(night ? 0x6f7690 : 0xccc9b2);
     if (this.contactMesh) { this.contactMesh.visible = true; return; }
     const c = document.createElement('canvas'); c.width = c.height = 64;
     const ctx = c.getContext('2d'), gr = ctx.createRadialGradient(32,32,0,32,32,32);
