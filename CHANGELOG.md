@@ -2,6 +2,12 @@
 
 This file records notable user-facing changes. New entries go at the top.
 
+## v17.819 — Back to race, from the editor
+
+- Press E during a race to open the track editor as before; it now has a "Back to race" button (next to Menu) that carries on the same race: your car, the other cars, the clock and the lap count are exactly where you left them. Editing the map does not change the race you are in.
+- The button only shows when you came from a normal race. It is not there for a Test Drive (that already has Back to editor), online races, The Getaway, or after you load another track or go to the menu.
+- tests/back-to-race.test.mjs.
+
 ## v17.818 — Quick Race makes a new random track again, with a name
 
 - Quick Race builds a brand new random track every time (as in v17.809) and gives it a made-up name such as "Muddy Mile" or "Wobbly Hill Run", shown above Buckle up! and in the lap card during the race. It no longer picks from the track list.

@@ -392,8 +392,10 @@ let demoDay = false;      // Demolition Day: the Bed Pan with 8 rivals, each a d
 let targetScore = null;      // a bullseye on an ordinary track: land on it for points (targetScore.js)
 let weeval = null, weevalRun = null;      // Weeval Knievel: the bus jump (weeval.js) - null on every other track; weevalRun is the whole ten-stage run, which outlives each stage's track
 let assault = null;     // Apple Crumple: the solo obstacle course (assault.js) - null on every other track
+let raceResume = null;        // set when you press E during a race: the editor then shows "Back to race", which carries on with this very race (the track in the game is not touched by editing)
 let testDrive = false, pendingTest = false;      // Test Drive from the editor: just your own car on the track, no rivals (any other way of loading a track clears it)
 function loadTrack(newDef) {
+  raceResume = null;                                                                  // (a different track: the old race cannot be carried on)
   testDrive = pendingTest; pendingTest = false;
   demoDay = !!newDef?.demoDay;
   def = normalizeTrack(newDef);
@@ -1720,6 +1722,7 @@ function setMode(m) {
   if (m === 'drive' && podiumReplay) { podiumReplay = false; setTimeout(reshowPodium, 0); }          // back from the replay: the podium is still there
   mode = m; document.body.className = 'mode-' + m + (derby.demolition ? ' arena' : '') + ((assault || weeval) ? ' course' : '') + (getaway ? ' getaway' : '') + (home2 ? ' home2' : '');
   $('hud').hidden = m !== 'drive';
+  $('ed-back-race').hidden = !(m === 'edit' && raceResume);
   $('back-editor').hidden = !(m === 'drive' && testDrive && !matchMedia('(pointer: coarse)').matches);
   if (m === 'drive' && assault && !assault.active && assaultCard) showAssaultCard();
   if (m === 'drive' && weeval && weevalCard && (weeval.state === 'clear' || weeval.state === 'failed' || weeval.state === 'over')) showWeevalCardNow();       // back from the replay: the card is still there
@@ -1729,6 +1732,7 @@ function setMode(m) {
   menuMusic();
 }
 function showMenu() {
+  raceResume = null;
   mpTeardown(); cancelRaceLights(); frozen = false; assaultHudShow(false); weevalHudShow(false);
   sound.sirenLoop(null); sound.radioLoop(false);
   if (weeval) { weevalRun = null; menuBackdrop = true; loadTrack(makeTemplate('speedway')); menuBackdrop = false; }      // (the high ramp is left behind: the home screen has a plain track under it)
@@ -1906,9 +1910,16 @@ function beginDriving() {
   hud.banner(derby.demolition ? 'Last one standing wins!' : derby.enabled ? 'Race! Wrecked? You respawn' : 'Get to the start line', 1600);
   raceStartLights();
 }
+function backToRace() {
+  if (!raceResume || raceResume.track !== track || mode !== 'edit') return;
+  raceResume = null; editor.close(); setMode('drive'); last = performance.now();
+  hud.banner('Back in the race', 900);
+}
 function openEditor(d, keepUndo) {
   // the editor needs a mouse and a big screen - on touch devices just say so
   if (matchMedia('(pointer: coarse)').matches) { toast('The track editor only works on a desktop computer.'); return; }
+  const fromRace = mode === 'drive' && !testDrive && !net && !getaway && track;          // (E during a normal race: the editor offers to come back to it)
+  if (fromRace) raceResume = { track }; else if (mode !== 'edit') raceResume = null;
   if (!keepUndo && offerAutosave()) return;
   setMode('edit'); editor.open(d || def || makeTemplate('speedway'), keepUndo);
 }
@@ -2757,6 +2768,7 @@ async function shareRace() {
     catch { window.prompt('Copy this link and send it to a friend:', url); }
   } catch { toast('Could not make a link for this race.'); }
 }
+$('ed-back-race').onclick = (e) => { e.currentTarget.blur(); backToRace(); };
 $('back-editor').onclick = (e) => { e.currentTarget.blur(); if (editor.def) openEditor(editor.def, true); };
 $('home-btn').addEventListener('pointerdown', (e) => e.preventDefault());   // (never takes focus: Space stays the boost)
 $('home-btn').addEventListener('click', (e) => { if (mode === 'edit') editor.cb.onClose(editor.def); else showMenu(); e.currentTarget.blur(); });
